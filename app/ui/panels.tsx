@@ -112,6 +112,7 @@ export function Overview({ s, user, go }: P) {
         onOpen={d => { setCalDay(d); setShowOriginal(false); }}
         onPreview={setPreview} onApplied={keepOriginal} />
 
+      <SheetLive s={s} />
       <KeyNumbers s={s} day={calDay} go={go} />
 
         <div className="cal-top">
@@ -139,6 +140,34 @@ export function Overview({ s, user, go }: P) {
       )}
       {detail && <EventDetail s={s} id={detail} events={calEvents ?? f.events} was={was} notes={notes} user={user} onClose={() => setDetail(null)} />}
 
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ the live link to the festival's sheet
+/** Where the festival comes from, when Usher last read it, what it found, and a way to read it now. */
+function SheetLive({ s }: { s: AgentStore }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(t); }, []);
+  const setup = typeof window !== 'undefined' ? readSetup() : null;
+  if (s.sheet.source === 'built-in') return null;
+  if (!setup?.sheetUrl) return (
+    <div className="sheet-live">
+      <i className="dot off" />
+      <span>Reading the files uploaded at setup. To see edits live, set the festival up from its Google Sheet link (shared as &ldquo;anyone with the link&rdquo;).</span>
+    </div>
+  );
+  const c = s.sheetCheck;
+  const secs = c?.at ? Math.max(0, Math.round((now - c.at) / 1000)) : null;
+  const news = c?.news || s.sheet.message;
+  return (
+    <div className="sheet-live">
+      <i className="dot" />
+      <b>Live from your Google Sheet</b>
+      <span>{secs === null ? 'checks every minute' : secs < 60 ? `checked ${secs < 5 ? 'just now' : `${secs}s ago`}` : `checked ${Math.round(secs / 60)} min ago`}</span>
+      {news && <span className="news">{news}</span>}
+      <button className="ghost" disabled={c?.busy} onClick={() => s.syncSheet(true)}>{c?.busy ? 'Checking…' : 'Check now'}</button>
+      <a href={setup.sheetUrl} target="_blank" rel="noreferrer">Open sheet</a>
     </div>
   );
 }

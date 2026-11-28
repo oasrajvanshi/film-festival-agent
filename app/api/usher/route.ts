@@ -292,11 +292,11 @@ export async function POST(req: Request) {
       const r = await agent.onSheetSync(res.festival, 'Google Sheet (auto-sync)');
       rec.state.agent = agent.snapshot();
       rec.state.sheet = { ...rec.state.sheet, source: 'sheet', sheet: setup.sheetUrl, loadedAt: new Date().toISOString(), errors: [], warnings: res.warnings ?? [],
-        message: r.changes.length ? `${r.changes.length} schedule change(s) found in the sheet.` : 'Sheet checked: no schedule changes.' };
+        message: sheetNews(r) };
       rec.version++;
       deliverNew(kv, rec, origin);
       await saveFest(kv, rec);
-      return json({ synced: true, changes: r.changes.length, version: rec.version });
+      return json({ synced: true, changes: r.changes.length + r.people.length, version: rec.version, message: rec.state.sheet.message });
     } catch (e) {
       return json({ synced: false, reason: 'fetch', error: (e as Error).message });
     }
@@ -316,4 +316,15 @@ export async function POST(req: Request) {
   }
 
   return bad('Unknown action.');
+}
+
+/** One plain line on what a sheet sync found, for the bar on Overview. */
+function sheetNews(r: { changes: unknown[]; people: string[]; newFlags: string[]; settled: string[] }) {
+  const bits = [
+    ...r.people,
+    r.changes.length ? `${r.changes.length} schedule change${r.changes.length === 1 ? '' : 's'}` : '',
+    r.newFlags.length ? `new flag: ${r.newFlags.join(', ')}` : '',
+    r.settled.length ? `settled: ${r.settled.join(', ')}` : '',
+  ].filter(Boolean);
+  return bits.length ? bits.join('. ') : 'No changes in the sheet.';
 }

@@ -158,7 +158,8 @@ function AppInner({ demo }: { demo: Demo | null }) {
     return () => window.removeEventListener('hashchange', fromHash);
   }, []);
 
-  const countFor = (id: PageId) => (id === 'approvals' ? pending + flags : 0);
+  // Red counts only what waits for a yes; flags get their own quieter count, so the sidebar matches the boxes on Overview.
+  const countFor = (id: PageId) => (id === 'approvals' ? pending : 0);
   const props = { s, user, go: setPage };
   const groups = [...new Set(PAGES.map(p => p.group))].filter(Boolean);
 
@@ -225,7 +226,7 @@ function AppInner({ demo }: { demo: Demo | null }) {
             <div className="nav-label">{g}</div>
             {PAGES.filter(p => p.group === g).map(p => (
               <button key={p.id} className={`nav-item ${p.id === page ? 'on' : ''}`} onClick={() => setPage(p.id)}>
-                <Icon name={p.icon} />{p.label}{countFor(p.id) > 0 && <span className="count">{countFor(p.id)}</span>}
+                <Icon name={p.icon} />{p.label}{countFor(p.id) > 0 && <span className="count" title="Waiting for your approval">{countFor(p.id)}</span>}{p.id === 'approvals' && flags > 0 && <span className="count soft" title="Flags"><Icon name="flag" size={11} />{flags}</span>}
               </button>
             ))}
           </nav>
@@ -273,7 +274,7 @@ function AppInner({ demo }: { demo: Demo | null }) {
           return (
             <button key={id} className={page === id ? 'on' : ''} onClick={() => setPage(id)}>
               <Icon name={p.icon} size={22} />{p.label}
-              {countFor(id) > 0 && <span className="badge">{countFor(id)}</span>}
+              {countFor(id) > 0 ? <span className="badge">{countFor(id)}</span> : id === 'approvals' && flags > 0 && <span className="badge soft">{flags}</span>}
             </button>
           );
         })}

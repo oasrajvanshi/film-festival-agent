@@ -143,8 +143,30 @@ export class FestivalAgent {
     this.log.add(runId, 'trigger', `Sheet sync from ${by}`);
     const { events, checkIns: _c, arrivals: _a, ...rest } = next;
     void _c; void _a;
+    // What the sheet says about people (arrivals, availability) can raise or settle a flag
+    // without the schedule moving, so compare the flags before and after the whole sync.
+    const before = new Set(otherFlags(this.f).map(k => k.id));
+    const travel = new Map(this.f.people.map(p => [p.id, `${p.arrives ?? ''}|${p.departs ?? ''}|${p.travelNote ?? ''}`]));
+    const people: string[] = [];
+    for (const p of rest.people ?? []) {
+      const was = travel.get(p.id);
+      if (was !== undefined && was !== `${p.arrives ?? ''}|${p.departs ?? ''}|${p.travelNote ?? ''}`) {
+        const line = `${p.name}'s travel changed in the sheet${p.arrives ? `: now arrives ${p.arrives.slice(5, 10).replace('-', '/')} ${clock(p.arrives)}` : ''}${p.travelNote ? ` (${p.travelNote})` : ''}`;
+        people.push(line);
+        this.log.add(runId, 'understand', line, { personId: p.id });
+        this.changeFeed.push(line);
+      }
+    }
     Object.assign(this.f, rest);
-    return this.onGridEdit(events, by);
+    const out = await this.onGridEdit(events, by);
+    const now = otherFlags(this.f);
+    const fresh = now.filter(k => !before.has(k.id) && !this.flags.some(x => x.id === k.id) && !this.sorted.some(x => x.id === k.id));
+    if (fresh.length) this.dispatch(runId, fresh.map(k => ({ ...k, kind: 'flag' as const })));
+    // A problem the sheet no longer has is settled by Usher on its own (it only clears a warning).
+    const still = new Set(now.map(k => k.id));
+    const settled = this.flags.filter(x => /^(arrival|room|seats|shift)-/.test(x.id) && !still.has(x.id));
+    for (const fl of settled) this.resolveFlag(fl.id, 'Usher', 'Fixed in the sheet');
+    return { ...out, people, newFlags: fresh.map(k => k.title), settled: settled.map(x => x.title) };
   }
 
   /** Full clash sweep, e.g. on load. */
@@ -319,6 +341,25 @@ export class FestivalAgent {
   }
 
   // --- Human decisions --------------------------------------------------
+
+  /**
+   * Run an action the policy lets the agent take alone (staff heads-ups, volunteer
+   * briefs, flags). Anything that reaches attendees, guests or partners is refused.
+   */
+  actOnOwn(a: Action, why = 'Safe to do alone: it only reaches the festival team') {
+    if (gateFor(a) !== 'auto') throw new Error(`${a.kind} needs a person's approval`);
+    this.log.add(this.run('auto'), 'act', `Did on its own: ${a.title}`, { actionId: a.id, kind: a.kind, recipients: a.messages?.length ?? 0, why });
+    this.execute(a);
+  }
+
+  /** Take back what the agent did on its own: its messages leave phones and briefs. */
+  undoOwn(actionIds: string[], by: string) {
+    const ids = new Set(actionIds);
+    const n = this.outbox.filter(d => ids.has(d.actionId)).length;
+    this.outbox = this.outbox.filter(d => !ids.has(d.actionId));
+    this.log.add(this.run('undo'), 'approval', `Undone by ${by}: ${n} message(s) Usher sent on its own were taken back`, { actionIds });
+    return n;
+  }
 
   approve(actionId: string, by: string, note?: string) { return this.decide(actionId, by, 'approved', note); }
   reject(actionId: string, by: string, note?: string) { return this.decide(actionId, by, 'rejected', note); }
