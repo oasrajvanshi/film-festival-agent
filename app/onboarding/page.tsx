@@ -14,6 +14,7 @@ import { parseCsv, tablesToFestival } from '../../src/data/sheet';
 import { buildTables, guessKind, KIND_ORDER, KINDS, matchColumns, scheduleDateRange, summarizeNotes, type Kind, type Upload } from '../../src/onboard/mapping';
 import { clock } from '../../src/core/time';
 import { tabsToUploads } from '../../src/onboard/workbook';
+import { guessIdentity, identityDigest, type Identity } from '../../src/onboard/identity';
 import type { GuestClash, VenueClash } from '../../src/agent/conflicts';
 
 const STEPS = ['Festival & data', 'Check', 'Team'] as const;
@@ -55,6 +56,12 @@ export default function Onboarding() {
   // A new organizer starts from blank fields; dates are filled in from the schedule once it arrives.
   const [meta, setMeta] = useState<Meta>({ name: '', startDate: '', days: 1, city: '' });
   const [dateNote, setDateNote] = useState('');
+  // Name and city read from the files. `auto` remembers what Usher filled in, so it never overwrites what the organizer typed.
+  const [identNote, setIdentNote] = useState('');
+  const [sheetTitle, setSheetTitle] = useState('');
+  const [listOpen, setListOpen] = useState(false);
+  const auto = useRef<Identity>({});
+  const metaRef = useRef(meta); metaRef.current = meta;
   const [leaving, setLeaving] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => { setCurrent(readSetup()?.festivalName ?? null); }, []);
@@ -104,9 +111,10 @@ export default function Onboarding() {
       if (r.ok && !b.error && b.festival) { setSheetFest(b.festival); setUploads([]); setStep(1); setBusy(''); return; }
       // Not in Usher's own layout: read every tab and match it like uploaded files.
       const t = await fetch(`/api/festival?tabs=1&sheet=${encodeURIComponent(sheetUrl)}`);
-      const tb = await t.json() as { tabs?: { name: string; table: string[][] }[]; error?: string };
+      const tb = await t.json() as { tabs?: { name: string; table: string[][] }[]; title?: string | null; error?: string };
       if (!t.ok || tb.error || !tb.tabs?.length) throw new Error(tb.error ?? b.error ?? 'The sheet has no tabs Usher can read.');
       setSheetFest(null); setFromSheet(true);
+      setSheetTitle(tb.title ?? '');
       setUploads(tabsToUploads(tb.tabs));
       setStep(1);
     } catch (e) { setError((e as Error).message); }
@@ -127,6 +135,48 @@ export default function Onboarding() {
       : `Dates filled in from your schedule: ${fmt(r.first)} to ${fmt(r.last)}. Change them if that's wrong.`);
     setMeta(m => ({ ...m, startDate: r.first, days: span }));
   }, [uploads]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Name and city follow the files the same way: filled in while blank (or still Usher's guess), never over what was typed.
+  useEffect(() => {
+    let live = true;
+    const free = (k: keyof Identity) => !metaRef.current[k] || metaRef.current[k] === auto.current[k];
+    const apply = (g: Identity) => {
+      const fill: Partial<Meta> = {};
+      for (const k of ['name', 'city'] as const) if (g[k] && free(k)) { fill[k] = g[k]; auto.current[k] = g[k]; }
+      if (!Object.keys(fill).length) return;
+      setMeta(m => ({ ...m, ...fill }));
+      const said = [auto.current.name, auto.current.city].filter(Boolean).join(', ');
+      setIdentNote(`Filled in from your files: ${said}. Change it if that's wrong.`);
+    };
+    if (!uploads.length) {
+      // Files removed: take back only what Usher filled in.
+      const clear: Partial<Meta> = {};
+      for (const k of ['name', 'city'] as const) if (auto.current[k] && metaRef.current[k] === auto.current[k]) clear[k] = '';
+      if (Object.keys(clear).length) setMeta(m => ({ ...m, ...clear }));
+      auto.current = {}; setIdentNote('');
+      return;
+    }
+    const files = uploads.map(u => ({ name: u.name, table: u.table }));
+    const g = guessIdentity(files, sheetTitle || undefined);
+    apply(g);
+    // Still missing one the organizer hasn't typed: ask the model, from a short sample of the files.
+    const ask = (['name', 'city'] as const).filter(k => !g[k] && free(k));
+    if (!ask.length) return;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch('/api/llm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ json: true, messages: [
+          { role: 'system', content: 'You read the data files of a film festival and say what the festival is called and which city it takes place in. Answer only from evidence in the files: a festival name written in a title, file name or cell; a city from addresses, hotels, phone area codes or street names. Never make up a festival name from a venue, film, strand or the city. Use null when the files do not show it. Reply as JSON: {"name": string|null, "city": string|null}. City is the city name only, e.g. "Chicago".' },
+          { role: 'user', content: identityDigest(files, sheetTitle || undefined) },
+        ] }) });
+        if (!r.ok || !live) return;
+        const { content } = await r.json() as { content?: string };
+        const j = JSON.parse(content ?? '{}') as { name?: unknown; city?: unknown };
+        const pick = (v: unknown) => typeof v === 'string' && v.trim() && v.trim().length <= 80 && !/^(null|unknown|n\/a)$/i.test(v.trim()) ? v.trim() : undefined;
+        if (live) apply({ name: ask.includes('name') ? pick(j.name) : undefined, city: ask.includes('city') ? pick(j.city) : undefined });
+      } catch { /* the organizer can type them */ }
+    }, 400);
+    return () => { live = false; clearTimeout(t); };
+  }, [uploads, sheetTitle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Matching: reveal files one by one, like the agent reading them.
   useEffect(() => { setRevealed(uploads.length); }, [uploads.length]);
@@ -234,16 +284,7 @@ export default function Onboarding() {
         {step === 0 && (
           <section className="ob-card">
             <h2 className="display">Tell us about your festival</h2>
-            <p className="muted">The basics, then your schedule. Usher works out the rest.</p>
-            <label className="field">Festival name<input value={meta.name} placeholder="e.g. Prairie Light Film Festival" onChange={e => setMeta({ ...meta, name: e.target.value })} /></label>
-            <div className="ob-two">
-              <label className="field">First day<input type="date" value={meta.startDate} onChange={e => { setDateNote(''); setMeta({ ...meta, startDate: e.target.value }); }} /></label>
-              <label className="field">Last day<input type="date" value={endDate(meta)} min={meta.startDate} disabled={!meta.startDate} onChange={e => { setDateNote(''); setMeta({ ...meta, days: daysBetween(meta.startDate, e.target.value) }); }} /></label>
-            </div>
-            {dateNote ? <p className="muted ob-hint">{dateNote}</p> : !meta.startDate && <p className="muted ob-hint">Or skip the dates: Usher reads them from your schedule.</p>}
-            <label className="field">City<input value={meta.city} onChange={e => setMeta({ ...meta, city: e.target.value })} placeholder="e.g. Chicago (used for weather)" /></label>
-            <h3 className="ob-sub">Bring your data</h3>
-            <p className="muted">Use the files you already have. Column names don’t need to match anything; the agent works them out.</p>
+            <p className="muted">Start with the files you already have. Usher reads the name, dates and city from them.</p>
             <div className={`drop ${uploads.length ? 'has' : ''}`}
               onDragOver={e => e.preventDefault()}
               onDrop={async e => { e.preventDefault(); await addFiles(await readFiles([...e.dataTransfer.files])); }}
@@ -266,7 +307,12 @@ export default function Onboarding() {
             {error && <p className="chip bad" style={{ whiteSpace: 'normal' }}>{error}</p>}
             {uploads.length > 0 && (
               <div className="files">
-                {uploads.map(u => (
+                {uploads.length > 3 && !listOpen
+                  ? <div className="file">
+                      <Icon name="sheet" size={16} /><span className="fname">{uploads.length} files</span><span className="muted">{uploads.reduce((a, u) => a + u.table.length - 1, 0).toLocaleString()} rows</span>
+                      <button className="ghost small" onClick={() => setListOpen(true)}>Show</button>
+                    </div>
+                  : uploads.map(u => (
                   <div className="file" key={u.name}>
                     <Icon name="sheet" size={16} /><span className="fname">{u.name}</span><span className="muted">{u.table.length - 1} rows</span>
                     <button className="ghost small" aria-label={`Remove ${u.name}`} onClick={e => { e.stopPropagation(); setUploads(uploads.filter(x => x.name !== u.name)); }}><Icon name="x" size={14} /></button>
@@ -274,6 +320,17 @@ export default function Onboarding() {
                 ))}
               </div>
             )}
+            <h3 className="ob-sub">The basics</h3>
+            <div className="ob-two">
+              <label className="field">Festival name<input value={meta.name} placeholder="e.g. Prairie Light Film Festival" onChange={e => { setIdentNote(''); setMeta({ ...meta, name: e.target.value }); }} /></label>
+              <label className="field">City<input value={meta.city} onChange={e => { setIdentNote(''); setMeta({ ...meta, city: e.target.value }); }} placeholder="e.g. Chicago (for weather)" /></label>
+            </div>
+            {identNote && <p className="muted ob-hint">{identNote}</p>}
+            <div className="ob-two">
+              <label className="field">First day<input type="date" value={meta.startDate} onChange={e => { setDateNote(''); setMeta({ ...meta, startDate: e.target.value }); }} /></label>
+              <label className="field">Last day<input type="date" value={endDate(meta)} min={meta.startDate} disabled={!meta.startDate} onChange={e => { setDateNote(''); setMeta({ ...meta, days: daysBetween(meta.startDate, e.target.value) }); }} /></label>
+            </div>
+            {dateNote ? <p className="muted ob-hint">{dateNote}</p> : !meta.startDate && <p className="muted ob-hint">Or skip the dates: Usher reads them from your schedule.</p>}
           </section>
         )}
 
