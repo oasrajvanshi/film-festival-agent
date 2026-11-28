@@ -13,6 +13,9 @@ import { DEMO_PEOPLE, PROFILES, directory, lookupForCode, type ProfileKind } fro
 import { dayAt } from '../../../src/agent/presence';
 import type { Arrival } from '../../../src/core/types';
 import { FestivalAgent } from '../../../src/agent/agent';
+
+/** The signed-in person, named with their profile, for the activity log. */
+const actorOf = (w: { kind: ProfileKind; name: string }) => ({ name: w.name, role: PROFILES.find(p => p.kind === w.kind)?.label ?? w.kind });
 import type { VendorAlert } from '../../../src/agent/vendors';
 import { fetchSheetTables, sheetIdFrom, tablesToFestival } from '../../../src/data/sheet';
 import { fetchWorkbook, rebuildFromTabs, type SheetMapping } from '../../../src/onboard/workbook';
@@ -188,6 +191,7 @@ export async function POST(req: Request) {
   if (action === 'scan') {
     if (s.who.kind !== 'staff' && s.who.kind !== 'organizer') return bad('Staff only.', 403);
     const agent = agentFor(rec);
+    agent.actor = actorOf(s.who);
     const at = String(b.at ?? rec.state.clock);
     const res = agent.onScan(String(b.qr ?? '').slice(0, 80), String(b.eventId ?? ''), at, s.who.name);
     rec.state.agent = agent.snapshot();
@@ -207,6 +211,7 @@ export async function POST(req: Request) {
     const dayKey = `usher:arr:${fid}:${day}`;
     if (day != null) unionArrivals(rec, await kv.list<Arrival>(dayKey, 5000));
     const agent = agentFor(rec);
+    agent.actor = actorOf(s.who);
     const res = agent.onArrival(String(b.qr ?? '').slice(0, 80), venueId, at, s.who.name);
     const added = agent.f.arrivals?.at(-1);
     if (res.allowed && added && day != null) await kv.push(dayKey, added, 5000);
@@ -235,13 +240,14 @@ export async function POST(req: Request) {
     if (s.who.kind !== 'vendor') return bad('Vendors only.', 403);
     const type = String(b.type);
     const agent = agentFor(rec);
+    agent.actor = actorOf(s.who);
     let alert: VendorAlert | null = null;
     const eta = String(b.newEta ?? '');
     if (type === 'print_delay' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(eta)) alert = { type: 'print_delay', filmId: String(b.filmId ?? ''), newEta: eta };
     if (type === 'vendor_cancel') alert = { type: 'vendor_cancel', vendor: s.who.name, service: String(b.service ?? s.who.detail).slice(0, 80), day: Number(b.day) || 1 };
     if (!alert) return bad('Unknown report.');
     const actions = agent.onVendorAlert(alert);
-    agent.log.add(`vendor-${Date.now()}`, 'trigger', `Reported by ${s.who.name}: ${String(b.note ?? '').slice(0, 300)}`);
+    agent.log.add(`vendor-${Date.now()}`, 'trigger', `Reported by ${s.who.name}: ${String(b.note ?? '').slice(0, 300)}`, undefined, agent.actor ?? undefined);
     rec.state.agent = agent.snapshot();
     rec.version++;
     deliverNew(kv, rec, origin);
@@ -289,6 +295,7 @@ export async function POST(req: Request) {
       const res = setup.sheetMapping ? rebuildFromTabs(setup.sheetMapping, await fetchWorkbook(id)) : tablesToFestival(await fetchSheetTables(id));
       if (!res.festival) return json({ synced: false, reason: 'errors', errors: res.errors.slice(0, 5) });
       const agent = agentFor(rec);
+      agent.actor = actorOf(s.who);
       const r = await agent.onSheetSync(res.festival, 'Google Sheet (auto-sync)');
       rec.state.agent = agent.snapshot();
       rec.state.sheet = { ...rec.state.sheet, source: 'sheet', sheet: setup.sheetUrl, loadedAt: new Date().toISOString(), errors: [], warnings: res.warnings ?? [],

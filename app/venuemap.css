@@ -431,3 +431,10 @@
 .knum small { display: flex; align-items: center; gap: 6px; }
 .knum.hot b { color: var(--accent); }
 @media (max-width: 760px) { .knums { margin-bottom: 10px; } }
+
+/* Activity log: who acted, on every line */
+.lg-who { font-style: normal; font: 500 10.5px/1 'DM Mono', ui-monospace, monospace; letter-spacing: .02em; padding: 2px 6px; border-radius: 4px; margin-right: 7px; display: inline-block; vertical-align: 1px; white-space: nowrap; }
+.lg-who.agent { background: rgba(214, 160, 74, .14); color: var(--amber, #d6a04a); }
+.lg-who.human { background: rgba(120, 170, 220, .16); color: #8fb8e0; }
+.shell.light .lg-who.human { color: #2f6aa0; }
+.shell.light .lg-who.agent { color: #9a6a1c; }

@@ -72,6 +72,18 @@ function scheduleAnswer(f: Festival, question: string): Answer | null {
   return { known: true, text, citations: shows.map(e => `grid#${e.id}`), via: 'schedule' };
 }
 
+/** Without a model: a question naming a day, venue or person gets the matching events from the grid. */
+function eventsAnswer(f: Festival, question: string): Answer | null {
+  const hits = relevantEvents(f, question)?.filter(e => e.status === 'scheduled').sort((a, b) => a.start.localeCompare(b.start));
+  if (!hits?.length) return null;
+  const venue = (id: string) => f.venues.find(v => v.id === id)?.name ?? id;
+  const day = (d: number) => new Date(`${f.dates[d]}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const shown = hits.slice(0, 8);
+  const text = shown.map(e => `${e.title} (${e.kind === 'qa' ? 'Q&A' : e.kind}), ${day(e.day)} at ${clock(e.start)}, ${venue(e.venueId)}`).join('; ')
+    + (hits.length > shown.length ? `; and ${hits.length - shown.length} more on the schedule.` : '.');
+  return { known: true, text, citations: shown.map(e => `grid#${e.id}`), via: 'schedule' };
+}
+
 export const MIN_SCORE = 2.5;
 
 /** The festival's schedule and venues as short lines a model can read. */
@@ -149,7 +161,7 @@ export async function answerQuestion(f: Festival, question: string, llm: LlmClie
     }
   }
   // Without a model (or if it failed): schedule lookups and the best official section, or "I don't know".
-  const sched = scheduleAnswer(f, question);
+  const sched = scheduleAnswer(f, question) ?? eventsAnswer(f, question);
   if (sched) return { ...sched, ...(note ? { note } : {}) };
   // The best section must share a telling word with the question, not only a common one like "screening".
   if (!sources.length || sources[0].score < MIN_SCORE || !sources[0].specific) return { known: false, text: IDK, citations: [], via: 'none', ...(note ? { note } : {}) };

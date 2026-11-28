@@ -15,7 +15,7 @@ import { FESTIVAL_NAME, SCENARIOS } from '../../src/data/sundance2027';
 import type { LlmClient, ChatMessage } from '../../src/llm/ollama';
 import type { Festival } from '../../src/core/types';
 import type { ScanResult } from '../../src/rules/access';
-import { directory, type ProfileKind, type Who } from '../../src/access/profiles';
+import { PROFILES, directory, type ProfileKind, type Who } from '../../src/access/profiles';
 import { rebuildFromTabs, type SheetMapping } from '../../src/onboard/workbook';
 
 export const DEFAULT_SHEET = 'https://docs.google.com/spreadsheets/d/18Pp1GAMQz__QzyvKYlddcR-agiG1p7rH5QJq8NV9lNM/edit';
@@ -524,7 +524,12 @@ export function useAgent() {
 
   return {
     // A getter: code holding this object across an await (a reset, a demo wait) still reaches the live agent.
-    get agent() { return agentRef.current!; },
+    get agent() {
+      // Whoever is signed in on this device is who the log names for approvals, undos, scans and edits.
+      const a = agentRef.current!, w = whoRef.current;
+      a.actor = w ? { name: w.name, role: PROFILES.find(p => p.kind === w.kind)?.label ?? w.kind } : null;
+      return a;
+    },
     version, commit, clock, setClock, reset, llmInfo, useModel, setUseModel, sheet, loadSheet, goLive, openSample, syncSheet, sheetCheck,
     mode, shared: mode === 'shared', pub, who, fid: fidRef.current, notice, requestCode, verifyCode, signOut, demoSignIn, signInAs: setWho, scan, arrive, call, pull,
     festivalName: pub?.name ?? agentRef.current!.f.name,

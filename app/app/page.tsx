@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isDeckFestival, readSetup, useAgent, writeSetup, writeWho } from '../ui/useAgent';
 import { clearFestivalLocal } from '../ui/localkeys';
+import { AskBubble } from '../ui/askbubble';
 import { Approvals, Ask, Briefs, Data, Feeds, Log, Overview, Scan } from '../ui/panels';
 import { DemoShell, backToOrganizer, demoPerson, useDemo, type Demo } from '../ui/demo';
 import { Icon } from '../ui/icons';
@@ -21,7 +22,8 @@ const PAGES = [
   { id: 'today', label: 'Overview', icon: 'home', group: 'Festival day' },
   { id: 'approvals', label: 'Approvals', icon: 'inbox', group: 'Festival day' },
   { id: 'log', label: 'Log', icon: 'list', group: 'Festival day' },
-  { id: 'ask', label: 'Ask', icon: 'chat', group: 'Festival day' },
+  // Ask is the chat bubble at the bottom of every page; old links to it still open the full page.
+  { id: 'ask', label: 'Ask', icon: 'chat', group: '' },
   { id: 'briefs', label: 'Volunteer briefs', icon: 'users', group: 'Team' },
   { id: 'feeds', label: 'Live feeds', icon: 'bolt', group: 'Team' },
   { id: 'codes', label: 'Access codes', icon: 'key', group: 'Team' },
@@ -269,6 +271,8 @@ function AppInner({ demo }: { demo: Demo | null }) {
           {page === 'codes' && <AccessCodes s={s} onViewAs={w => { setViewAs(w); window.scrollTo({ top: 0 }); }} />}
         </main>
       </div>
+
+      <AskBubble s={s} />
 
       <nav className="bottom-nav" aria-label="Main">
         {BOTTOM.map(id => {

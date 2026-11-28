@@ -800,7 +800,7 @@ const STEP: Record<string, { label: string; icon: string }> = {
   act: { label: 'Did', icon: 'check' }, ask: { label: 'Asked you', icon: 'inbox' }, approval: { label: 'Approved', icon: 'person' },
   tool: { label: 'Tool', icon: 'gear' }, error: { label: 'Blocked', icon: 'alert' },
 };
-type LogFilter = 'all' | 'decisions' | 'messages' | 'scans' | 'questions';
+type LogFilter = 'all' | 'people' | 'usher' | 'decisions' | 'messages' | 'scans' | 'questions';
 
 /** Everything the agent did, live: each run as a story (saw → worked out → decided → did or asked → approved). */
 export function Log({ s, go }: P) {
@@ -811,12 +811,16 @@ export function Log({ s, go }: P) {
   const [q, setQ] = useState('');
   const entries = s.agent.log.entries;
   const isScan = (t: string) => /^(ARRIVED|BACK IN|ALLOW|DENY)\b/.test(t);
+  // A person did it when the entry names them; older approvals and undos had no name field but were always a person's.
+  const byPerson = (e: (typeof entries)[number]) => !!e.by || e.kind === 'approval';
   const keep = (e: (typeof entries)[number]) =>
     (filter === 'all' ? true
+      : filter === 'people' ? byPerson(e)
+      : filter === 'usher' ? !byPerson(e)
       : filter === 'decisions' ? ['decide', 'ask', 'approval', 'understand'].includes(e.kind)
       : filter === 'messages' ? (e.kind === 'act' && !isScan(e.summary)) || e.kind === 'approval'
       : filter === 'scans' ? isScan(e.summary)
-      : /Question|Answered|don't know/.test(e.summary))
+      : /Question|asked: "|Answered|don't know/.test(e.summary))
     && (!q || e.summary.toLowerCase().includes(q.toLowerCase()));
   // Group into runs, newest first.
   const runs: { id: string; items: typeof entries }[] = [];
@@ -836,16 +840,16 @@ export function Log({ s, go }: P) {
       <section className="dstats lg-stats">
         <div className="dstat by-agent"><small>Agent runs</small><b>{new Set(entries.map(e => e.runId)).size}</b><span><i className="lg-live" /> Live</span></div>
         <div className="dstat by-agent"><small>Decisions</small><b>{count('decide')}</b><span>{count('ask')} waited for a person</span></div>
-        <div className="dstat by-human"><small>Approvals</small><b>{count('approval')}</b><span>by the team</span></div>
+        <div className="dstat by-human"><small>Done by people</small><b>{entries.filter(byPerson).length}</b><span>{count('approval')} approvals and undos</span></div>
         <div className="dstat"><small>Messages delivered</small><b>{s.agent.outbox.length.toLocaleString('en-US')}</b><span>to phones, email and briefs</span></div>
       </section>
       <div className="card">
         <div className="lg-bar">
           <div className="cal-view show-cal lg-tabs" role="tablist">
-            <button className={tab === 'log' ? 'on' : ''} onClick={() => setTab('log')}>What the agent did</button>
+            <button className={tab === 'log' ? 'on' : ''} onClick={() => setTab('log')}>Activity</button>
             <button className={tab === 'outbox' ? 'on' : ''} onClick={() => setTab('outbox')}>Messages sent</button>
           </div>
-          {tab === 'log' && <div className="wh-chips">{chip('all', 'Everything')}{chip('decisions', 'Decisions')}{chip('messages', 'Actions')}{chip('scans', 'Door scans')}{chip('questions', 'Questions')}</div>}
+          {tab === 'log' && <div className="wh-chips">{chip('all', 'Everything')}{chip('people', 'People')}{chip('usher', 'Usher')}{chip('decisions', 'Decisions')}{chip('messages', 'Actions')}{chip('scans', 'Door scans')}{chip('questions', 'Questions')}</div>}
           <span style={{ flex: 1 }} />
           <input className="wh-find" placeholder="Search the log" value={q} onChange={e => setQ(e.target.value)} />
         </div>
@@ -858,13 +862,13 @@ export function Log({ s, go }: P) {
                 <ol>
                   {[...r.items].reverse().map(e => {
                     const st = STEP[e.kind] ?? STEP.tool;
-                    // Approvals are a person's; everything else here is the agent's.
-                    const by = e.kind === 'approval' ? 'human' : 'agent';
+                    const by = byPerson(e) ? 'human' : 'agent';
+                    const who = e.by ? `${e.by.name}${e.by.role && e.by.role !== e.by.name ? ` · ${e.by.role}` : ''}` : by === 'human' ? 'A person' : 'Usher';
                     return (
-                      <li key={e.seq} className={`k-${e.kind} by-${by}`} title={by === 'agent' ? 'Usher (agent)' : 'A person'}>
+                      <li key={e.seq} className={`k-${e.kind} by-${by}`} title={who}>
                         <i className="lg-ic"><Icon name={st.icon} size={13} /></i>
-                        <span className="lg-k">{e.kind === 'approval' && /^Rejected/.test(e.summary) ? 'Rejected' : st.label}</span>
-                        <span className="lg-s">{e.summary}</span>
+                        <span className="lg-k">{e.kind === 'approval' && /^Rejected/.test(e.summary) ? 'Rejected' : /^Undone/.test(e.summary) ? 'Undid' : / asked: "/.test(e.summary) ? 'Asked' : by === 'human' && e.kind !== 'approval' ? 'Did' : st.label}</span>
+                        <span className="lg-s"><em className={`lg-who ${by}`}>{who}</em>{e.summary}</span>
                         <time>{fmt(e.at.includes('T') ? e.at : `2000-01-01T${e.at.slice(11, 16) || '00:00'}`)}</time>
                       </li>
                     );

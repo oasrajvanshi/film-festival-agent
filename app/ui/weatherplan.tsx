@@ -577,7 +577,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     });
     for (const { al, opt } of picked) {
       const mine = opt!.rec.items.filter(i => chosen.has(`${al.id}:${i.key}`));
-      s.agent.log.add(`approved-${al.id}-${Date.now()}`, 'approval', `${user || 'Organizer'} chose "${opt!.name}" for "${opt!.rec.title}" and approved ${mine.length} of ${opt!.rec.items.length} changes (${mine.map(i => i.text).join('; ')})`);
+      s.agent.log.add(`approved-${al.id}-${Date.now()}`, 'approval', `${user || 'Organizer'} chose "${opt!.name}" for "${opt!.rec.title}" and approved ${mine.length} of ${opt!.rec.items.length} changes (${mine.map(i => i.text).join('; ')})`, undefined, s.agent.who(user || 'Organizer'));
     }
     s.commit();
     setBusy(false);
