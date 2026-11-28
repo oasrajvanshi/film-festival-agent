@@ -184,3 +184,23 @@
 .askb-fab, .shell .askb-fab, .shell.light .askb-fab { color: #fff; }
 /* Option descriptions: the calendar shows the detail, so two lines at most. */
 .shell .today .rec-opt-plain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+/* ---------- step 2: everything ticked by the way chosen; untick to leave out, or tell Usher in words */
+.rec-edited-tag { font-style: normal; padding: 1px 7px; border-radius: 999px; background: var(--ink); color: var(--panel); font-size: 11px; font-weight: 600; }
+.rec-reset { margin-left: auto; min-height: 0; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: transparent; border: 1px solid var(--line-2); color: var(--ink); }
+.rec-reset:hover { border-color: var(--ink); }
+.shell .today .rec-inline .wx-list li.off .rec-step-t { color: var(--muted); }
+.rec-step-t { display: grid; gap: 2px; }
+.rec-skip { font-size: 12px; line-height: 1.35; color: var(--accent); }
+.rec-mark { justify-self: start; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; }
+li.mark-add .rec-mark { background: #e6f3ea; color: #23704a; }
+li.mark-drop .rec-mark { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+li.mark-add { animation: rec-flash 1.2s ease; }
+@keyframes rec-flash { 0% { background: #e6f3ea; } 100% { background: transparent; } }
+.rec-tell { display: flex; gap: 6px; align-items: center; padding: 4px 4px 4px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); }
+.rec-tell:focus-within { border-color: var(--ink); }
+.rec-tell input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 6px 0; font-size: 13.5px; color: var(--ink); outline: none; box-shadow: none; }
+.rec-tell button { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; border: 0; background: var(--ink); color: var(--panel); }
+.rec-tell button:disabled { background: var(--line); color: var(--muted); }
+.rec-reply { display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.rec-reply .mascot { height: 34px; flex: none; }

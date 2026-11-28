@@ -19,7 +19,8 @@
 // edit, so the right people get their new times.
 
 import { useEffect, useRef, useState } from 'react';
-import type { AgentStore } from './useAgent';
+import { remoteLlm, type AgentStore } from './useAgent';
+import { steer, type SteerProblem } from '../../src/agent/steer';
 import { assessWeather, planWeather, scenarioHours, type WeatherRisk } from '../../src/agent/weather';
 import type { Action, OutboundMessage } from '../../src/agent/approvals';
 import type { DayNumber, FestivalEvent } from '../../src/core/types';
@@ -417,6 +418,21 @@ function absentOptions(s: AgentStore, day: DayNumber): RecOption[] {
   ];
 }
 
+/** What happens if a step is left out, said in one line under the unticked step. */
+const SKIP: Record<string, string> = {
+  shift: 'Events keep their times, right in the snow.',
+  people: 'They won’t hear about it and may turn up at the old time.',
+  team: 'Staff and volunteers keep working from the old plan.',
+  shuttle: 'Buses run on the normal timetable.',
+  doors: 'The Chautauqua line waits outside in the snow.',
+  swap: 'Her seat on stage stays empty.',
+  qa: 'Nobody tells the Q&A who is on stage.',
+  videoTalk: 'She isn’t at the talk at all.',
+  video: 'She isn’t at the Q&A at all.',
+  seats: 'Her held seats stay empty.',
+  panel: 'The panel finds out on the day.',
+};
+
 /** The ways the agent offers for one problem, its suggestion first. */
 export function optionsFor(s: AgentStore, al: WxAlert): RecOption[] {
   return al.kind === 'guest' ? absentOptions(s, al.day) : weatherOptions(s, al.kind, al.day);
@@ -495,22 +511,58 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
   };
 
   const show = (id: string | null) => {
-    setOpenId(id); setChoice({}); setOn(new Set()); setListOpen(false);
+    setOpenId(id); setChoice({}); setOn(new Set()); setListOpen(false); setMarks({}); setReply(null); setAsk('');
     const first = id === 'all' ? shown[0] : shown.find(x => x.al.id === id);
     if (first) onOpen(first.al.day);
     onPreview(null);
     // On a phone the recommendation sits in the page above the calendar: bring both into view.
     if (first && matchMedia('(max-width: 760px)').matches) setTimeout(() => document.querySelector('.rec-float')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
+  const pickedFor = (ch: Record<string, string>) => problems.map(p => ({ ...p, opt: p.options.find(o => o.key === ch[p.al.id]) }));
+  /** Apply a plan (ways chosen + steps ticked) and show it on the calendar. */
+  const plan = (ch: Record<string, string>, ticked: Set<string>) => {
+    setChoice(ch); setOn(ticked);
+    const pk = pickedFor(ch);
+    onPreview(pk.every(p => !!p.opt) ? previewOf(pk, ticked) : null);
+  };
+  // Choosing a way ticks all of its steps: the way is the decision, the ticks are for leaving things out.
   const pick = (alId: string, key: string | null) => {
     const next = { ...choice };
     if (key) next[alId] = key; else delete next[alId];
-    setChoice(next); setOn(new Set()); onPreview(null);
+    const ticked = new Set([...on].filter(k => !k.startsWith(`${alId}:`)));
+    const opt = key ? shown.find(x => x.al.id === alId)?.options.find(o => o.key === key) : undefined;
+    for (const i of opt?.rec.items ?? []) ticked.add(`${alId}:${i.key}`);
+    setMarks({}); setReply(null);
+    plan(next, ticked);
     const day = shown.find(x => x.al.id === alId)?.al.day;
     if (key && day) onOpen(day);
   };
-  const tick = (ticked: Set<string>) => { setOn(ticked); onPreview(previewOf(picked, ticked)); };
+  const tick = (ticked: Set<string>) => { setMarks({}); plan(choice, ticked); };
   const toggle = (k: string) => { const next = new Set(on); if (next.has(k)) next.delete(k); else next.add(k); tick(next); };
+  // A problem's plan is "edited" once its ticks differ from its way's full set of steps.
+  const edited = (alId: string) => { const o = picked.find(p => p.al.id === alId)?.opt; return !!o && o.rec.items.some(i => !on.has(`${alId}:${i.key}`)); };
+  const resetTo = () => { const t = new Set<string>(); for (const p of picked) for (const i of p.opt?.rec.items ?? []) t.add(`${p.al.id}:${i.key}`); setMarks({}); setReply(null); plan(choice, t); };
+  // Telling Usher what to change, in plain words.
+  const [ask, setAsk] = useState('');
+  const [thinking, setThinking] = useState(false);
+  const [reply, setReply] = useState<string | null>(null);
+  const [marks, setMarks] = useState<Record<string, '+' | '-'>>({});
+  const tellUsher = async () => {
+    const text = ask.trim();
+    if (!text || thinking) return;
+    setThinking(true);
+    const sp: SteerProblem[] = problems.map(p => ({ id: p.al.id, title: p.options[0].rec.title, options: p.options.map(o => ({ key: o.key, name: o.name, items: o.rec.items.map(i => ({ key: i.key, text: i.text })) })) }));
+    const before = new Set(on);
+    const r = await steer(text, sp, { choice, on: [...on] }, s.useModel && s.llmInfo.available ? remoteLlm : null);
+    const after = new Set(r.on);
+    const m: Record<string, '+' | '-'> = {};
+    // Marks only where the way stayed the same; a new way is shown by its own ticks.
+    const same = (k: string) => Object.entries(r.choice).every(([id, w]) => !k.startsWith(`${id}:`) || choice[id] === w);
+    for (const k of after) if (!before.has(k) && same(k)) m[k] = '+';
+    for (const k of before) if (!after.has(k) && same(k)) m[k] = '-';
+    plan(r.choice, after); setMarks(m); setReply(r.reply); setThinking(false);
+    if (r.understood) setAsk('');
+  };
   const all = items.length > 0 && count === items.length;
   const doneNote = done && (
     <aside className="rec-done" role="status">
@@ -570,7 +622,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
                 <button key={o.key} role="radio" aria-checked={sel} className={`rec-opt${sel ? ' on' : ''}`} onClick={() => pick(al.id, sel ? null : o.key)}>
                   <i className="rec-radio" aria-hidden="true" />
                   <span className="rec-opt-body">
-                    <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">My pick</em>}</span>
+                    <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">My pick</em>}{sel && edited(al.id) && <em className="rec-edited-tag">Edited</em>}</span>
                     <span className="rec-opt-plain">{o.plain}</span>
                   </span>
                   <span className="rec-opt-n">{o.rec.items.length} steps</span>
@@ -582,22 +634,30 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
       </section>
       {allPicked && (
         <section className="rec-stage">
-          <p className="rec-step"><i>2</i>Tick what I should do<span className="rec-step-note">Nothing is sent until you approve</span></p>
-          {items.length ? <>
-            <label className="rec-all">
-              <input type="checkbox" checked={all} ref={el => { if (el) el.indeterminate = count > 0 && !all; }}
-                onChange={() => tick(all ? new Set() : new Set(items.map(i => i.key)))} />
-              <span>Select all</span>
-            </label>
+          <p className="rec-step"><i>2</i>Adjust if you need to
+            {picked.some(p => edited(p.al.id)) ? <button className="rec-reset" onClick={resetTo}>Reset to my plan</button> : <span className="rec-step-note">Untick what I should leave out</span>}
+          </p>
+          {items.length ? (
             <ul className="wx-list" id="rec-changes">
-              {items.map(i => (
-                <li key={i.key}><label>
-                  <input type="checkbox" checked={on.has(i.key)} onChange={() => toggle(i.key)} />
-                  <span>{i.text}</span>
-                </label></li>
-              ))}
+              {items.map(i => {
+                const sk = i.key.split(':').pop() ?? '';
+                return (
+                  <li key={i.key} className={`${on.has(i.key) ? '' : 'off'}${marks[i.key] ? ` mark-${marks[i.key] === '+' ? 'add' : 'drop'}` : ''}`}><label>
+                    <input type="checkbox" checked={on.has(i.key)} onChange={() => toggle(i.key)} />
+                    <span className="rec-step-t">{i.text}
+                      {marks[i.key] && <em className="rec-mark">{marks[i.key] === '+' ? 'Added' : 'Left out'}</em>}
+                      {!on.has(i.key) && SKIP[sk] && <small className="rec-skip">{SKIP[sk]}</small>}
+                    </span>
+                  </label></li>
+                );
+              })}
             </ul>
-          </> : <p className="rec-none">Nothing else needs you here.</p>}
+          ) : <p className="rec-none">Nothing else needs you here.</p>}
+          <form className="rec-tell" onSubmit={e => { e.preventDefault(); void tellUsher(); }}>
+            <input value={ask} onChange={e => setAsk(e.target.value)} placeholder="Tell Usher what to change…" aria-label="Tell Usher what to change" disabled={thinking} />
+            <button type="submit" className="ghost" disabled={!ask.trim() || thinking} aria-label="Send">{thinking ? '…' : <Icon name="send" size={15} />}</button>
+          </form>
+          {reply && <p className="rec-reply"><Mascot pose="headsup" />{reply}</p>}
           <div className="rec-inline-foot">
             <button className={`rec-approve human-btn${count ? ' ready' : ''}`} disabled={!count || busy} onClick={approve}>{approveLabel}</button>
             {busy && <span className="rec-working"><Mascot pose="working" /> Usher is on it…</span>}
