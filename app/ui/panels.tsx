@@ -104,10 +104,14 @@ export function Overview({ s, user, go }: P) {
   }, []);
   // Keep the chosen day's tab in view (long festivals scroll their tabs sideways).
   useEffect(() => {
-    const tab = document.querySelector<HTMLElement>('.cal-top .day-strip .on');
-    const bar = tab?.parentElement;
-    if (tab && bar) bar.scrollTo({ left: tab.offsetLeft - bar.clientWidth / 2 + tab.offsetWidth / 2, behavior: 'smooth' });
-  }, [calDay]);
+    // After layout settles (the header may have just gained a button), so the chosen day is centred in the room left.
+    const t = requestAnimationFrame(() => {
+      const tab = document.querySelector<HTMLElement>('.cal-top .day-strip .on');
+      const bar = tab?.parentElement;
+      if (tab && bar) bar.scrollTo({ left: bar.scrollLeft + tab.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientWidth / 2 + tab.offsetWidth / 2, behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(t);
+  }, [calDay, slot, hasOriginal]);
   // Opening the app starts calm: problems left over from before (on this device or the server)
   // are cleared until the organizer brings them on with the bottom-left button.
   useEffect(() => {
@@ -198,7 +202,7 @@ function KeyNumbers({ s, day, go }: { s: AgentStore; day: DayNumber; go: P['go']
   const here = rows.filter(r => r.arrival).length;
   const n = (x: number) => x.toLocaleString('en-US');
   const box = (icon: string, label: string, value: number, note: string, page: Parameters<P['go']>[0], hot = false) => (
-    <button className={`dstat knum${hot ? ' hot' : ''}`} onClick={() => go(page)}>
+    <button className={`dstat knum${hot ? ' hot' : ''}${value === 0 ? ' zero' : ''}`} onClick={() => go(page)}>
       <small><Icon name={icon} size={13} /> {label}</small>
       <b>{n(value)}</b>
       <span>{note}</span>
@@ -206,7 +210,7 @@ function KeyNumbers({ s, day, go }: { s: AgentStore; day: DayNumber; go: P['go']
   );
   return (
     <section className="dstats knums" aria-label="Key numbers">
-      {box('inbox', 'Waiting for approval', pending, pending ? 'Review now' : 'All clear', 'approvals', pending > 0)}
+      {box('inbox', 'To approve', pending, pending ? 'Review now' : 'All clear', 'approvals', pending > 0)}
       {box('flag', 'Flags', flags, flags ? 'Need a look' : 'Nothing flagged', 'approvals', flags > 0)}
       {box('send', 'Messages sent', sent, 'See the log', 'log')}
       {box('scan', 'Check-ins', here, `of ${n(expected)} expected`, 'scan')}

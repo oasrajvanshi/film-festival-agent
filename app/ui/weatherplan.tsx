@@ -459,7 +459,6 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     return () => m.removeEventListener('change', set);
   }, []);
   void listOpen; void phone;
-  const autoOn = (al: WxAlert) => !!al.auto && !al.auto.undone;
   const shown = alerts.filter(x => x.status === 'open' && s.agent.f.dates[x.day])
     .map(al => ({ al, options: optionsFor(s, al) })).filter(x => x.options.length > 0)
     .sort((x, y) => x.al.day - y.al.day || (x.al.kind === 'guest' ? -1 : 1));
@@ -468,7 +467,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
   const problems = openId === 'all' ? shown : shown.filter(x => x.al.id === openId);
   const picked = problems.map(p => ({ ...p, opt: p.options.find(o => o.key === choice[p.al.id]) }));
   const allPicked = picked.length > 0 && picked.every(p => !!p.opt);
-  const items = allPicked ? picked.flatMap(({ al, opt }) => opt!.rec.items.filter(i => !(i.auto && autoOn(al))).map(i => ({ key: `${al.id}:${i.key}`, text: problems.length > 1 ? `${SHORT[al.kind]}: ${i.text}` : i.text }))) : [];
+  const items = allPicked ? picked.flatMap(({ al, opt }) => opt!.rec.items.map(i => ({ key: `${al.id}:${i.key}`, text: problems.length > 1 ? `${SHORT[al.kind]}: ${i.text}` : i.text }))) : [];
   const count = items.filter(i => on.has(i.key)).length;
 
   /** The calendar with what is ticked so far (nothing ticked: nothing moves yet). */
@@ -520,41 +519,8 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
         <span>{done.changes} {done.changes === 1 ? 'change' : 'changes'} approved · {done.sent.toLocaleString('en-US')} messages sent</span></div>
     </aside>
   );
-  // Usher does the safe steps (team briefs and heads-ups) by itself as soon as a problem shows,
-  // and keeps a record so a person can take them back for 10 minutes.
-  const running = useRef(new Set<string>());
-  const autoKey = shown.map(x => `${x.al.id}${x.al.auto ? '+' : ''}`).join();
-  useEffect(() => {
-    if (!problemsBroughtOn()) return;
-    const todo = shown.filter(x => !x.al.auto && !running.current.has(x.al.id));
-    if (!todo.length) return;
-    (async () => {
-      for (const { al, options } of todo) {
-        running.current.add(al.id);
-        const rec = options[0].rec;
-        const mine = rec.items.filter(i => i.auto);
-        const before = new Set(s.agent.outbox.map(d => d.actionId));
-        try {
-          if (mine.length) await s.agent.withoutModel(() => rec.apply(k => mine.some(i => i.key === k), BY_USHER));
-        } catch { /* leave the steps for a person */ }
-        const added = s.agent.outbox.filter(d => !before.has(d.actionId));
-        const run: AutoRun = { at: Date.now(), keys: mine.map(i => i.key), texts: mine.map(i => i.text), actionIds: [...new Set(added.map(d => d.actionId))], sent: added.length };
-        writeAlerts(readAlerts().map(x => (x.id === al.id ? { ...x, auto: run } : x)));
-        running.current.delete(al.id);
-      }
-      s.commit();
-    })();
-  }, [autoKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [nowTick, setNowTick] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setNowTick(Date.now()), 20_000); return () => clearInterval(t); }, []);
-  const handled = alerts.filter(a => a.auto && !a.auto.undone && a.auto.texts.length && s.agent.f.dates[a.day]);
-  const undo = (al: WxAlert) => {
-    if (!al.auto) return;
-    s.agent.undoOwn(al.auto.actionIds, user || 'Organizer');
-    writeAlerts(readAlerts().map(x => (x.id === al.id && x.auto ? { ...x, auto: { ...x.auto, undone: true } } : x)));
-    s.commit();
-  };
-  if (!problemsBroughtOn() || (!shown.length && !handled.length)) return doneNote || null;
+  // Usher never acts on its own here: every step, team briefs included, waits for a person's approval.
+  if (!problemsBroughtOn() || !shown.length) return doneNote || null;
 
   const approve = async () => {
     if (!allPicked || !count) return;
@@ -590,30 +556,33 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
   };
 
   const approveLabel = busy ? 'Usher is working…' : count ? `Approve ${count} step${count === 1 ? '' : 's'}` : 'Tick the steps to approve';
+  // Two steps, both in view: choose a way, then tick what Usher should do. Nothing happens before Approve.
   const panel = problems.length > 0 && (
     <div className="rec-inline" aria-label="Usher's recommendation">
-      {!allPicked ? (
-        <div className="rec-ways">
-          <p className="rec-q">{problems.length > 1 ? 'Pick a way for each problem.' : `${problems[0].options.length > 1 ? 'Two ways' : 'One way'} to handle this. Pick one:`}</p>
-          {problems.map(({ al, options }) => (
-            <div key={al.id} className="rec-prob">
-              {problems.length > 1 && <b className="rec-prob-t">{options[0].rec.title}</b>}
-              {options.map(o => (
-                <button key={o.key} className={`rec-opt${choice[al.id] === o.key ? ' on' : ''}`} onClick={() => pick(al.id, o.key)}>
-                  <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">Suggested</em>}</span>
-                  <span className="rec-opt-plain">{o.plain}</span>
+      <section className={`rec-stage${allPicked ? ' done' : ''}`}>
+        <p className="rec-step"><i>1</i>{problems.length > 1 ? 'Choose a way for each problem' : 'Choose a way'}</p>
+        {problems.map(({ al, options }) => (
+          <div key={al.id} className={`rec-prob${choice[al.id] ? ' has-pick' : ''}`} role="radiogroup" aria-label={options[0].rec.title}>
+            {problems.length > 1 && <b className="rec-prob-t">{options[0].rec.title}</b>}
+            {options.map(o => {
+              const sel = choice[al.id] === o.key;
+              return (
+                <button key={o.key} role="radio" aria-checked={sel} className={`rec-opt${sel ? ' on' : ''}`} onClick={() => pick(al.id, sel ? null : o.key)}>
+                  <i className="rec-radio" aria-hidden="true" />
+                  <span className="rec-opt-body">
+                    <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">My pick</em>}</span>
+                    <span className="rec-opt-plain">{o.plain}</span>
+                  </span>
+                  <span className="rec-opt-n">{o.rec.items.length} steps</span>
                 </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <>
-          <div className="rec-inline-top">
-            <button className="rec-back ghost small" onClick={() => { setChoice({}); setOn(new Set()); onPreview(null); }}>‹ Other ways</button>
-            <span className="rec-picked">{picked.map(p => p.opt!.name).join(' · ')}</span>
+              );
+            })}
           </div>
-          <p className="rec-sec human"><Icon name="person" size={13} /> Needs you</p>
+        ))}
+      </section>
+      {allPicked && (
+        <section className="rec-stage">
+          <p className="rec-step"><i>2</i>Tick what I should do<span className="rec-step-note">Nothing is sent until you approve</span></p>
           {items.length ? <>
             <label className="rec-all">
               <input type="checkbox" checked={all} ref={el => { if (el) el.indeterminate = count > 0 && !all; }}
@@ -629,14 +598,11 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
               ))}
             </ul>
           </> : <p className="rec-none">Nothing else needs you here.</p>}
-          {picked.some(p => autoOn(p.al)) && (
-            <p className="rec-sec agent"><Icon name="check" size={13} /> {(() => { const n = picked.reduce((m, p) => m + (autoOn(p.al) ? p.al.auto!.texts.length : 0), 0); return `Usher already did ${n === 1 ? 'one step' : `${n} steps`} on its own. See Handled by Usher below.`; })()}</p>
-          )}
           <div className="rec-inline-foot">
             <button className={`rec-approve human-btn${count ? ' ready' : ''}`} disabled={!count || busy} onClick={approve}>{approveLabel}</button>
             {busy && <span className="rec-working"><Mascot pose="working" /> Usher is on it…</span>}
           </div>
-        </>
+        </section>
       )}
     </div>
   );
@@ -647,7 +613,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
       {shown.length > 0 && (
         <div className={`wx-alerts${openId === 'all' ? ' all-open' : ''}`}>
           <div className="wx-group-row">
-            <p className="wx-group needs"><Icon name="person" size={13} /> Needs you</p>
+            <p className="wx-group needs">Needs you <span className="wx-n">{shown.length}</span></p>
             {shown.length >= 2 && (
               <button className={`wx-all-btn${openId === 'all' ? ' on' : ''}`} onClick={() => show(openId === 'all' ? null : 'all')}>
                 <Icon name="sparkle" size={14} /> {openId === 'all' ? 'Close' : 'Fix them all'}
@@ -662,7 +628,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
                 <div className="wx-alert-row">
                   <span className="wx-alert-ic"><Icon name={al.kind === 'guest' ? 'clock' : 'alert'} size={18} /></span>
                   <div className="wx-alert-text"><b>{rec.title}</b><span>{rec.sub}</span></div>
-                  <button className={openId === al.id ? '' : 'primary agent-btn'} onClick={() => show(openId === al.id ? null : al.id)}>
+                  <button className={openId === al.id ? 'ghost wx-close' : 'primary agent-btn'} aria-expanded={openId === al.id} onClick={() => show(openId === al.id ? null : al.id)}>
                     {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Agent&apos;s recommendation</span><span className="lbl-short">Fix it</span></>}
                   </button>
                 </div>
@@ -671,26 +637,6 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
             );
           })}
           {openId === 'all' && <div className="wx-alert open wx-all-panel">{panel}</div>}
-        </div>
-      )}
-      {handled.length > 0 && (
-        <div className="wx-handled">
-          <p className="wx-group agent"><Icon name="check" size={13} /> Handled by Usher</p>
-          {handled.map(al => {
-            const a = al.auto!;
-            const left = UNDO_MS - (nowTick - a.at);
-            const title = optionsFor(s, al)[0]?.rec.title ?? SHORT[al.kind];
-            return (
-              <div key={al.id} className="wx-done-row">
-                <span className="wx-done-ic"><Icon name="check" size={13} /></span>
-                <div className="wx-done-text" title={`${a.texts.join(' · ')} (for "${title}", ${a.sent} messages to the team)`}>
-                  <b>{a.texts.join(' · ')}</b>
-                  <span>{title} · {a.sent} msg · {ago(nowTick - a.at)}</span>
-                </div>
-                {left > 0 && <button className="small ghost" onClick={() => undo(al)}>Undo <em>{Math.min(10, Math.ceil(left / 60_000))} min</em></button>}
-              </div>
-            );
-          })}
         </div>
       )}
     </>

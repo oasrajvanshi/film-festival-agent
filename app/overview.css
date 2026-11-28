@@ -1,0 +1,126 @@
+/* Overview, decluttered: three clear blocks (what needs you, the day in numbers, the schedule),
+   each with one job and one look. The recommendation reads as two steps: choose a way, then approve. */
+
+/* ---------- page rhythm */
+.shell .today { gap: 20px; }
+.shell.light { --page: #f5f4f2; }
+.shell.light .main { background: var(--page); }
+.shell.light .topbar { background: rgba(245, 244, 242, .9); box-shadow: none; border-bottom: 1px solid var(--line); }
+.shell .topbar h1 { font-size: 20px; letter-spacing: .04em; }
+
+/* Header day picker: quiet days, one solid chosen day. */
+.shell .topbar-slot .day-strip { gap: 2px; }
+.shell .topbar-slot .day-strip button { flex: 0 0 38px; border-color: transparent; background: transparent; }
+.shell .topbar-slot .day-strip button span { color: var(--muted); }
+.shell.light .topbar-slot .day-strip button:hover { background: rgba(20, 15, 15, .05); border-color: transparent; }
+.shell.light .topbar-slot .day-strip button.on { background: var(--ink); border-color: var(--ink); }
+.shell.light .topbar-slot .day-strip button.on span { color: rgba(255, 255, 255, .7); }
+.shell.light .topbar-slot .day-strip button.on i { background: #fff; }
+.shell .topbar-slot .day-strip button i { width: 4px; height: 4px; border-radius: 50%; }
+
+/* Section labels: small, quiet, the same everywhere. */
+.shell .today .wx-group.needs { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); gap: 8px; }
+.shell .today .wx-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11.5px; letter-spacing: 0; }
+.shell .today .wx-group-row { margin-bottom: 2px; }
+.shell.light .today .wx-all-btn { background: transparent; border: 1px solid var(--line-2); color: var(--ink); }
+.shell.light .today .wx-all-btn:hover { border-color: var(--ink); background: transparent; }
+
+/* ---------- what needs you: one white card per problem, a red edge says "your call" */
+.shell .today .wx-alerts { gap: 10px; }
+.shell .today .wx-alert, .shell.light .today .wx-alert {
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; box-shadow: 0 1px 2px rgba(20, 15, 15, .04); }
+.shell .today .wx-alert.open, .shell.light .today .wx-alert.open { border-color: var(--line-2); border-left-color: var(--accent); box-shadow: 0 10px 30px rgba(20, 15, 15, .08); }
+.shell .today .wx-alert-row { padding: 14px 16px; gap: 14px; }
+.shell .today .wx-alert-ic, .shell.light .today .wx-alert-ic { width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+.shell .today .wx-alert-text b { font-size: 15px; font-weight: 650; }
+.shell .today .wx-alert-text span { font-size: 13px; }
+.shell .today .wx-alert-row button.primary.agent-btn, .shell.light .today .wx-alert-row button.primary.agent-btn {
+  background: var(--ink); border: 1px solid var(--ink); color: var(--panel); min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+.shell .today .wx-alert-row button.primary.agent-btn:hover, .shell.light .today .wx-alert-row button.primary.agent-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.shell .today .wx-alert-row button.wx-close { min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 13.5px; }
+
+/* ---------- the recommendation: step 1 choose, step 2 approve */
+.shell .today .rec-inline { padding: 4px 16px 16px 64px; gap: 14px; border-top: 0; background: transparent; }
+.rec-stage { display: grid; gap: 8px; }
+.rec-step { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.rec-step i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--panel); font-style: normal; font-size: 11px; font-weight: 700; }
+.rec-stage.done .rec-step i { background: var(--line-2); color: var(--ink); }
+.rec-step-note { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
+.shell .today .rec-prob { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.shell .today .rec-prob + .rec-prob { margin-top: 6px; }
+.shell .today .rec-prob-t { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.shell .today .rec-opt, .shell.light .today .rec-opt {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel); text-align: left; }
+.shell .today .rec-opt:hover, .shell.light .today .rec-opt:hover { border-color: var(--line-2); background: var(--panel); }
+.shell .today .rec-opt.on, .shell.light .today .rec-opt.on { border-color: var(--ink); background: var(--panel); box-shadow: 0 0 0 1px var(--ink); }
+.rec-radio { width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--line-2); box-sizing: border-box; }
+.rec-opt.on .rec-radio { border: 5px solid var(--ink); }
+.rec-opt-body { display: grid; gap: 3px; min-width: 0; }
+.shell .today .rec-opt-name { font-size: 14px; font-weight: 650; gap: 8px; color: var(--ink); }
+.shell .today .rec-sug { padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-size: 11px; font-weight: 600; }
+.shell .today .rec-opt-plain { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.rec-opt-n { font-size: 12px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+/* Once a way is chosen, the others shrink to one line. */
+.rec-prob.has-pick .rec-opt:not(.on) { padding-top: 9px; padding-bottom: 9px; }
+.rec-prob.has-pick .rec-opt:not(.on) .rec-opt-plain, .rec-prob.has-pick .rec-opt:not(.on) .rec-sug { display: none; }
+.rec-prob.has-pick .rec-opt:not(.on) .rec-opt-name { font-weight: 500; color: var(--muted); }
+
+.shell .today .rec-inline .rec-all { margin: 0; padding: 6px 0 2px; border-top: 0; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.shell .today .rec-inline .rec-all input, .shell .today .rec-inline .wx-list input { accent-color: var(--ink); }
+.shell .today .rec-inline .wx-list { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.shell .today .rec-inline .wx-list li { border-bottom: 1px solid var(--line); }
+.shell .today .rec-inline .wx-list li:last-child { border-bottom: 0; }
+.shell .today .rec-inline .wx-list label { padding: 10px 14px; font-size: 13.5px; color: var(--ink); }
+.shell .today .rec-inline-foot { padding-top: 2px; }
+.shell .today .rec-inline-foot .rec-approve, .shell.light .today .rec-inline-foot .rec-approve.human-btn {
+  background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 999px; min-height: 40px; padding: 8px 20px; }
+.shell .today .rec-inline-foot .rec-approve:disabled { background: var(--line-2); border-color: var(--line-2); color: var(--muted); opacity: 1; }
+.shell .today .wx-all-panel .rec-inline { padding-left: 16px; }
+
+/* ---------- the day in numbers: one strip, four cells */
+.shell .today .knums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.shell .today .knums .knum, .shell.light .today .knums .knum { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 12px 16px; gap: 2px; }
+.shell .today .knums .knum + .knum { border-left: 1px solid var(--line); }
+.shell .today .knums .knum:hover { transform: none; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.shell .today .knums .knum small { font-size: 11.5px; letter-spacing: .04em; color: var(--muted); }
+.shell .today .knums .knum b { font-size: 22px; }
+.shell .today .knums .knum.zero b { color: var(--muted); font-weight: 600; }
+.shell .today .knums .knum span { font-size: 12px; }
+
+/* ---------- the schedule (laptop; the phone keeps its own fit-to-width day) */
+@media (min-width: 761px) {
+.shell .today .today-cal { padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: none; }
+.shell .today .today-cal .dcal { border: 0; border-radius: 0; }
+.shell.light .today .dcal-head { background: var(--panel); border-bottom: 1px solid var(--line-2); }
+.shell .today .dcal-head span { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 12px 10px; }
+.shell.light .today .dcal-col:nth-child(even) { background: rgba(20, 15, 15, .012); }
+/* Cards: white, a thin edge, the picture as a crisp band along the bottom. */
+.shell.light .today .dcal-ev { background: var(--panel); border-color: var(--line-2); box-shadow: 0 1px 2px rgba(20, 15, 15, .05); }
+.shell.light .today .dcal-ev::before { opacity: 1; filter: saturate(.9); top: 46%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%); mask-image: linear-gradient(180deg, transparent 0%, #000 45%); }
+.shell.light .today .dcal-ev b { text-shadow: none; }
+/* Talks and Q&As: no picture, a soft tint, so they read as part of the screening above them. */
+.shell.light .today .dcal-ev.k-qa, .shell.light .today .dcal-ev.k-panel { background: #f3f1ef; border-color: transparent; box-shadow: none; }
+.shell.light .today .dcal-ev.k-qa::before, .shell.light .today .dcal-ev.k-panel::before { display: none; }
+.shell.light .today .dcal-ev.moved { background: #fdf1f0; }
+}
+
+@media (max-width: 760px) {
+  .shell .today { gap: 14px; }
+  .shell .today .rec-inline { padding: 4px 12px 14px; }
+  .shell .today .rec-step-note { display: none; }
+  .shell .today .knums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shell .today .knums .knum:nth-child(3) { border-left: 0; }
+  .shell .today .knums .knum:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .shell .today .knums .knum { padding: 10px 12px; }
+  .rec-opt-n { display: none; }
+}
+
+/* The header day picker never collapses away: at least three days stay visible. */
+.shell .topbar-slot .day-strip { min-width: 122px; }
+.shell .topbar-slot .cal-orig span, .shell .topbar-slot .cal-orig { white-space: nowrap; }
+.shell .today .knums .knum small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell.light .today .rec-inline-foot .rec-approve.human-btn:disabled, .shell .today .rec-inline-foot .rec-approve.human-btn:disabled { background: var(--line); border-color: var(--line); color: var(--muted); opacity: 1; }
+.shell:not(.light) .topbar-slot .day-strip button.on { background: #f1e5d0; border-color: #f1e5d0; }
+.shell:not(.light) .topbar-slot .day-strip button.on b { color: #1b120e; }
