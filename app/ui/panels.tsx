@@ -112,6 +112,8 @@ export function Overview({ s, user, go }: P) {
         onOpen={d => { setCalDay(d); setShowOriginal(false); }}
         onPreview={setPreview} onApplied={keepOriginal} />
 
+      <KeyNumbers s={s} day={calDay} go={go} />
+
         <div className="cal-top">
           <DayStrip s={s} day={calDay} onDay={setCalDay} events={calEvents ?? f.events} />
           <div className="cal-tools">
@@ -138,6 +140,34 @@ export function Overview({ s, user, go }: P) {
       {detail && <EventDetail s={s} id={detail} events={calEvents ?? f.events} was={was} notes={notes} user={user} onClose={() => setDetail(null)} />}
 
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ key numbers on top of Overview
+/** One row of four numbers; each box opens the page it counts. */
+function KeyNumbers({ s, day, go }: { s: AgentStore; day: DayNumber; go: P['go'] }) {
+  const a = s.agent;
+  const pending = a.queue.filter(q => q.status === 'pending').length;
+  const flags = a.flags.length;
+  const sent = a.outbox.length;
+  const rows = useMemo(() => roster(a.f, day), [a.f, day, s.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const expected = rows.filter(r => !r.walkIn).length;
+  const here = rows.filter(r => r.arrival).length;
+  const n = (x: number) => x.toLocaleString('en-US');
+  const box = (icon: string, label: string, value: number, note: string, page: Parameters<P['go']>[0], hot = false) => (
+    <button className={`dstat knum${hot ? ' hot' : ''}`} onClick={() => go(page)}>
+      <small><Icon name={icon} size={13} /> {label}</small>
+      <b>{n(value)}</b>
+      <span>{note}</span>
+    </button>
+  );
+  return (
+    <section className="dstats knums" aria-label="Key numbers">
+      {box('inbox', 'Waiting for approval', pending, pending ? 'Review now' : 'All clear', 'approvals', pending > 0)}
+      {box('flag', 'Flags', flags, flags ? 'Need a look' : 'Nothing flagged', 'approvals', flags > 0)}
+      {box('send', 'Messages sent', sent, 'See the log', 'log')}
+      {box('scan', 'Check-ins', here, `of ${n(expected)} expected`, 'scan')}
+    </section>
   );
 }
 
