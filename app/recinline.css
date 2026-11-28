@@ -136,3 +136,9 @@
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* Approvals: the reason as a short list */
+.why { margin: 4px 0 8px; }
+.why p { margin: 0 0 4px; }
+.why ul { margin: 0 0 4px; padding-left: 18px; display: grid; gap: 3px; font-size: 13.5px; }
+.why li b { font-weight: 600; }

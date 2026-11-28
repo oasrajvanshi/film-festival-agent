@@ -524,6 +524,30 @@ export function Grid({ s, user }: P) {
 }
 
 // ------------------------------------------------------------------ Approvals
+/**
+ * An approval's reason, easy to scan. Merged actions carry one sentence per schedule change
+ * ("Salt Flats: now starts at 10:00 am (was 11:40 am). Reached via tickets… for SFF27-194."):
+ * show them as a short list, say once how people are reached, and fold the rest away.
+ */
+function Why({ text = '', open, toggle }: { text?: string; open: boolean; toggle: () => void }) {
+  const how = /Reached via ([^.]*?) for [^.]*\./.exec(text)?.[1];
+  const parts = text.split(/\s*Reached via [^.]*\.\s*/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean);
+  if (parts.length < 2) return <p className="muted">{how ? text.replace(/\s*Reached via [^.]*\./g, '').trim() : text}{how ? ` Found through ${how}.` : ''}</p>;
+  const shown = open ? parts : parts.slice(0, 4);
+  return (
+    <div className="why">
+      <p className="muted">{parts.length} schedule changes{how ? `; people found through ${how}` : ''}:</p>
+      <ul>
+        {shown.map((t, i) => {
+          const at = t.lastIndexOf(': ');
+          return <li key={i}>{at > 0 ? <><b>{t.slice(0, at)}</b> {t.slice(at + 2)}</> : t}</li>;
+        })}
+      </ul>
+      {parts.length > 4 && <button className="small ghost" onClick={toggle}>{open ? 'Show fewer' : `Show all ${parts.length} changes`}</button>}
+    </div>
+  );
+}
+
 export function Approvals({ s, user, go }: P) {
   const { person } = useLookups(s);
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -564,7 +588,7 @@ export function Approvals({ s, user, go }: P) {
                 <strong>{q.action.title}</strong>
                 <span className="chip">{q.action.kind.replace('_', ' ')}</span>
               </div>
-              <p className="muted">{q.action.rationale}</p>
+              <Why text={q.action.rationale} open={!!open[`why-${q.action.id}`]} toggle={() => setOpen({ ...open, [`why-${q.action.id}`]: !open[`why-${q.action.id}`] })} />
               {memo(q)}
               {shown.map((m, i) => {
                 const rec = (m as { recommendation?: Recommendation }).recommendation;
