@@ -15,7 +15,7 @@ import { FESTIVAL_NAME, SCENARIOS } from '../../src/data/sundance2027';
 import type { LlmClient, ChatMessage } from '../../src/llm/ollama';
 import type { Festival } from '../../src/core/types';
 import type { ScanResult } from '../../src/rules/access';
-import { directory, type ProfileKind, type Who } from '../../src/access/profiles';
+import { PROFILES, directory, type ProfileKind, type Who } from '../../src/access/profiles';
 import { rebuildFromTabs, type SheetMapping } from '../../src/onboard/workbook';
 
 export const DEFAULT_SHEET = 'https://docs.google.com/spreadsheets/d/18Pp1GAMQz__QzyvKYlddcR-agiG1p7rH5QJq8NV9lNM/edit';
@@ -207,24 +207,39 @@ export function useAgent() {
   }, [mode, who, pull]);
 
   // Auto-sync: while an organizer has Usher open, re-read the festival's Google Sheet every minute.
+  // "Check now" on Overview runs the same step at once (force skips the server's once-a-minute limit).
+  const [sheetCheck, setSheetCheck] = useState<{ at: number; news: string; busy: boolean } | null>(null);
+  const syncSheetRef = useRef<((force?: boolean) => Promise<void>) | null>(null);
+  syncSheetRef.current = async (force = false) => {
+    const setup = readSetup();
+    if (!setup?.sheetUrl || saving.current) return;
+    setSheetCheck(c => ({ at: c?.at ?? 0, news: c?.news ?? '', busy: true }));
+    let news = '';
+    try {
+      if (modeRef.current === 'shared') {
+        const r = await api<{ synced: boolean; changes?: number; version?: number; message?: string; reason?: string; error?: string }>('POST', { action: 'sheet-sync', f: fidRef.current, force });
+        if (r.ok && (r.body.version ?? 0) > serverVersion.current) await pull();
+        news = r.body.message ?? (r.body.reason === 'recent' ? sheetRef.current.message ?? '' : r.body.reason === 'fetch' ? 'Could not read the sheet. Is it shared as "anyone with the link"?' : '');
+      } else if (!setup.sheetMapping) {
+        await loadSheetRef.current?.(setup.sheetUrl, 'sync');
+      } else {
+        const t = await fetch(`/api/festival?tabs=1&sheet=${encodeURIComponent(setup.sheetUrl)}`).then(x => x.json()).catch(() => null);
+        const res = t?.tabs ? rebuildFromTabs(setup.sheetMapping, t.tabs) : null;
+        if (!res?.festival) news = 'Could not read the sheet. Is it shared as "anyone with the link"?';
+        else {
+          const out = await agentRef.current!.onSheetSync(res.festival, 'Google Sheet (auto-sync)');
+          news = [...out.people, out.changes.length ? `${out.changes.length} schedule change(s)` : '', out.newFlags.length ? `new flag: ${out.newFlags.join(', ')}` : '', out.settled.length ? `settled: ${out.settled.join(', ')}` : ''].filter(Boolean).join('. ') || 'No changes in the sheet.';
+          if (out.changes.length || out.people.length || out.newFlags.length || out.settled.length) commit();
+        }
+      }
+    } finally {
+      setSheetCheck({ at: Date.now(), news, busy: false });
+    }
+  };
+  const syncSheet = useCallback((force = true) => syncSheetRef.current?.(force) ?? Promise.resolve(), []);
   useEffect(() => {
     if (mode === 'loading' || who?.kind !== 'organizer') return;
-    const tick = async () => {
-      const setup = readSetup();
-      if (document.hidden || !setup?.sheetUrl || saving.current) return;
-      if (modeRef.current === 'shared') {
-        const r = await api<{ synced: boolean; changes?: number; version?: number }>('POST', { action: 'sheet-sync', f: fidRef.current });
-        if (r.ok && (r.body.version ?? 0) > serverVersion.current) await pull();
-        return;
-      }
-      if (!setup.sheetMapping) { await loadSheetRef.current?.(setup.sheetUrl, 'sync'); return; }
-      const t = await fetch(`/api/festival?tabs=1&sheet=${encodeURIComponent(setup.sheetUrl)}`).then(x => x.json()).catch(() => null);
-      if (!t?.tabs) return;
-      const res = rebuildFromTabs(setup.sheetMapping, t.tabs);
-      if (!res.festival) return;
-      const out = await agentRef.current!.onSheetSync(res.festival, 'Google Sheet (auto-sync)');
-      if (out.changes.length) commit();
-    };
+    const tick = async () => { if (!document.hidden) await syncSheetRef.current?.(false); };
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, [mode, who, pull]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -509,8 +524,13 @@ export function useAgent() {
 
   return {
     // A getter: code holding this object across an await (a reset, a demo wait) still reaches the live agent.
-    get agent() { return agentRef.current!; },
-    version, commit, clock, setClock, reset, llmInfo, useModel, setUseModel, sheet, loadSheet, goLive, openSample,
+    get agent() {
+      // Whoever is signed in on this device is who the log names for approvals, undos, scans and edits.
+      const a = agentRef.current!, w = whoRef.current;
+      a.actor = w ? { name: w.name, role: PROFILES.find(p => p.kind === w.kind)?.label ?? w.kind } : null;
+      return a;
+    },
+    version, commit, clock, setClock, reset, llmInfo, useModel, setUseModel, sheet, loadSheet, goLive, openSample, syncSheet, sheetCheck,
     mode, shared: mode === 'shared', pub, who, fid: fidRef.current, notice, requestCode, verifyCode, signOut, demoSignIn, signInAs: setWho, scan, arrive, call, pull,
     festivalName: pub?.name ?? agentRef.current!.f.name,
   };

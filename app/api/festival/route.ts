@@ -3,7 +3,7 @@
 // back as rows, so a sheet in the festival's own layout can go through the
 // same matcher as uploaded files.
 import { fetchSheetTables, sheetIdFrom, tablesToFestival } from '../../../src/data/sheet';
-import { fetchWorkbook } from '../../../src/onboard/workbook';
+import { fetchWorkbookTitled } from '../../../src/onboard/workbook';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const id = sheetIdFrom(param);
   if (!id) return Response.json({ error: 'That doesn\'t look like a Google Sheets link.' }, { status: 400 });
   try {
-    if (q.get('tabs') === '1') return Response.json({ configured: true, sheetId: id, tabs: await fetchWorkbook(id) });
+    if (q.get('tabs') === '1') return Response.json({ configured: true, sheetId: id, ...await fetchWorkbookTitled(id) });
     const tables = await fetchSheetTables(id);
     const r = tablesToFestival(tables);
     return Response.json({ configured: true, sheetId: id, ...r });

@@ -7,6 +7,7 @@ import { boardChanged } from './localkeys';
 import { ProblemTrigger, WeatherAlerts, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
 import { roster } from '../../src/agent/presence';
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DEFAULT_SHEET, readSetup, type AgentStore } from './useAgent';
 import { riskSummary, type WeatherHour } from '../../src/agent/weather';
 import type { DayNumber, FestivalEvent, PassType } from '../../src/core/types';
@@ -93,6 +94,14 @@ export function Overview({ s, user, go }: P) {
   }
   const calEvents = preview ? preview.events : showOriginal && hasOriginal ? original! : undefined;
   const [alerts] = useAlerts();
+  // On a laptop the day picker sits in the header beside the page title; on a phone it stays in the page.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => { const el = document.getElementById('topbar-slot'); const bar = el?.parentElement; setSlot(el && bar && getComputedStyle(bar).display !== 'none' ? el : null); };
+    find();
+    window.addEventListener('resize', find);
+    return () => window.removeEventListener('resize', find);
+  }, []);
   // Keep the chosen day's tab in view (long festivals scroll their tabs sideways).
   useEffect(() => {
     const tab = document.querySelector<HTMLElement>('.cal-top .day-strip .on');
@@ -112,6 +121,11 @@ export function Overview({ s, user, go }: P) {
         onOpen={d => { setCalDay(d); setShowOriginal(false); }}
         onPreview={setPreview} onApplied={keepOriginal} />
 
+      <SheetLive s={s} />
+      <KeyNumbers s={s} day={calDay} go={go} />
+
+        {(() => {
+          const top = (
         <div className="cal-top">
           <DayStrip s={s} day={calDay} onDay={setCalDay} events={calEvents ?? f.events} />
           <div className="cal-tools">
@@ -127,6 +141,9 @@ export function Overview({ s, user, go }: P) {
             </div>
           </div>
         </div>
+          );
+          return slot ? createPortal(top, slot) : top;
+        })()}
       {view === 'cal' ? (
         <div className="card today-cal">
           <DayCalendar s={s} day={calDay} events={calEvents} was={was} notes={notes} marks={preview?.marks} animate={!!preview}
@@ -138,6 +155,62 @@ export function Overview({ s, user, go }: P) {
       {detail && <EventDetail s={s} id={detail} events={calEvents ?? f.events} was={was} notes={notes} user={user} onClose={() => setDetail(null)} />}
 
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ the live link to the festival's sheet
+/** Where the festival comes from, when Usher last read it, what it found, and a way to read it now. */
+function SheetLive({ s }: { s: AgentStore }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(t); }, []);
+  const setup = typeof window !== 'undefined' ? readSetup() : null;
+  if (s.sheet.source === 'built-in') return null;
+  if (!setup?.sheetUrl) return (
+    <div className="sheet-live">
+      <i className="dot off" />
+      <span>Reading the files uploaded at setup. To see edits live, set the festival up from its Google Sheet link (shared as &ldquo;anyone with the link&rdquo;).</span>
+    </div>
+  );
+  const c = s.sheetCheck;
+  const secs = c?.at ? Math.max(0, Math.round((now - c.at) / 1000)) : null;
+  const news = c?.news || s.sheet.message;
+  return (
+    <div className="sheet-live">
+      <i className="dot" />
+      <b>Live from your Google Sheet</b>
+      <span>{secs === null ? 'checks every minute' : secs < 60 ? `checked ${secs < 5 ? 'just now' : `${secs}s ago`}` : `checked ${Math.round(secs / 60)} min ago`}</span>
+      {news && <span className="news">{news}</span>}
+      <button className="ghost" disabled={c?.busy} onClick={() => s.syncSheet(true)}>{c?.busy ? 'Checking…' : 'Check now'}</button>
+      <a href={setup.sheetUrl} target="_blank" rel="noreferrer">Open sheet</a>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ key numbers on top of Overview
+/** One row of four numbers; each box opens the page it counts. */
+function KeyNumbers({ s, day, go }: { s: AgentStore; day: DayNumber; go: P['go'] }) {
+  const a = s.agent;
+  const pending = a.queue.filter(q => q.status === 'pending').length;
+  const flags = a.flags.length;
+  const sent = a.outbox.length;
+  const rows = useMemo(() => roster(a.f, day), [a.f, day, s.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const expected = rows.filter(r => !r.walkIn).length;
+  const here = rows.filter(r => r.arrival).length;
+  const n = (x: number) => x.toLocaleString('en-US');
+  const box = (icon: string, label: string, value: number, note: string, page: Parameters<P['go']>[0], hot = false) => (
+    <button className={`dstat knum${hot ? ' hot' : ''}`} onClick={() => go(page)}>
+      <small><Icon name={icon} size={13} /> {label}</small>
+      <b>{n(value)}</b>
+      <span>{note}</span>
+    </button>
+  );
+  return (
+    <section className="dstats knums" aria-label="Key numbers">
+      {box('inbox', 'Waiting for approval', pending, pending ? 'Review now' : 'All clear', 'approvals', pending > 0)}
+      {box('flag', 'Flags', flags, flags ? 'Need a look' : 'Nothing flagged', 'approvals', flags > 0)}
+      {box('send', 'Messages sent', sent, 'See the log', 'log')}
+      {box('scan', 'Check-ins', here, `of ${n(expected)} expected`, 'scan')}
+    </section>
   );
 }
 
@@ -451,6 +524,30 @@ export function Grid({ s, user }: P) {
 }
 
 // ------------------------------------------------------------------ Approvals
+/**
+ * An approval's reason, easy to scan. Merged actions carry one sentence per schedule change
+ * ("Salt Flats: now starts at 10:00 am (was 11:40 am). Reached via tickets… for SFF27-194."):
+ * show them as a short list, say once how people are reached, and fold the rest away.
+ */
+function Why({ text = '', open, toggle }: { text?: string; open: boolean; toggle: () => void }) {
+  const how = /Reached via ([^.]*?) for [^.]*\./.exec(text)?.[1];
+  const parts = text.split(/\s*Reached via [^.]*\.\s*/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean);
+  if (parts.length < 2) return <p className="muted">{how ? text.replace(/\s*Reached via [^.]*\./g, '').trim() : text}{how ? ` Found through ${how}.` : ''}</p>;
+  const shown = open ? parts : parts.slice(0, 4);
+  return (
+    <div className="why">
+      <p className="muted">{parts.length} schedule changes{how ? `; people found through ${how}` : ''}:</p>
+      <ul>
+        {shown.map((t, i) => {
+          const at = t.lastIndexOf(': ');
+          return <li key={i}>{at > 0 ? <><b>{t.slice(0, at)}</b> {t.slice(at + 2)}</> : t}</li>;
+        })}
+      </ul>
+      {parts.length > 4 && <button className="small ghost" onClick={toggle}>{open ? 'Show fewer' : `Show all ${parts.length} changes`}</button>}
+    </div>
+  );
+}
+
 export function Approvals({ s, user, go }: P) {
   const { person } = useLookups(s);
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -491,7 +588,7 @@ export function Approvals({ s, user, go }: P) {
                 <strong>{q.action.title}</strong>
                 <span className="chip">{q.action.kind.replace('_', ' ')}</span>
               </div>
-              <p className="muted">{q.action.rationale}</p>
+              <Why text={q.action.rationale} open={!!open[`why-${q.action.id}`]} toggle={() => setOpen({ ...open, [`why-${q.action.id}`]: !open[`why-${q.action.id}`] })} />
               {memo(q)}
               {shown.map((m, i) => {
                 const rec = (m as { recommendation?: Recommendation }).recommendation;
@@ -727,7 +824,7 @@ const STEP: Record<string, { label: string; icon: string }> = {
   act: { label: 'Did', icon: 'check' }, ask: { label: 'Asked you', icon: 'inbox' }, approval: { label: 'Approved', icon: 'person' },
   tool: { label: 'Tool', icon: 'gear' }, error: { label: 'Blocked', icon: 'alert' },
 };
-type LogFilter = 'all' | 'decisions' | 'messages' | 'scans' | 'questions';
+type LogFilter = 'all' | 'people' | 'usher' | 'decisions' | 'messages' | 'scans' | 'questions';
 
 /** Everything the agent did, live: each run as a story (saw → worked out → decided → did or asked → approved). */
 export function Log({ s, go }: P) {
@@ -738,12 +835,16 @@ export function Log({ s, go }: P) {
   const [q, setQ] = useState('');
   const entries = s.agent.log.entries;
   const isScan = (t: string) => /^(ARRIVED|BACK IN|ALLOW|DENY)\b/.test(t);
+  // A person did it when the entry names them; older approvals and undos had no name field but were always a person's.
+  const byPerson = (e: (typeof entries)[number]) => !!e.by || e.kind === 'approval';
   const keep = (e: (typeof entries)[number]) =>
     (filter === 'all' ? true
+      : filter === 'people' ? byPerson(e)
+      : filter === 'usher' ? !byPerson(e)
       : filter === 'decisions' ? ['decide', 'ask', 'approval', 'understand'].includes(e.kind)
       : filter === 'messages' ? (e.kind === 'act' && !isScan(e.summary)) || e.kind === 'approval'
       : filter === 'scans' ? isScan(e.summary)
-      : /Question|Answered|don't know/.test(e.summary))
+      : /Question|asked: "|Answered|don't know/.test(e.summary))
     && (!q || e.summary.toLowerCase().includes(q.toLowerCase()));
   // Group into runs, newest first.
   const runs: { id: string; items: typeof entries }[] = [];
@@ -763,16 +864,16 @@ export function Log({ s, go }: P) {
       <section className="dstats lg-stats">
         <div className="dstat by-agent"><small>Agent runs</small><b>{new Set(entries.map(e => e.runId)).size}</b><span><i className="lg-live" /> Live</span></div>
         <div className="dstat by-agent"><small>Decisions</small><b>{count('decide')}</b><span>{count('ask')} waited for a person</span></div>
-        <div className="dstat by-human"><small>Approvals</small><b>{count('approval')}</b><span>by the team</span></div>
+        <div className="dstat by-human"><small>Done by people</small><b>{entries.filter(byPerson).length}</b><span>{count('approval')} approvals and undos</span></div>
         <div className="dstat"><small>Messages delivered</small><b>{s.agent.outbox.length.toLocaleString('en-US')}</b><span>to phones, email and briefs</span></div>
       </section>
       <div className="card">
         <div className="lg-bar">
           <div className="cal-view show-cal lg-tabs" role="tablist">
-            <button className={tab === 'log' ? 'on' : ''} onClick={() => setTab('log')}>What the agent did</button>
+            <button className={tab === 'log' ? 'on' : ''} onClick={() => setTab('log')}>Activity</button>
             <button className={tab === 'outbox' ? 'on' : ''} onClick={() => setTab('outbox')}>Messages sent</button>
           </div>
-          {tab === 'log' && <div className="wh-chips">{chip('all', 'Everything')}{chip('decisions', 'Decisions')}{chip('messages', 'Actions')}{chip('scans', 'Door scans')}{chip('questions', 'Questions')}</div>}
+          {tab === 'log' && <div className="wh-chips">{chip('all', 'Everything')}{chip('people', 'People')}{chip('usher', 'Usher')}{chip('decisions', 'Decisions')}{chip('messages', 'Actions')}{chip('scans', 'Door scans')}{chip('questions', 'Questions')}</div>}
           <span style={{ flex: 1 }} />
           <input className="wh-find" placeholder="Search the log" value={q} onChange={e => setQ(e.target.value)} />
         </div>
@@ -785,13 +886,13 @@ export function Log({ s, go }: P) {
                 <ol>
                   {[...r.items].reverse().map(e => {
                     const st = STEP[e.kind] ?? STEP.tool;
-                    // Approvals are a person's; everything else here is the agent's.
-                    const by = e.kind === 'approval' ? 'human' : 'agent';
+                    const by = byPerson(e) ? 'human' : 'agent';
+                    const who = e.by ? `${e.by.name}${e.by.role && e.by.role !== e.by.name ? ` · ${e.by.role}` : ''}` : by === 'human' ? 'A person' : 'Usher';
                     return (
-                      <li key={e.seq} className={`k-${e.kind} by-${by}`} title={by === 'agent' ? 'Usher (agent)' : 'A person'}>
+                      <li key={e.seq} className={`k-${e.kind} by-${by}`} title={who}>
                         <i className="lg-ic"><Icon name={st.icon} size={13} /></i>
-                        <span className="lg-k">{e.kind === 'approval' && /^Rejected/.test(e.summary) ? 'Rejected' : st.label}</span>
-                        <span className="lg-s">{e.summary}</span>
+                        <span className="lg-k">{e.kind === 'approval' && /^Rejected/.test(e.summary) ? 'Rejected' : /^Undone/.test(e.summary) ? 'Undid' : / asked: "/.test(e.summary) ? 'Asked' : by === 'human' && e.kind !== 'approval' ? 'Did' : st.label}</span>
+                        <span className="lg-s"><em className={`lg-who ${by}`}>{who}</em>{e.summary}</span>
                         <time>{fmt(e.at.includes('T') ? e.at : `2000-01-01T${e.at.slice(11, 16) || '00:00'}`)}</time>
                       </li>
                     );

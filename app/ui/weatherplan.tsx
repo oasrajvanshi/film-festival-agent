@@ -18,13 +18,14 @@
 // messages. Approving runs the schedule change through the agent's grid
 // edit, so the right people get their new times.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AgentStore } from './useAgent';
 import { assessWeather, planWeather, scenarioHours, type WeatherRisk } from '../../src/agent/weather';
 import type { Action, OutboundMessage } from '../../src/agent/approvals';
 import type { DayNumber, FestivalEvent } from '../../src/core/types';
 import { addMinutes, clock as fmt, overlaps, toMinutes } from '../../src/core/time';
 import { Icon } from './icons';
+import '../recinline.css';
 import { Mascot } from './mascot';
 import { boardChanged } from './localkeys';
 import { SCENARIOS } from '../../src/data/sundance2027';
@@ -105,7 +106,11 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 // ------------------------------------------------------------------ alerts the agent has raised
 export type AlertKind = WxKind | 'guest';
-export interface WxAlert { id: string; kind: AlertKind; day: DayNumber; status: 'open' | 'done' }
+/** What Usher did on its own for a problem, so it can be shown and taken back. */
+export interface AutoRun { at: number; texts: string[]; keys: string[]; actionIds: string[]; sent: number; undone?: boolean }
+export interface WxAlert { id: string; kind: AlertKind; day: DayNumber; status: 'open' | 'done'; auto?: AutoRun }
+/** How long Usher's own steps can be taken back. */
+export const UNDO_MS = 10 * 60_000;
 const ALERTS_KEY = 'usher-alerts-v3';
 const EVENT = 'usher-alerts';
 /** The demo's two problems, brought in from the button on Overview: a producer who can't come, and snow. */
@@ -175,7 +180,8 @@ interface Rec {
   title: string;
   sub: string;
   what: string;
-  items: { key: string; text: string }[];
+  /** auto: safe for Usher to do on its own (it only reaches the festival team). */
+  items: { key: string; text: string; auto?: boolean }[];
   /** The calendar as it would look with the given items unticked. */
   preview: (off: Set<string>) => Preview | null;
   apply: (want: (k: string) => boolean, by: string) => Promise<{ before: FestivalEvent[] | null }>;
@@ -187,8 +193,13 @@ const dayName = (s: AgentStore, d: DayNumber) => new Date(`${s.agent.f.dates[d]}
 const channelFor = (p: { channels: string[] }) => (p.channels.includes('app_push') ? 'app_push' : p.channels.includes('sms') ? 'sms' : 'email') as OutboundMessage['channel'];
 
 /** Send messages as one action, through the approval queue (approved here, by the organizer). */
+export const BY_USHER = 'Usher (on its own)';
 function send(s: AgentStore, id: string, kind: Action['kind'], title: string, messages: OutboundMessage[], by: string) {
   if (!messages.length) return 0;
+  if (by === BY_USHER) {
+    s.agent.actOnOwn({ id: `${id}-${Date.now()}`, kind, title, rationale: 'Done by Usher on its own: it only reaches the festival team', messages });
+    return messages.length;
+  }
   const action: Action = { id: `${id}-${Date.now()}`, kind, title, rationale: 'Approved from a recommendation on Overview', messages };
   s.agent.queue.push({ action, runId: 'today-rec', status: 'pending' });
   s.agent.approve(action.id, by, 'Recommendation');
@@ -213,9 +224,9 @@ function weatherRec(s: AgentStore, kind: WxKind, day: DayNumber, mode: 'shift' |
   const items = [
     ...(shifting ? [{ key: 'shift', text: `Start ${plural(plan.moved.length, 'event')} ${plan.delay} min later` }] : []),
     ...(plan.people ? [{ key: 'people', text: shifting ? `Send ${plural(plan.people, 'person', 'people')} their new time` : `Tell ${plural(plan.people, 'person', 'people')} to allow ${plan.risk.extraTravelMin} extra minutes` }] : []),
-    ...(kind === 'snow' ? [{ key: 'shuttle', text: SCENARIOS.snow.shuttle }] : []),
-    ...(kind === 'snow' && s.agent.f.venues.some(v => v.id === 'v-chautauqua') && plan.after.some(e => e.day === day && e.venueId === 'v-chautauqua') ? [{ key: 'doors', text: SCENARIOS.snow.chautauqua }] : []),
-    { key: 'team', text: `Brief ${plural(plan.staff, 'staff member')}${plan.volunteers ? ` and ${plural(plan.volunteers, 'volunteer')}` : ''}` },
+    ...(kind === 'snow' ? [{ key: 'shuttle', text: SCENARIOS.snow.shuttle, auto: true }] : []),
+    ...(kind === 'snow' && s.agent.f.venues.some(v => v.id === 'v-chautauqua') && plan.after.some(e => e.day === day && e.venueId === 'v-chautauqua') ? [{ key: 'doors', text: SCENARIOS.snow.chautauqua, auto: true }] : []),
+    { key: 'team', text: `Brief ${plural(plan.staff, 'staff member')}${plan.volunteers ? ` and ${plural(plan.volunteers, 'volunteer')}` : ''}`, auto: true },
   ];
   return {
     title: `${NAME[kind]} ${fmt(plan.risk.from)} to ${fmt(plan.risk.to)}`,
@@ -306,7 +317,8 @@ function absentRec(s: AgentStore, day: DayNumber, mode: 'swap' | 'video' = 'swap
     ...(!swap && qa ? [{ key: 'video', text: `${first} joins the ${fmt(qa.start)} Q&A by video` }] : []),
     ...(premiere ? [{ key: 'seats', text: `Release her ${held} held seats to the waitlist` }] : []),
     ...(audience.length ? [{ key: 'people', text: `Tell ${plural(audience.length, 'person', 'people')} with her talk or premiere in their plan` }] : []),
-    { key: 'team', text: `Tell ${others.length ? `${plural(others.length, 'panelist')}, ` : ''}the moderator, ${plural(staff.length, 'staff member')}${crew.length ? ` and ${plural(crew.length, 'volunteer')}` : ''}` },
+    ...(talk && others.length ? [{ key: 'panel', text: `Tell ${plural(others.length, 'panelist')} and the moderator` }] : []),
+    { key: 'team', text: `Brief ${plural(staff.length, 'staff member')}${crew.length ? ` and ${plural(crew.length, 'volunteer')}` : ''}`, auto: true },
   ];
   const plan = (off: Set<string>) => {
     const after = f.events.map(e => ({ ...e, guestIds: [...e.guestIds] }));
@@ -353,7 +365,7 @@ function absentRec(s: AgentStore, day: DayNumber, mode: 'swap' | 'video' = 'swap
       if (swapping && backup && talk) send(s, 'absent-backup', 'notify_people', `${backup.name} asked to take ${first}'s seat`, [{ personId: backup.id, channel: channelFor(backup), subject: `Could you join "${talk.title}" at ${fmt(talk.start)}?`,
         body: `${prod.name} can't reach Boulder today (${sc.cause.toLowerCase()}). Could you take her seat at "${talk.title}", ${fmt(talk.start)} at ${venue(talk)}? Guest relations will meet you at the stage door 20 minutes before.` }], by);
       const videoLine = [talkVideo && talk ? `"${talk.title}" at ${fmt(talk.start)}` : '', qaVideo && qa ? `the ${fmt(qa.start)} Q&A at ${venue(qa)}` : ''].filter(Boolean).join(' and ');
-      send(s, 'absent-guest', 'notify_people', `${prod.name} told the new plan`, [{ personId: prod.id, channel: channelFor(prod), subject: 'We have today covered',
+      if (['swap', 'qa', 'videoTalk', 'video', 'seats', 'people', 'panel'].some(want)) send(s, 'absent-guest', 'notify_people', `${prod.name} told the new plan`, [{ personId: prod.id, channel: channelFor(prod), subject: 'We have today covered',
         body: `Sorry about the flight. ${swapping && backup && talk ? `${backup.name} takes your seat at "${talk.title}". ` : ''}${qaSwap ? `${qaRest.join(' and ')} take the ${fmt(qa!.start)} Q&A. ` : ''}${videoLine ? `We'll bring you into ${videoLine} by video; the AV team will send a link and test it an hour before. ` : ''}Your car is moved to meet the ${lands} arrival at DEN.` }], by);
       if (want('people')) {
         send(s, 'absent-people', 'notify_people', `${audience.length} people told about ${prod.name}`, audience.map(p => {
@@ -371,10 +383,12 @@ function absentRec(s: AgentStore, day: DayNumber, mode: 'swap' | 'video' = 'swap
       if (want('team')) {
         if (crew.length) send(s, 'absent-brief', 'update_brief', `Briefs updated for ${crew.length} volunteers`, crew.map(id => ({ personId: id, channel: 'volunteer_brief' as const, subject: `${prod.name} not in Boulder today`,
           body: `${talk && swapping && backup ? `"${talk.title}" (${fmt(talk.start)}): ${backup.name} replaces ${prod.name}. ` : ''}${talk && talkVideo ? `"${talk.title}" (${fmt(talk.start)}): ${first} joins on screen by video. ` : ''}${premiere && want('seats') ? `${fmt(premiere.start)} premiere: ${held} more seats go to the e-Waitlist line at start time. ` : ''}${qa && qaVideo ? `${fmt(qa.start)} Q&A: ${first} joins on screen by video; keep the house lights at half.` : ''}${qa && qaSwap ? `${fmt(qa.start)} Q&A: ${qaRest.join(' and ')} on stage.` : ''}` })), by);
-        if (talk) send(s, 'absent-panel', 'notify_people', `Panelists told about ${prod.name}`, others.map(p => ({ personId: p.id, channel: channelFor(p), subject: `${prod.name} can't make "${talk.title}" in person`,
-          body: `${prod.name}'s flight was cancelled.${swapping && backup ? ` ${backup.name} joins you on stage at ${fmt(talk.start)}.` : talkVideo ? ` She joins the panel by video at ${fmt(talk.start)}.` : ''}` })), by);
         send(s, 'absent-staff', 'notify_staff', `Staff told about ${prod.name}`, staff.map(p => ({ personId: p.id, channel: 'app_push', subject: `${prod.name} not in Boulder today`,
           body: `${sc.cause}. ${swapping && backup && talk ? `${backup.name} takes her seat at "${talk.title}" (${fmt(talk.start)}, ${venue(talk)}). ` : ''}${videoLine ? `Video link for ${videoLine}: AV test an hour before. ` : ''}${premiere && want('seats') ? `${held} held seats at ${fmt(premiere.start)} go to the waitlist. ` : ''}Driver moved to the ${lands} DEN arrival.` })), by);
+      }
+      if (want('panel')) {
+        if (talk) send(s, 'absent-panel', 'notify_people', `Panelists told about ${prod.name}`, others.map(p => ({ personId: p.id, channel: channelFor(p), subject: `${prod.name} can't make "${talk.title}" in person`,
+          body: `${prod.name}'s flight was cancelled.${swapping && backup ? ` ${backup.name} joins you on stage at ${fmt(talk.start)}.` : talkVideo ? ` She joins the panel by video at ${fmt(talk.start)}.` : ''}` })), by);
       }
       return { before: regridding ? before : null };
     },
@@ -444,7 +458,8 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     m.addEventListener('change', set);
     return () => m.removeEventListener('change', set);
   }, []);
-  const listShown = !phone || listOpen;
+  void listOpen; void phone;
+  const autoOn = (al: WxAlert) => !!al.auto && !al.auto.undone;
   const shown = alerts.filter(x => x.status === 'open' && s.agent.f.dates[x.day])
     .map(al => ({ al, options: optionsFor(s, al) })).filter(x => x.options.length > 0)
     .sort((x, y) => x.al.day - y.al.day || (x.al.kind === 'guest' ? -1 : 1));
@@ -453,7 +468,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
   const problems = openId === 'all' ? shown : shown.filter(x => x.al.id === openId);
   const picked = problems.map(p => ({ ...p, opt: p.options.find(o => o.key === choice[p.al.id]) }));
   const allPicked = picked.length > 0 && picked.every(p => !!p.opt);
-  const items = allPicked ? picked.flatMap(({ al, opt }) => opt!.rec.items.map(i => ({ key: `${al.id}:${i.key}`, text: problems.length > 1 ? `${SHORT[al.kind]}: ${i.text}` : i.text }))) : [];
+  const items = allPicked ? picked.flatMap(({ al, opt }) => opt!.rec.items.filter(i => !(i.auto && autoOn(al))).map(i => ({ key: `${al.id}:${i.key}`, text: problems.length > 1 ? `${SHORT[al.kind]}: ${i.text}` : i.text }))) : [];
   const count = items.filter(i => on.has(i.key)).length;
 
   /** The calendar with what is ticked so far (nothing ticked: nothing moves yet). */
@@ -505,7 +520,41 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
         <span>{done.changes} {done.changes === 1 ? 'change' : 'changes'} approved · {done.sent.toLocaleString('en-US')} messages sent</span></div>
     </aside>
   );
-  if (!shown.length || !problemsBroughtOn()) return doneNote || null;
+  // Usher does the safe steps (team briefs and heads-ups) by itself as soon as a problem shows,
+  // and keeps a record so a person can take them back for 10 minutes.
+  const running = useRef(new Set<string>());
+  const autoKey = shown.map(x => `${x.al.id}${x.al.auto ? '+' : ''}`).join();
+  useEffect(() => {
+    if (!problemsBroughtOn()) return;
+    const todo = shown.filter(x => !x.al.auto && !running.current.has(x.al.id));
+    if (!todo.length) return;
+    (async () => {
+      for (const { al, options } of todo) {
+        running.current.add(al.id);
+        const rec = options[0].rec;
+        const mine = rec.items.filter(i => i.auto);
+        const before = new Set(s.agent.outbox.map(d => d.actionId));
+        try {
+          if (mine.length) await s.agent.withoutModel(() => rec.apply(k => mine.some(i => i.key === k), BY_USHER));
+        } catch { /* leave the steps for a person */ }
+        const added = s.agent.outbox.filter(d => !before.has(d.actionId));
+        const run: AutoRun = { at: Date.now(), keys: mine.map(i => i.key), texts: mine.map(i => i.text), actionIds: [...new Set(added.map(d => d.actionId))], sent: added.length };
+        writeAlerts(readAlerts().map(x => (x.id === al.id ? { ...x, auto: run } : x)));
+        running.current.delete(al.id);
+      }
+      s.commit();
+    })();
+  }, [autoKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNowTick(Date.now()), 20_000); return () => clearInterval(t); }, []);
+  const handled = alerts.filter(a => a.auto && !a.auto.undone && a.auto.texts.length && s.agent.f.dates[a.day]);
+  const undo = (al: WxAlert) => {
+    if (!al.auto) return;
+    s.agent.undoOwn(al.auto.actionIds, user || 'Organizer');
+    writeAlerts(readAlerts().map(x => (x.id === al.id && x.auto ? { ...x, auto: { ...x.auto, undone: true } } : x)));
+    s.commit();
+  };
+  if (!problemsBroughtOn() || (!shown.length && !handled.length)) return doneNote || null;
 
   const approve = async () => {
     if (!allPicked || !count) return;
@@ -528,7 +577,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     });
     for (const { al, opt } of picked) {
       const mine = opt!.rec.items.filter(i => chosen.has(`${al.id}:${i.key}`));
-      s.agent.log.add(`approved-${al.id}-${Date.now()}`, 'approval', `${user || 'Organizer'} chose "${opt!.name}" for "${opt!.rec.title}" and approved ${mine.length} of ${opt!.rec.items.length} changes (${mine.map(i => i.text).join('; ')})`);
+      s.agent.log.add(`approved-${al.id}-${Date.now()}`, 'approval', `${user || 'Organizer'} chose "${opt!.name}" for "${opt!.rec.title}" and approved ${mine.length} of ${opt!.rec.items.length} changes (${mine.map(i => i.text).join('; ')})`, undefined, s.agent.who(user || 'Organizer'));
     }
     s.commit();
     setBusy(false);
@@ -540,94 +589,109 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     setAlerts(alerts.map(x => (doneIds.has(x.id) ? { ...x, status: 'done' } : x)));
   };
 
+  const approveLabel = busy ? 'Usher is working…' : count ? `Approve ${count} step${count === 1 ? '' : 's'}` : 'Tick the steps to approve';
+  const panel = problems.length > 0 && (
+    <div className="rec-inline" aria-label="Usher's recommendation">
+      {!allPicked ? (
+        <div className="rec-ways">
+          <p className="rec-q">{problems.length > 1 ? 'Pick a way for each problem.' : `${problems[0].options.length > 1 ? 'Two ways' : 'One way'} to handle this. Pick one:`}</p>
+          {problems.map(({ al, options }) => (
+            <div key={al.id} className="rec-prob">
+              {problems.length > 1 && <b className="rec-prob-t">{options[0].rec.title}</b>}
+              {options.map(o => (
+                <button key={o.key} className={`rec-opt${choice[al.id] === o.key ? ' on' : ''}`} onClick={() => pick(al.id, o.key)}>
+                  <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">Suggested</em>}</span>
+                  <span className="rec-opt-plain">{o.plain}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="rec-inline-top">
+            <button className="rec-back ghost small" onClick={() => { setChoice({}); setOn(new Set()); onPreview(null); }}>‹ Other ways</button>
+            <span className="rec-picked">{picked.map(p => p.opt!.name).join(' · ')}</span>
+          </div>
+          <p className="rec-sec human"><Icon name="person" size={13} /> Needs you</p>
+          {items.length ? <>
+            <label className="rec-all">
+              <input type="checkbox" checked={all} ref={el => { if (el) el.indeterminate = count > 0 && !all; }}
+                onChange={() => tick(all ? new Set() : new Set(items.map(i => i.key)))} />
+              <span>Select all</span>
+            </label>
+            <ul className="wx-list" id="rec-changes">
+              {items.map(i => (
+                <li key={i.key}><label>
+                  <input type="checkbox" checked={on.has(i.key)} onChange={() => toggle(i.key)} />
+                  <span>{i.text}</span>
+                </label></li>
+              ))}
+            </ul>
+          </> : <p className="rec-none">Nothing else needs you here.</p>}
+          {picked.some(p => autoOn(p.al)) && (
+            <p className="rec-sec agent"><Icon name="check" size={13} /> {(() => { const n = picked.reduce((m, p) => m + (autoOn(p.al) ? p.al.auto!.texts.length : 0), 0); return `Usher already did ${n === 1 ? 'one step' : `${n} steps`} on its own. See Handled by Usher below.`; })()}</p>
+          )}
+          <div className="rec-inline-foot">
+            <button className={`rec-approve human-btn${count ? ' ready' : ''}`} disabled={!count || busy} onClick={approve}>{approveLabel}</button>
+            {busy && <span className="rec-working"><Mascot pose="working" /> Usher is on it…</span>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <>
       {doneNote}
-      {/* Each problem on its own; with two or more, one button under them all handles them together. */}
-      <div className={`wx-alerts${openId === 'all' ? ' all-open' : ''}`}>
-        <p className="wx-group">Flagged by Usher</p>
-        {shown.map(({ al, options }) => {
-          const isOpen = openId === al.id || openId === 'all';
-          const rec = options[0].rec;
-          return (
-            <div key={al.id} className={`wx-alert k-${al.kind}${isOpen ? ' open' : ''}`}>
-              <div className="wx-alert-row">
-                <span className="wx-alert-ic"><Icon name={al.kind === 'guest' ? 'clock' : 'alert'} size={18} /></span>
-                <div className="wx-alert-text"><b>{rec.title}</b><span>{rec.sub}</span></div>
-                <button className={openId === al.id ? '' : 'primary agent-btn'} onClick={() => show(openId === al.id ? null : al.id)}>
-                  {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Agent&apos;s recommendation</span><span className="lbl-short">Fix it</span></>}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-        {shown.length >= 2 && (
-          <div className="wx-all-foot">
-            <button className={`wx-all-btn${openId === 'all' ? ' on' : ''}`} onClick={() => show(openId === 'all' ? null : 'all')}>
-              <Icon name="sparkle" size={15} /> {openId === 'all' ? 'Close' : 'Fix them all'}
-            </button>
+      {shown.length > 0 && (
+        <div className={`wx-alerts${openId === 'all' ? ' all-open' : ''}`}>
+          <div className="wx-group-row">
+            <p className="wx-group needs"><Icon name="person" size={13} /> Needs you</p>
+            {shown.length >= 2 && (
+              <button className={`wx-all-btn${openId === 'all' ? ' on' : ''}`} onClick={() => show(openId === 'all' ? null : 'all')}>
+                <Icon name="sparkle" size={14} /> {openId === 'all' ? 'Close' : 'Fix them all'}
+              </button>
+            )}
           </div>
-        )}
-      </div>
-
-      {problems.length > 0 && (
-        <aside className={`rec-float${listShown ? ' list-open' : ''}${phone ? '' : ' desk'}${allPicked ? ' step-list' : ' step-ways'}`} aria-label="Agent's recommendation">
-          <div className="rec-head">Usher&apos;s recommendation</div>
-          {!allPicked ? (
-            <div className="rec-ways">
-              <Mascot pose="options" className="rec-doodle" />
-              <p className="rec-q">{problems.length > 1 ? 'Pick a way for each problem.' : 'Two ways to handle this. Pick one:'}</p>
-              {problems.map(({ al, options }) => (
-                <div key={al.id} className="rec-prob">
-                  {problems.length > 1 && <b className="rec-prob-t">{options[0].rec.title}</b>}
-                  {options.map(o => (
-                    <button key={o.key} className={`rec-opt${choice[al.id] === o.key ? ' on' : ''}`} onClick={() => pick(al.id, o.key)}>
-                      <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">Suggested</em>}</span>
-                      <span className="rec-opt-plain">{o.plain}</span>
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              <button className="rec-back ghost small" onClick={() => { setChoice({}); setOn(new Set()); onPreview(null); }}>‹ Other ways</button>
-              <div className="rec-picked">{picked.map(p => <b key={p.al.id}>{p.opt!.name}</b>)}</div>
-              {listShown && (
-                <>
-                  <label className="rec-all">
-                    <input type="checkbox" checked={all} ref={el => { if (el) el.indeterminate = count > 0 && !all; }}
-                      onChange={() => tick(all ? new Set() : new Set(items.map(i => i.key)))} />
-                    <span>Select all</span>
-                  </label>
-                  <ul className="wx-list" id="rec-changes">
-                    {items.map(i => (
-                      <li key={i.key}><label>
-                        <input type="checkbox" checked={on.has(i.key)} onChange={() => toggle(i.key)} />
-                        <span>{i.text}</span>
-                      </label></li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              <div className="rec-foot">
-              <div className="rec-bar">
-                {phone && (
-                  <button className="rec-view ghost small" aria-expanded={listOpen} aria-controls="rec-changes" onClick={() => setListOpen(!listOpen)}>
-                    <Icon name="sparkle" size={14} /> {listOpen ? 'Hide changes' : 'View changes'}
+          {shown.map(({ al, options }) => {
+            const isOpen = openId === al.id || openId === 'all';
+            const rec = options[0].rec;
+            return (
+              <div key={al.id} className={`wx-alert k-${al.kind}${isOpen ? ' open' : ''}`}>
+                <div className="wx-alert-row">
+                  <span className="wx-alert-ic"><Icon name={al.kind === 'guest' ? 'clock' : 'alert'} size={18} /></span>
+                  <div className="wx-alert-text"><b>{rec.title}</b><span>{rec.sub}</span></div>
+                  <button className={openId === al.id ? '' : 'primary agent-btn'} onClick={() => show(openId === al.id ? null : al.id)}>
+                    {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Agent&apos;s recommendation</span><span className="lbl-short">Fix it</span></>}
                   </button>
-                )}
-                <button className={`small rec-approve human-btn${count ? ' ready' : ''}`} disabled={!count || busy} onClick={approve}>
-                  {busy ? 'Usher is working…' : count ? `Approve ${count}` : 'Approve'}
-                </button>
+                </div>
+                {openId === al.id && panel}
               </div>
-              {busy
-                ? <p className="rec-working"><Mascot pose="working" /> Usher is on it…</p>
-                : null}
+            );
+          })}
+          {openId === 'all' && <div className="wx-alert open wx-all-panel">{panel}</div>}
+        </div>
+      )}
+      {handled.length > 0 && (
+        <div className="wx-handled">
+          <p className="wx-group agent"><Icon name="check" size={13} /> Handled by Usher</p>
+          {handled.map(al => {
+            const a = al.auto!;
+            const left = UNDO_MS - (nowTick - a.at);
+            const title = optionsFor(s, al)[0]?.rec.title ?? SHORT[al.kind];
+            return (
+              <div key={al.id} className="wx-done-row">
+                <span className="wx-done-ic"><Icon name="check" size={13} /></span>
+                <div className="wx-done-text" title={`${a.texts.join(' · ')} (for "${title}", ${a.sent} messages to the team)`}>
+                  <b>{a.texts.join(' · ')}</b>
+                  <span>{title} · {a.sent} msg · {ago(nowTick - a.at)}</span>
+                </div>
+                {left > 0 && <button className="small ghost" onClick={() => undo(al)}>Undo <em>{Math.min(10, Math.ceil(left / 60_000))} min</em></button>}
               </div>
-            </>
-          )}
-        </aside>
+            );
+          })}
+        </div>
       )}
     </>
   );
@@ -666,3 +730,5 @@ export function useLateGuests(s: AgentStore): Set<string> {
   const id = alerts.some(a => a.kind === 'guest') ? lateGuestId(s) : null;
   return new Set(id ? [id] : []);
 }
+
+const ago = (ms: number) => (ms < 60_000 ? 'just now' : ms < 3_600_000 ? `${Math.round(ms / 60_000)} min ago` : `${Math.round(ms / 3_600_000)} h ago`);

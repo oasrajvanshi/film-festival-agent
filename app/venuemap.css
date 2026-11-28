@@ -423,3 +423,18 @@
   mask-image: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, .75) 40%, rgba(0, 0, 0, .3) 75%, rgba(0, 0, 0, .12) 100%); }
 .shell.light .dcal-ev.moved::before { opacity: .5; }
 .shell.light .dcal-ev b { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+
+/* Key numbers on top of Overview: one row, each box opens its page. */
+.knums { margin-bottom: 14px; }
+.knum { text-align: left; cursor: pointer; font: inherit; color: inherit; min-height: 0; justify-content: stretch; transition: border-color .15s, transform .15s; }
+.knum:hover { border-color: var(--accent); transform: translateY(-1px); }
+.knum small { display: flex; align-items: center; gap: 6px; }
+.knum.hot b { color: var(--accent); }
+@media (max-width: 760px) { .knums { margin-bottom: 10px; } }
+
+/* Activity log: who acted, on every line */
+.lg-who { font-style: normal; font: 500 10.5px/1 'DM Mono', ui-monospace, monospace; letter-spacing: .02em; padding: 2px 6px; border-radius: 4px; margin-right: 7px; display: inline-block; vertical-align: 1px; white-space: nowrap; }
+.lg-who.agent { background: rgba(214, 160, 74, .14); color: var(--amber, #d6a04a); }
+.lg-who.human { background: rgba(120, 170, 220, .16); color: #8fb8e0; }
+.shell.light .lg-who.human { color: #2f6aa0; }
+.shell.light .lg-who.agent { color: #9a6a1c; }

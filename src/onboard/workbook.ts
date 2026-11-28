@@ -22,12 +22,21 @@ export function workbookTabs(data: ArrayBuffer | Uint8Array): Tab[] {
 
 /** A whole Google Sheet as tabs. It must be shared "anyone with the link can view". */
 export async function fetchWorkbook(sheetId: string, fetchFn: typeof fetch = fetch): Promise<Tab[]> {
+  return (await fetchWorkbookTitled(sheetId, fetchFn)).tabs;
+}
+
+/** The sheet's tabs plus its title (from the download's file name), which onboarding reads the festival name from. */
+export async function fetchWorkbookTitled(sheetId: string, fetchFn: typeof fetch = fetch): Promise<{ tabs: Tab[]; title: string | null }> {
   let r: Response;
   try { r = await fetchFn(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx`, { redirect: 'follow' }); }
   catch { throw new Error('Could not reach Google Sheets from the server. Try again.'); }
   const type = r.headers.get('content-type') ?? '';
   if (!r.ok || type.includes('text/html')) throw new Error(`Could not read the sheet (HTTP ${r.status}). Check it is shared "anyone with the link can view".`);
-  return workbookTabs(new Uint8Array(await r.arrayBuffer()));
+  const cd = r.headers.get('content-disposition') ?? '';
+  const raw = cd.match(/filename\*=UTF-8''([^;]+)/i)?.[1] ?? cd.match(/filename="([^"]+)"/i)?.[1] ?? null;
+  let title: string | null = null;
+  try { title = raw ? decodeURIComponent(raw).replace(/\.xlsx$/i, '') : null; } catch { title = raw; }
+  return { tabs: workbookTabs(new Uint8Array(await r.arrayBuffer())), title };
 }
 
 /** Tabs to uploads: use the saved mapping where a tab is known, otherwise guess. */

@@ -3,7 +3,8 @@
 
 import type { Festival, FestivalEvent } from '../core/types';
 import type { LlmClient } from '../llm/ollama';
-import { AuditLog } from './log';
+import { AuditLog, type Actor } from './log';
+import { PROFILES, profileOf } from '../access/profiles';
 import { clock } from '../core/time';
 import { gateFor, type Action, type QueueItem } from './approvals';
 import { diffSchedules, planPropagation, describeChange } from './propagate';
@@ -35,6 +36,18 @@ export class FestivalAgent {
   changeFeed: string[] = [];
   memory: Decision[] = [];
   private runs = 0;
+  /** The person signed in on this device or request, so the log can name their profile. Not saved. */
+  actor: Actor | null = null;
+
+  /** Name a person who acted, with their profile: the signed-in person, someone in the festival data, or the fallback. */
+  who(name: string | undefined, fallback?: string): Actor {
+    const n = (name ?? '').trim() || 'Someone';
+    if (this.actor && this.actor.name === n) return this.actor;
+    if (/^(organizer|dashboard)$/i.test(n)) return this.actor ?? { name: 'Organizer', role: 'Organizer' };
+    const p = this.f.people.find(x => x.name === n);
+    const role = p ? PROFILES.find(x => x.kind === profileOf(p))?.label : fallback;
+    return role ? { name: n, role } : { name: n };
+  }
 
   constructor(public f: Festival, private llm: LlmClient | null = null, private now: () => string = () => new Date().toISOString()) {
     this.log = new AuditLog(now);
@@ -80,7 +93,7 @@ export class FestivalAgent {
   async onGridEdit(newEvents: FestivalEvent[], editedBy = 'staff') {
     const runId = this.run('grid');
     const changes = diffSchedules(this.f.events, newEvents);
-    this.log.add(runId, 'trigger', `Grid edited by ${editedBy}: ${changes.length} change(s)`, { changes: changes.map(c => ({ id: c.eventId, fields: c.fields })) });
+    this.log.add(runId, 'trigger', `Grid edited by ${editedBy}: ${changes.length} change(s)`, { changes: changes.map(c => ({ id: c.eventId, fields: c.fields })) }, this.who(editedBy));
     // Plan against the old state for "who was affected", then commit the new grid.
     const planned: Action[] = [];
     for (const c of changes) {
@@ -143,8 +156,30 @@ export class FestivalAgent {
     this.log.add(runId, 'trigger', `Sheet sync from ${by}`);
     const { events, checkIns: _c, arrivals: _a, ...rest } = next;
     void _c; void _a;
+    // What the sheet says about people (arrivals, availability) can raise or settle a flag
+    // without the schedule moving, so compare the flags before and after the whole sync.
+    const before = new Set(otherFlags(this.f).map(k => k.id));
+    const travel = new Map(this.f.people.map(p => [p.id, `${p.arrives ?? ''}|${p.departs ?? ''}|${p.travelNote ?? ''}`]));
+    const people: string[] = [];
+    for (const p of rest.people ?? []) {
+      const was = travel.get(p.id);
+      if (was !== undefined && was !== `${p.arrives ?? ''}|${p.departs ?? ''}|${p.travelNote ?? ''}`) {
+        const line = `${p.name}'s travel changed in the sheet${p.arrives ? `: now arrives ${p.arrives.slice(5, 10).replace('-', '/')} ${clock(p.arrives)}` : ''}${p.travelNote ? ` (${p.travelNote})` : ''}`;
+        people.push(line);
+        this.log.add(runId, 'understand', line, { personId: p.id });
+        this.changeFeed.push(line);
+      }
+    }
     Object.assign(this.f, rest);
-    return this.onGridEdit(events, by);
+    const out = await this.onGridEdit(events, by);
+    const now = otherFlags(this.f);
+    const fresh = now.filter(k => !before.has(k.id) && !this.flags.some(x => x.id === k.id) && !this.sorted.some(x => x.id === k.id));
+    if (fresh.length) this.dispatch(runId, fresh.map(k => ({ ...k, kind: 'flag' as const })));
+    // A problem the sheet no longer has is settled by Usher on its own (it only clears a warning).
+    const still = new Set(now.map(k => k.id));
+    const settled = this.flags.filter(x => /^(arrival|room|seats|shift)-/.test(x.id) && !still.has(x.id));
+    for (const fl of settled) this.resolveFlag(fl.id, 'Usher', 'Fixed in the sheet');
+    return { ...out, people, newFlags: fresh.map(k => k.title), settled: settled.map(x => x.title) };
   }
 
   /** Full clash sweep, e.g. on load. */
@@ -192,7 +227,7 @@ export class FestivalAgent {
       const note = res.reentry ? null : welcomeNote(this.f, id, res.kind, venueId, res.next);
       if (note) this.outbox.push({ actionId: `arrive-${day}-${id}`, personId: id, channel: 'app_push', subject: note.subject, body: note.body, at });
     }
-    this.log.add(runId, 'act', `${res.allowed ? (res.reentry ? 'BACK IN' : 'ARRIVED') : 'DENY'} ${res.personName ?? 'unknown'} at ${venueId}: ${res.reason}`, { scannedBy, at });
+    this.log.add(runId, 'act', `${res.allowed ? (res.reentry ? 'BACK IN' : 'ARRIVED') : 'DENY'} ${res.personName ?? 'unknown'} at ${venueId}: ${res.reason}`, { scannedBy, at }, this.who(scannedBy, 'Staff'));
     this.sweepPresence(at);
     return res;
   }
@@ -200,13 +235,14 @@ export class FestivalAgent {
   onScan(qr: string, eventId: string, at: string, scannedBy = 'volunteer'): ScanResult {
     const runId = this.run('scan');
     const res = recordScan(this.f, qr, eventId, at);
-    this.log.add(runId, 'act', `${res.allowed ? 'ALLOW' : 'DENY'} ${res.personName ?? 'unknown'} at ${eventId}: ${res.reason}`, { scannedBy, at });
+    this.log.add(runId, 'act', `${res.allowed ? 'ALLOW' : 'DENY'} ${res.personName ?? 'unknown'} at ${eventId}: ${res.reason}`, { scannedBy, at }, this.who(scannedBy, 'Staff'));
     return res;
   }
 
   async onQuestion(question: string, askedBy = 'anonymous'): Promise<Answer> {
     const runId = this.run('question');
-    this.log.add(runId, 'trigger', `Question from ${askedBy}`, { question });
+    const asker = this.who(askedBy);
+    this.log.add(runId, 'trigger', `${asker.name} asked: "${question.slice(0, 200)}"`, { question }, asker);
     const ans = await answerQuestion(this.f, question, this.llm);
     this.log.add(runId, 'act', ans.known ? 'Answered' : "Said I don't know", { answer: ans.text, citations: ans.citations, via: ans.via });
     return ans;
@@ -277,7 +313,7 @@ export class FestivalAgent {
     this.flags = this.flags.filter(x => x.id !== id);
     const done: SortedFlag = { id, title: fl.title, by, at: this.now(), how };
     this.sorted.push(done);
-    this.log.add(this.run('sorted'), 'act', `${by} sorted out "${fl.title}": ${how}`, { flagId: id });
+    this.log.add(this.run('sorted'), 'act', `${by} sorted out "${fl.title}": ${how}`, { flagId: id }, by === 'Usher' ? undefined : this.who(by));
     return done;
   }
 
@@ -320,6 +356,25 @@ export class FestivalAgent {
 
   // --- Human decisions --------------------------------------------------
 
+  /**
+   * Run an action the policy lets the agent take alone (staff heads-ups, volunteer
+   * briefs, flags). Anything that reaches attendees, guests or partners is refused.
+   */
+  actOnOwn(a: Action, why = 'Safe to do alone: it only reaches the festival team') {
+    if (gateFor(a) !== 'auto') throw new Error(`${a.kind} needs a person's approval`);
+    this.log.add(this.run('auto'), 'act', `Did on its own: ${a.title}`, { actionId: a.id, kind: a.kind, recipients: a.messages?.length ?? 0, why });
+    this.execute(a);
+  }
+
+  /** Take back what the agent did on its own: its messages leave phones and briefs. */
+  undoOwn(actionIds: string[], by: string) {
+    const ids = new Set(actionIds);
+    const n = this.outbox.filter(d => ids.has(d.actionId)).length;
+    this.outbox = this.outbox.filter(d => !ids.has(d.actionId));
+    this.log.add(this.run('undo'), 'approval', `Undone by ${by}: ${n} message(s) Usher sent on its own were taken back`, { actionIds }, this.who(by));
+    return n;
+  }
+
   approve(actionId: string, by: string, note?: string) { return this.decide(actionId, by, 'approved', note); }
   reject(actionId: string, by: string, note?: string) { return this.decide(actionId, by, 'rejected', note); }
 
@@ -327,7 +382,7 @@ export class FestivalAgent {
     const item = this.queue.find(q => q.action.id === actionId && q.status === 'pending');
     if (!item) throw new Error(`No pending action ${actionId}`);
     item.status = status; item.decidedBy = by; item.decidedAt = this.now(); item.note = note;
-    this.log.add(item.runId, 'approval', `${status === 'approved' ? 'Approved' : 'Rejected'} by ${by}: ${item.action.title}`, { actionId, note });
+    this.log.add(item.runId, 'approval', `${status === 'approved' ? 'Approved' : 'Rejected'} by ${by}: ${item.action.title}`, { actionId, note }, this.who(by));
     this.memory.push({ actionId, kind: item.action.kind, title: item.action.title, status, by, at: this.now(), note, recipients: item.action.messages?.length ?? 0 });
     if (this.memory.length > 200) this.memory = this.memory.slice(-200);
     if (status === 'approved') { this.execute(item.action); item.status = 'done'; }
