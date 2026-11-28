@@ -629,7 +629,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
                   <span className="wx-alert-ic"><Icon name={al.kind === 'guest' ? 'clock' : 'alert'} size={18} /></span>
                   <div className="wx-alert-text"><b>{rec.title}</b><span>{rec.sub}</span></div>
                   <button className={openId === al.id ? 'ghost wx-close' : 'primary agent-btn'} aria-expanded={openId === al.id} onClick={() => show(openId === al.id ? null : al.id)}>
-                    {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Agent&apos;s recommendation</span><span className="lbl-short">Fix it</span></>}
+                    {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Usher recommends</span><span className="lbl-short">Fix it</span></>}
                   </button>
                 </div>
                 {openId === al.id && panel}

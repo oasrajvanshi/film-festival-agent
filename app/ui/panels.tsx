@@ -6,7 +6,7 @@ import { EventDetail } from './eventdetail';
 import { boardChanged } from './localkeys';
 import { ProblemTrigger, WeatherAlerts, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
 import { roster } from '../../src/agent/presence';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DEFAULT_SHEET, readSetup, type AgentStore } from './useAgent';
 import { riskSummary, type WeatherHour } from '../../src/agent/weather';
@@ -94,6 +94,11 @@ export function Overview({ s, user, go }: P) {
   }
   const calEvents = preview ? preview.events : showOriginal && hasOriginal ? original! : undefined;
   const [alerts] = useAlerts();
+  // The decision widget: open whenever a new problem comes in, folded when the organizer folds it.
+  const openCount = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && f.dates[x.day]).length : 0;
+  const [dockOpen, setDockOpen] = useState(true);
+  const lastCount = useRef(0);
+  useEffect(() => { if (openCount > lastCount.current) setDockOpen(true); lastCount.current = openCount; }, [openCount]);
   // On a laptop the day picker sits in the header beside the page title; on a phone it stays in the page.
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -119,17 +124,23 @@ export function Overview({ s, user, go }: P) {
   }, [alerts]);
   return (
     <div className="today ov-grid">
-      {/* The calendar is the page: decisions sit in a rail beside it, and a recommendation plays out on it. */}
-      <aside className="ov-rail" aria-label="Needs you and key numbers">
-        {/* The demo's scripted problems belong to the sample festival only. */}
-        {hasDemoProblems(s) && <ProblemTrigger s={s} />}
-        <WeatherAlerts s={s} user={user}
-          onOpen={d => { setCalDay(d); setShowOriginal(false); }}
-          onPreview={setPreview} onApplied={keepOriginal} />
-        <SheetLive s={s} />
-        <KeyNumbers s={s} day={calDay} go={go} />
+      {/* The demo's scripted problems belong to the sample festival only. */}
+      {hasDemoProblems(s) && <ProblemTrigger s={s} />}
+      <SheetLive s={s} />
+      <KeyNumbers s={s} day={calDay} go={go} />
+      {/* What needs a decision floats in a widget at the bottom left, over the calendar; it folds away to a pill. */}
+      <aside className={`ov-dock${openCount ? ' has-open' : ''}${dockOpen ? '' : ' folded'}`} aria-label="Needs you">
+        {openCount > 0 && (
+          <button className="ov-dock-toggle" aria-expanded={dockOpen} onClick={() => setDockOpen(!dockOpen)} title={dockOpen ? 'Fold away' : 'Open'}>
+            {dockOpen ? <Icon name="chev-down" size={16} /> : <><span className="ov-dock-pill">Needs you <b>{openCount}</b></span><Icon name="chev-up" size={16} /></>}
+          </button>
+        )}
+        <div className="ov-dock-body">
+          <WeatherAlerts s={s} user={user}
+            onOpen={d => { setCalDay(d); setShowOriginal(false); }}
+            onPreview={setPreview} onApplied={keepOriginal} />
+        </div>
       </aside>
-
         {(() => {
           const top = (
         <div className="cal-top">
