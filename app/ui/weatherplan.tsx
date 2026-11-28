@@ -269,9 +269,9 @@ function weatherOptions(s: AgentStore, kind: WxKind, day: DayNumber): RecOption[
   const help = kind === 'snow' ? 'Extra buses run on the HOP and CHAT routes' : 'The team is briefed';
   return [
     ...(plan.moved.length ? [{ key: 'shift', name: `Start the afternoon ${plan.delay} min later`, suggested: true, rec: shift,
-      plain: `${plural(plan.moved.length, 'event')} in the ${kind === 'heat' ? 'heat' : kind} begin ${plan.delay} minutes later, so people have time to get there. ${help}.` }] : []),
+      plain: `${plural(plan.moved.length, 'event')} start ${plan.delay} min later, so people get there in time.${kind === 'snow' ? ' More buses run.' : ''}` }] : []),
     { key: 'keep', name: 'Keep the times, help people get there', suggested: !plan.moved.length, rec: keep,
-      plain: `Nothing moves. ${help}${kind === 'snow' ? ', Chautauqua opens its doors early,' : ''} and ${plural(plan.people, 'person', 'people')} are told to allow ${plan.risk.extraTravelMin} extra minutes.` },
+      plain: `Nothing moves. ${plural(plan.people, 'person', 'people')} are told to allow ${plan.risk.extraTravelMin} extra minutes${kind === 'snow' ? '; more buses run' : ''}.` },
   ];
 }
 
@@ -411,9 +411,9 @@ function absentOptions(s: AgentStore, day: DayNumber): RecOption[] {
   const when = [talk ? `the ${fmt(talk.start)} talk` : '', qa ? `the ${fmt(qa.start)} Q&A` : ''].filter(Boolean).join(' and ');
   return [
     ...(swap ? [{ key: 'swap', name: `${backupName.split(' ')[0]} steps in`, suggested: true, rec: swap,
-      plain: `${backupName}, already in Boulder for the premiere, takes ${first}'s seat at ${talk ? `the ${fmt(talk.start)} talk` : 'her talk'}.${qa && qaRest.length ? ` The ${fmt(qa.start)} Q&A goes ahead with ${qaRest.join(' and ')}.` : ''}` }] : []),
+      plain: `${backupName} is already in Boulder and takes ${first}'s seat on stage.` }] : []),
     ...(video ? [{ key: 'video', name: `${first} joins by video`, suggested: !swap, rec: video,
-      plain: `${first} stays on the program and joins ${when || 'her events'} on screen from New York. Nobody is replaced.` }] : []),
+      plain: `${first} stays on the program and appears on screen from New York.` }] : []),
   ];
 }
 

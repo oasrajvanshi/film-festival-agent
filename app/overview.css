@@ -182,3 +182,5 @@
 
 /* Ask: white words on the red. */
 .askb-fab, .shell .askb-fab, .shell.light .askb-fab { color: #fff; }
+/* Option descriptions: the calendar shows the detail, so two lines at most. */
+.shell .today .rec-opt-plain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
