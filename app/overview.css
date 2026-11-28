@@ -204,3 +204,76 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 .rec-tell button:disabled { background: var(--line); color: var(--muted); }
 .rec-reply { display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: var(--ink-2); }
 .rec-reply .mascot { height: 34px; flex: none; }
+
+/* ================= The widget, flattened: one white surface, rows split by hairlines, few tags ================= */
+@media (min-width: 761px) {
+  .ov-dock.has-open:not(.folded) { background: var(--panel); }
+  .ov-dock.has-open .ov-dock-body { padding: 6px 18px 0; }
+  .shell .today .ov-dock .wx-group-row { position: sticky; top: 0; z-index: 3; background: var(--panel); padding: 10px 40px 10px 0; margin: 0; border-bottom: 1px solid var(--line); }
+  .ov-dock-toggle { top: 14px; right: 14px; }
+  .shell.light .today .ov-dock .wx-all-btn, .shell .today .ov-dock .wx-all-btn { border: 0; padding: 4px 6px; background: transparent; color: var(--ink-2); font-weight: 600; }
+  .shell .today .ov-dock .wx-all-btn:hover { color: var(--accent); }
+  .shell .today .ov-dock .wx-alerts { gap: 0; }
+
+  /* Each problem: a row, not a card. A small red dot says it needs you. */
+  .shell .today .ov-dock .wx-alert, .shell.light .today .ov-dock .wx-alert, .shell.light .today .ov-dock .wx-alert.open, .shell .today .ov-dock .wx-alert.open {
+    background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+  .shell .today .ov-dock .wx-alert:last-child { border-bottom: 0; }
+  .shell .today .ov-dock .wx-alert-ic { display: none; }
+  .shell .today .ov-dock .wx-alert-row { padding: 14px 0 12px; gap: 8px; }
+  .shell .today .ov-dock .wx-alert-text { gap: 3px; }
+  .shell .today .ov-dock .wx-alert-text b { display: flex; align-items: center; gap: 8px; font-size: 14.5px; }
+  .shell .today .ov-dock .wx-alert-text b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+  .shell .today .ov-dock .wx-alert-text span { padding-left: 15px; font-size: 12.5px; }
+  .shell .today .ov-dock .wx-alert:not(.open) .wx-alert-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shell .today .ov-dock .wx-alert-row button.primary.agent-btn, .shell.light .today .ov-dock .wx-alert-row button.primary.agent-btn {
+    flex: 0 0 auto; margin-left: 15px; min-height: 30px; padding: 4px 12px; font-size: 12.5px; }
+  .shell .today .ov-dock .wx-alert-row button.wx-close { top: 12px; right: 0; border: 0; background: transparent; padding: 2px 4px; color: var(--muted); }
+  .shell .today .ov-dock .wx-alert-row button.wx-close:hover { color: var(--ink); }
+
+  /* The recommendation inside the row: no boxes, just lines. */
+  .shell .today .ov-dock .rec-inline { padding: 0 0 4px 15px; gap: 12px; animation: none; }
+  .shell .today .ov-dock .rec-step { font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .shell .today .ov-dock .rec-step i { width: 16px; height: 16px; font-size: 10px; background: var(--line-2); color: var(--ink); }
+  .shell .today .ov-dock .rec-prob { gap: 0; }
+  .shell .today .ov-dock .rec-opt, .shell.light .today .ov-dock .rec-opt,
+  .shell .today .ov-dock .rec-opt:hover, .shell.light .today .ov-dock .rec-opt:hover,
+  .shell .today .ov-dock .rec-opt.on, .shell.light .today .ov-dock .rec-opt.on {
+    border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; background: transparent; padding: 10px 0; gap: 10px; }
+  .shell .today .ov-dock .rec-prob .rec-opt:first-of-type, .shell .today .ov-dock .rec-prob .rec-prob-t + .rec-opt { border-top: 0; }
+  .shell .today .ov-dock .rec-radio { width: 16px; height: 16px; }
+  .shell .today .ov-dock .rec-opt.on .rec-radio { border-width: 4.5px; }
+  .shell .today .ov-dock .rec-opt-name { font-size: 13.5px; }
+  .shell .today .ov-dock .rec-opt-plain { font-size: 12.5px; }
+  .shell .today .ov-dock .rec-sug { padding: 0; background: none; font-size: 11.5px; }
+  .shell .today .ov-dock .rec-edited-tag { padding: 0; background: none; color: var(--muted); font-weight: 500; }
+  .shell .today .ov-dock .rec-reset { padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; text-transform: none; letter-spacing: 0; }
+  .shell .today .ov-dock .rec-reset:hover { text-decoration: underline; }
+  .shell .today .ov-dock .rec-step-note { text-transform: none; letter-spacing: 0; }
+
+  /* Steps: plain rows. A left-out step is struck through, its consequence in one quiet line. */
+  .shell .today .ov-dock .rec-inline .wx-list { border: 0; border-radius: 0; background: transparent; }
+  .shell .today .ov-dock .rec-inline .wx-list li { border-bottom: 0; border-top: 1px solid var(--line); }
+  .shell .today .ov-dock .rec-inline .wx-list li:first-child { border-top: 0; }
+  .shell .today .ov-dock .rec-inline .wx-list label { padding: 8px 0; font-size: 13px; gap: 10px; }
+  .shell .today .ov-dock .rec-inline .wx-list input { width: 15px; height: 15px; margin-top: 2px; }
+  .shell .today .ov-dock .rec-mark { display: none; }
+  .shell .today .ov-dock .wx-list li.off .rec-step-t > :first-child, .shell .today .ov-dock .wx-list li.off .rec-step-t { text-decoration: none; }
+  .shell .today .ov-dock .wx-list li.off .rec-step-t { color: var(--muted); }
+  .shell .today .ov-dock .rec-skip { color: var(--muted); font-size: 11.5px; }
+  .shell .today .ov-dock .rec-skip::before { content: "↳ "; }
+
+  .shell .today .ov-dock .rec-tell { border-radius: 10px; background: var(--page, #f5f4f2); border-color: transparent; }
+  .shell .today .ov-dock .rec-tell:focus-within { border-color: var(--line-2); background: var(--panel); }
+  .shell .today .ov-dock .rec-reply { background: transparent; border: 0; padding: 0; font-size: 12.5px; color: var(--muted); }
+  .shell .today .ov-dock .rec-reply .mascot { height: 28px; }
+
+  /* Approve stays in reach at the bottom of the widget. */
+  .shell .today .ov-dock .rec-inline-foot { position: sticky; bottom: 0; z-index: 2; margin: 0 0 0 -15px; padding: 10px 0 14px; background: var(--panel); border-top: 1px solid var(--line); }
+}
+@media (min-width: 761px) {
+  .ov-dock .ov-dock-toggle { z-index: 5; background: var(--panel); }
+  .shell .today .ov-dock .wx-alert-text { flex: 1 0 100%; }
+  .shell .today .ov-dock .wx-alert.open .wx-alert-text { padding-right: 52px; }
+  .shell .today .ov-dock .rec-tell input, .shell.light .today .ov-dock .rec-tell input { background: transparent; border: 0; box-shadow: none; padding-left: 0; }
+}
