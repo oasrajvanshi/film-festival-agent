@@ -118,15 +118,17 @@ export function Overview({ s, user, go }: P) {
     if (!problemsBroughtOn() && alerts.length) resetAlerts();
   }, [alerts]);
   return (
-    <div className="today">
-      {/* The demo's scripted problems belong to the sample festival only. */}
-      {hasDemoProblems(s) && <ProblemTrigger s={s} />}
-      <WeatherAlerts s={s} user={user}
-        onOpen={d => { setCalDay(d); setShowOriginal(false); }}
-        onPreview={setPreview} onApplied={keepOriginal} />
-
-      <SheetLive s={s} />
-      <KeyNumbers s={s} day={calDay} go={go} />
+    <div className="today ov-grid">
+      {/* The calendar is the page: decisions sit in a rail beside it, and a recommendation plays out on it. */}
+      <aside className="ov-rail" aria-label="Needs you and key numbers">
+        {/* The demo's scripted problems belong to the sample festival only. */}
+        {hasDemoProblems(s) && <ProblemTrigger s={s} />}
+        <WeatherAlerts s={s} user={user}
+          onOpen={d => { setCalDay(d); setShowOriginal(false); }}
+          onPreview={setPreview} onApplied={keepOriginal} />
+        <SheetLive s={s} />
+        <KeyNumbers s={s} day={calDay} go={go} />
+      </aside>
 
         {(() => {
           const top = (
@@ -140,14 +142,15 @@ export function Overview({ s, user, go }: P) {
             )}
             <div className={`cal-view show-${view}`} role="group" aria-label="View">
               <i className="cal-view-thumb" aria-hidden="true" />
-              <button className={view === 'cal' ? 'on' : ''} aria-pressed={view === 'cal'} onClick={() => setView('cal')}><Icon name="calendar" size={15} /><span>Calendar</span></button>
-              <button className={view === 'map' ? 'on' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}><Icon name="map" size={15} /><span>Map</span></button>
+              <button className={view === 'cal' ? 'on' : ''} aria-pressed={view === 'cal'} aria-label="Calendar" title="Calendar" onClick={() => setView('cal')}><Icon name="calendar" size={15} /><span>Calendar</span></button>
+              <button className={view === 'map' ? 'on' : ''} aria-pressed={view === 'map'} aria-label="Map" title="Map" onClick={() => setView('map')}><Icon name="map" size={15} /><span>Map</span></button>
             </div>
           </div>
         </div>
           );
           return slot ? createPortal(top, slot) : top;
         })()}
+      <div className="ov-main">
       {view === 'cal' ? (
         <div className="card today-cal">
           <DayCalendar s={s} day={calDay} events={calEvents} was={was} notes={notes} marks={preview?.marks} animate={!!preview}
@@ -157,6 +160,7 @@ export function Overview({ s, user, go }: P) {
         <VenueMap s={s} day={calDay} onDay={setCalDay} events={calEvents} was={was} notes={notes} marks={preview?.marks} animate={!!preview} onPick={id => setDetail(id)} />
       )}
       {detail && <EventDetail s={s} id={detail} events={calEvents ?? f.events} was={was} notes={notes} user={user} onClose={() => setDetail(null)} />}
+      </div>
 
     </div>
   );

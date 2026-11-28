@@ -124,3 +124,53 @@
 .shell.light .today .rec-inline-foot .rec-approve.human-btn:disabled, .shell .today .rec-inline-foot .rec-approve.human-btn:disabled { background: var(--line); border-color: var(--line); color: var(--muted); opacity: 1; }
 .shell:not(.light) .topbar-slot .day-strip button.on { background: #f1e5d0; border-color: #f1e5d0; }
 .shell:not(.light) .topbar-slot .day-strip button.on b { color: #1b120e; }
+
+/* ================= The calendar is the page; decisions sit in a widget column on its left ================= */
+.ov-main { min-width: 0; display: grid; gap: 14px; align-content: start; }
+.ov-rail { min-width: 0; display: grid; gap: 14px; align-content: start; }
+@media (min-width: 900px) {
+  .shell .today.ov-grid { display: grid; grid-template-columns: clamp(290px, 26vw, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .ov-main { grid-column: 2; grid-row: 1; }
+  .ov-rail { grid-column: 1; grid-row: 1; position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .shell .today .today-cal .dcal { max-height: calc(100vh - 128px); }
+  /* Problem cards in the rail: text on top, the button below, full width. */
+  .ov-rail .wx-alert-row { flex-wrap: wrap; padding: 14px; gap: 10px 12px; }
+  .ov-rail .wx-alert-text { flex: 1 1 0; }
+  .shell .today .ov-rail .wx-alert-row button.primary.agent-btn { flex: 1 0 100%; justify-content: center; }
+  .shell .today .ov-rail .wx-alert-row button.wx-close { position: absolute; top: 10px; right: 10px; min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+  .ov-rail .wx-alert { position: relative; }
+  .ov-rail .wx-alert.open .wx-alert-text { padding-right: 56px; }
+  .shell .today .ov-rail .rec-inline { padding: 2px 14px 14px; }
+  .ov-rail .rec-opt-n, .ov-rail .rec-step-note { display: none; }
+  .shell .today .ov-rail .rec-opt { grid-template-columns: 18px minmax(0, 1fr); padding: 10px 12px; }
+  .shell .today .ov-rail .rec-inline-foot .rec-approve { width: 100%; justify-content: center; }
+  .ov-rail .rec-note { display: block; }
+  /* Key numbers in the rail: two by two. */
+  .shell .today .ov-rail .knums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shell .today .ov-rail .knums .knum:nth-child(3) { border-left: 0; }
+  .shell .today .ov-rail .knums .knum:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .shell .today .ov-rail .knums .knum { padding: 10px 14px; }
+  .shell .today .ov-rail .knums .knum b { font-size: 20px; }
+  .ov-rail .wx-group-row { position: sticky; top: 0; z-index: 2; background: var(--page, var(--bg)); padding-bottom: 6px; margin-bottom: 0; }
+}
+/* Narrower screens: one column, but the calendar comes right after what needs you; the numbers go last. */
+@media (max-width: 899px) {
+  .shell .today.ov-grid { display: flex; flex-direction: column; }
+  .ov-rail { display: contents; }
+  .shell .today.ov-grid > .cal-top { order: 0; }
+  .ov-rail > .wx-alerts, .ov-rail > .sheet-live, .ov-rail > .rec-done { order: 1; }
+  .ov-main { order: 2; }
+  .ov-rail > .knums { order: 3; }
+}
+
+/* ================= Header: the days get the room; the view switch is two icons at the right ================= */
+.shell .topbar-slot { flex: 1 1 auto; }
+.shell .topbar-slot:not(:empty) + .spacer { display: none; }
+.shell .topbar-slot .cal-top { width: 100%; }
+.shell .topbar-slot .day-strip { flex: 1 1 auto; }
+.shell .topbar-slot .cal-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.shell .topbar-slot .cal-view button span { display: none; }
+.shell .topbar-slot .cal-tools .cal-view button { padding: 6px 12px; min-height: 30px; }
+
+/* Ask: white words on the red. */
+.askb-fab, .shell .askb-fab, .shell.light .askb-fab { color: #fff; }

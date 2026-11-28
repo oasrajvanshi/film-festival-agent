@@ -245,7 +245,6 @@ function AppInner({ demo }: { demo: Demo | null }) {
           <button className="ghost small theme-btn icon-only" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={theme === 'light' ? 'Dark mode' : 'Light mode'} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
             <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} />
           </button>
-          <button className="ghost small icon-only" onClick={() => setDevice('phone')} title="Phone view: see the organizer app on a phone" aria-label="Phone view"><Icon name="home" size={16} /></button>
           <button className="ghost" onClick={() => setSheet('settings')} title="Settings">
             <span className={`model-dot ${s.useModel && s.llmInfo.available ? 'on' : ''}`} /> {user} <Icon name="gear" size={16} />
           </button>
