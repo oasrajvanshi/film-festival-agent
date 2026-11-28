@@ -7,6 +7,7 @@ import { boardChanged } from './localkeys';
 import { ProblemTrigger, WeatherAlerts, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
 import { roster } from '../../src/agent/presence';
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DEFAULT_SHEET, readSetup, type AgentStore } from './useAgent';
 import { riskSummary, type WeatherHour } from '../../src/agent/weather';
 import type { DayNumber, FestivalEvent, PassType } from '../../src/core/types';
@@ -93,6 +94,14 @@ export function Overview({ s, user, go }: P) {
   }
   const calEvents = preview ? preview.events : showOriginal && hasOriginal ? original! : undefined;
   const [alerts] = useAlerts();
+  // On a laptop the day picker sits in the header beside the page title; on a phone it stays in the page.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => { const el = document.getElementById('topbar-slot'); const bar = el?.parentElement; setSlot(el && bar && getComputedStyle(bar).display !== 'none' ? el : null); };
+    find();
+    window.addEventListener('resize', find);
+    return () => window.removeEventListener('resize', find);
+  }, []);
   // Keep the chosen day's tab in view (long festivals scroll their tabs sideways).
   useEffect(() => {
     const tab = document.querySelector<HTMLElement>('.cal-top .day-strip .on');
@@ -115,6 +124,8 @@ export function Overview({ s, user, go }: P) {
       <SheetLive s={s} />
       <KeyNumbers s={s} day={calDay} go={go} />
 
+        {(() => {
+          const top = (
         <div className="cal-top">
           <DayStrip s={s} day={calDay} onDay={setCalDay} events={calEvents ?? f.events} />
           <div className="cal-tools">
@@ -130,6 +141,9 @@ export function Overview({ s, user, go }: P) {
             </div>
           </div>
         </div>
+          );
+          return slot ? createPortal(top, slot) : top;
+        })()}
       {view === 'cal' ? (
         <div className="card today-cal">
           <DayCalendar s={s} day={calDay} events={calEvents} was={was} notes={notes} marks={preview?.marks} animate={!!preview}

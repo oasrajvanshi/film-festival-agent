@@ -236,11 +236,13 @@ function AppInner({ demo }: { demo: Demo | null }) {
       <div className="main">
         <header className="topbar">
           <h1>{current.label}</h1>
+          {/* Overview puts its day picker and calendar/map switch here, to keep the page compact. */}
+          <div id="topbar-slot" className="topbar-slot" />
           <div className="spacer" />
-          <button className="ghost small theme-btn" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={theme === 'light' ? 'Dark mode' : 'Light mode'} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
-            <Icon name={theme === 'light' ? 'moon' : 'sun'} size={15} /> {theme === 'light' ? 'Dark' : 'Light'}
+          <button className="ghost small theme-btn icon-only" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={theme === 'light' ? 'Dark mode' : 'Light mode'} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
+            <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} />
           </button>
-          <button className="ghost small" onClick={() => setDevice('phone')} title="See the organizer app on a phone"><Icon name="home" size={15} /> Phone view</button>
+          <button className="ghost small icon-only" onClick={() => setDevice('phone')} title="Phone view: see the organizer app on a phone" aria-label="Phone view"><Icon name="home" size={16} /></button>
           <button className="ghost" onClick={() => setSheet('settings')} title="Settings">
             <span className={`model-dot ${s.useModel && s.llmInfo.available ? 'on' : ''}`} /> {user} <Icon name="gear" size={16} />
           </button>

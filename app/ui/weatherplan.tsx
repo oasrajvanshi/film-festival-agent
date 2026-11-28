@@ -646,7 +646,14 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
       {doneNote}
       {shown.length > 0 && (
         <div className={`wx-alerts${openId === 'all' ? ' all-open' : ''}`}>
-          <p className="wx-group needs"><Icon name="person" size={13} /> Needs you</p>
+          <div className="wx-group-row">
+            <p className="wx-group needs"><Icon name="person" size={13} /> Needs you</p>
+            {shown.length >= 2 && (
+              <button className={`wx-all-btn${openId === 'all' ? ' on' : ''}`} onClick={() => show(openId === 'all' ? null : 'all')}>
+                <Icon name="sparkle" size={14} /> {openId === 'all' ? 'Close' : 'Fix them all'}
+              </button>
+            )}
+          </div>
           {shown.map(({ al, options }) => {
             const isOpen = openId === al.id || openId === 'all';
             const rec = options[0].rec;
@@ -663,13 +670,6 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
               </div>
             );
           })}
-          {shown.length >= 2 && (
-            <div className="wx-all-foot">
-              <button className={`wx-all-btn${openId === 'all' ? ' on' : ''}`} onClick={() => show(openId === 'all' ? null : 'all')}>
-                <Icon name="sparkle" size={15} /> {openId === 'all' ? 'Close' : 'Fix them all'}
-              </button>
-            </div>
-          )}
           {openId === 'all' && <div className="wx-alert open wx-all-panel">{panel}</div>}
         </div>
       )}
@@ -682,10 +682,10 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
             const title = optionsFor(s, al)[0]?.rec.title ?? SHORT[al.kind];
             return (
               <div key={al.id} className="wx-done-row">
-                <span className="wx-done-ic"><Icon name="check" size={15} /></span>
-                <div className="wx-done-text">
+                <span className="wx-done-ic"><Icon name="check" size={13} /></span>
+                <div className="wx-done-text" title={`${a.texts.join(' · ')} (for "${title}", ${a.sent} messages to the team)`}>
                   <b>{a.texts.join(' · ')}</b>
-                  <span>For &ldquo;{title}&rdquo; · {a.sent} message{a.sent === 1 ? '' : 's'} to the team · {ago(nowTick - a.at)}</span>
+                  <span>{title} · {a.sent} msg · {ago(nowTick - a.at)}</span>
                 </div>
                 {left > 0 && <button className="small ghost" onClick={() => undo(al)}>Undo <em>{Math.min(10, Math.ceil(left / 60_000))} min</em></button>}
               </div>
