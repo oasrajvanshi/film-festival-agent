@@ -115,8 +115,8 @@ export default function Onboarding() {
       if (!t.ok || tb.error || !tb.tabs?.length) throw new Error(tb.error ?? b.error ?? 'The sheet has no tabs Usher can read.');
       setSheetFest(null); setFromSheet(true);
       setSheetTitle(tb.title ?? '');
+      // Stay on this step, like uploaded files: dates, name and city fill in from the sheet, then Continue.
       setUploads(tabsToUploads(tb.tabs));
-      setStep(1);
     } catch (e) { setError((e as Error).message); }
     setBusy('');
   };
