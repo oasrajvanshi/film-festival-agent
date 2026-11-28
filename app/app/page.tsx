@@ -140,7 +140,8 @@ function AppInner({ demo }: { demo: Demo | null }) {
 
   const setPage = (p: PageId) => {
     setPageState(p); setSheet(null);
-    try { history.replaceState(null, '', `#${p}`); } catch { /* ignore */ }
+    // Each tab is its own step in the browser's history, so Back returns to the previous tab.
+    try { if (location.hash.slice(1) !== p) history.pushState(null, '', `#${p}`); } catch { /* ignore */ }
     window.scrollTo({ top: 0 });
   };
   useEffect(() => {
@@ -152,12 +153,13 @@ function AppInner({ demo }: { demo: Demo | null }) {
   // The organizer's name as the festival has it now (a saved sign-in may predate a renamed demo).
   useEffect(() => { if (who?.kind === 'organizer') setUser(f.people.find(p => p.id === who.id)?.name ?? who.name); }, [who, f]);
   useEffect(() => {
-    const fromHash = () => { const h = location.hash.slice(1); if (PAGES.some(p => p.id === h)) setPageState(h as PageId); };
+    const fromHash = () => { const h = location.hash.slice(1) || 'today'; if (PAGES.some(p => p.id === h)) setPageState(h as PageId); };
     fromHash();
     window.addEventListener('hashchange', fromHash);
+    window.addEventListener('popstate', fromHash);
     // Not inside the deck's demo frames: they need no push service.
     if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('demoframe')) navigator.serviceWorker.register('/sw.js').catch(() => {});
-    return () => window.removeEventListener('hashchange', fromHash);
+    return () => { window.removeEventListener('hashchange', fromHash); window.removeEventListener('popstate', fromHash); };
   }, []);
 
   // Red counts only what waits for a yes; flags get their own quieter count, so the sidebar matches the boxes on Overview.

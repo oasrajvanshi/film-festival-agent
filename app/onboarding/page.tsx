@@ -230,7 +230,8 @@ export default function Onboarding() {
         { festivalName: built.festival.name || meta.name, city: meta.city, approver, channels, onboardedAt: new Date().toISOString(),
           ...(sheetFest || fromSheet ? { sheetUrl } : {}),
           ...(fromSheet ? { sheetMapping: { meta, tabs: uploads.map(u => ({ name: u.name, kind: u.kind, columns: u.columns })) } } : {}) });
-      location.href = '/app#today';
+      // Replace, not push: once the festival is live, Back never returns to onboarding.
+      location.replace('/app#today');
     } catch (e) { setError((e as Error).message); setBusy(''); }
   };
 
@@ -250,7 +251,7 @@ export default function Onboarding() {
           <div className="ob-hi-name display">Usher</div>
           <p className="ob-hi-line">Usher your festival with ease.</p>
           <button className="primary big ob-hi-go" onClick={() => setStarted(true)}>Set up a festival</button>
-          <a className="ob-link ob-hi-try" href="/app" onClick={async e => { e.preventDefault(); if (s.mode === 'loading') return; await s.openSample(); location.href = '/app'; }}>Or try a sample festival</a>
+          <a className="ob-link ob-hi-try" href="/app" onClick={async e => { e.preventDefault(); if (s.mode === 'loading') return; await s.openSample(); location.replace('/app'); }}>Or try a sample festival</a>
         </div>
       </div>
     );
