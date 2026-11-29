@@ -35,4 +35,4 @@ Press **Bring on the problems** (bottom left of Overview). The demo clock opens 
    - open Chautauqua's doors 15 minutes early, since its line is outdoors with no indoor waiting;
    - brief staff and volunteers on shift.
 
-In the attendee app, Jane (made up) has Dana's talk and premiere on Friday and a trip across town in the snow on Saturday.
+In the attendee app, Tom (made up) has Dana's talk and premiere on Friday and a trip across town in the snow on Saturday.

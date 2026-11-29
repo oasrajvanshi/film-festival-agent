@@ -1,5 +1,5 @@
 Person ID,Name,Role,Email,Channels,Staff role,Crowd opt-in,Phone,Arrives,Departs,Travel note,Skills,Available days
-p-001,Tom Whitaker,festival_staff,tom.whitaker.1@example.test,"app_push, email, sms",director,FALSE,,,,,,
+p-001,Jane Whitaker,festival_staff,jane.whitaker.1@example.test,"app_push, email, sms",director,FALSE,,,,,,
 p-002,Oona Farrow,festival_staff,oona.farrow.2@example.test,"app_push, email, sms",operations,TRUE,,,,,,
 p-003,Joaquin Marchetti,festival_staff,joaquin.marchetti.3@example.test,"app_push, email, sms",operations,FALSE,,,,,,
 p-004,Rune Zielinski,festival_staff,rune.zielinski.4@example.test,"app_push, email, sms",programmer,TRUE,,,,,,
@@ -196,7 +196,7 @@ p-194,Zane Farrow,guest,zane.farrow.194@example.test,"email, sms",panelist,FALSE
 p-195,Oona Lindqvist,guest,oona.lindqvist.195@example.test,"email, sms",panelist,TRUE,,,,,,
 p-196,Ayla Galloway,guest,ayla.galloway.196@example.test,"email, sms",panelist,FALSE,,,,,,
 p-197,Idris Okafor,guest,idris.okafor.197@example.test,"email, sms",panelist,TRUE,,,,,,
-p-198,Jane,attendee,jane.198@example.test,"app_push, email",,TRUE,,,,,,
+p-198,Tom,attendee,tom.198@example.test,"app_push, email",,TRUE,,,,,,
 p-199,Sami Ulloa,attendee,sami.ulloa.199@example.test,"app_push, email",,TRUE,,,,,,
 p-200,Sami Szabo,attendee,sami.szabo.200@example.test,"app_push, email",,TRUE,,,,,,
 p-201,Bodhi Navarro,attendee,bodhi.navarro.201@example.test,"app_push, email",,TRUE,,,,,,
