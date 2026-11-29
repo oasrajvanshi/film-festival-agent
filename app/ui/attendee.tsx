@@ -26,6 +26,7 @@ import { SCENARIOS } from '../../src/data/sundance2027';
 import { Mascot } from './mascot';
 import { CityBase, DayStrip, frameFor, usePlaced } from './venuemap';
 import { PushBanner, UPDATE_ICON, UPDATE_LABEL, updateKind, useArrivals, useTheme } from './live';
+import { tripBoth, tripShort } from '../../src/core/travel';
 
 type Why = 'Ticket' | 'Saved';
 type Plan = { e: FestivalEvent; why: Why };
@@ -285,7 +286,7 @@ function PlanView({ s, who, plans, day, change }: { s: AgentStore; who: Who; pla
       );
       if (gap >= 0 && trip) rows.push(
         <div className={`apl-trip${inWeather ? ' wx' : ''}`} key={`trip-${p.e.id}`}>
-          {trip} min to {venueName(f, p.e.venueId)} · leave by {fmt(hm(f.dates[day], tod(p.e.start) - trip - (inWeather ? weather!.risk.extraTravelMin : 0) - 5))}
+          {tripShort(f, prev.e.venueId, p.e.venueId)} to {venueName(f, p.e.venueId)} · leave by {fmt(hm(f.dates[day], tod(p.e.start) - trip - (inWeather ? weather!.risk.extraTravelMin : 0) - 5))}
           {inWeather ? <em> · {weather!.label.toLowerCase()} adds {weather!.risk.extraTravelMin} min, take the shuttle</em> : null}
         </div>,
       );
@@ -413,7 +414,7 @@ function MapView({ s, plans, day }: { s: AgentStore; plans: Plan[]; day: DayNumb
       {sel && (
         <div className="at-venue">
           <b>{sel.name}</b>
-          <span className="at-lede">{sel.address}{from ? ` · ${walk(f, from, sel.id)} min from ${venueName(f, from)}` : ''}</span>
+          <span className="at-lede">{sel.address}{from && from !== sel.id ? ` · ${tripBoth(f, from, sel.id)} from ${venueName(f, from)}` : ''}</span>
           {nowOn && <p className="at-venue-now">Now: {nowOn.title}</p>}
           {here.length > 0 && <div className="at-venue-list">{here.map(p => <div key={p.e.id}><EventThumb e={p.e} size={36} /><span><b>{p.e.title}</b><em>{fmt(p.e.start)} to {fmt(p.e.end)}</em></span></div>)}</div>}
           {here.length === 0 && !nowOn && <p className="at-lede">Nothing on your plan here this day.</p>}

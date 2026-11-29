@@ -17,7 +17,7 @@ describe('onboarding from a festival’s own exports', () => {
     const kinds = Object.fromEntries(uploads.map(u => [u.name, u.kind]));
     expect(kinds).toEqual({
       'faq-and-policies.csv': 'docs', 'film-catalog.csv': 'films', 'my-schedule-saves.csv': 'saved', 'program.csv': 'schedule',
-      'registrations.csv': 'people', 'theatres.csv': 'venues', 'ticket-orders.csv': 'tickets', 'volunteer-rota.csv': 'shifts', 'walking-times.csv': 'travel',
+      'registrations.csv': 'people', 'theatres.csv': 'venues', 'ticket-orders.csv': 'tickets', 'volunteer-rota.csv': 'shifts', 'travel-times.csv': 'travel',
     });
   });
   it('matches the columns', () => {
@@ -72,5 +72,44 @@ describe('Check step stays short', () => {
       'People: pass "Speaker" not recognised (2 rows)',
       'No travel times between venues, so 15 minutes is assumed between any two.',
     ]);
+  });
+});
+
+describe('walk and shuttle times', () => {
+  const venues = [['Venue', 'Capacity', 'Address'], ['Hall A', '300', '1 Main St'], ['Hall B', '200', '9 Hill Rd']];
+  const stacked = [
+    ['Walk: From / To (minutes)', 'Hall A', 'Hall B'], ['Hall A', '0', '25'], ['Hall B', '30', '0'],
+    ['', '', ''],
+    ['Shuttle: From / To (minutes)', 'Hall A', 'Hall B'], ['Hall A', '0', '12'], ['Hall B', '12', '0'],
+  ];
+  const up = (name: string, table: string[][]): Upload => { const { kind } = guessKind(name, table[0]); return { name, table, kind, columns: matchColumns(kind, table[0]) }; };
+  const build = (...extra: Upload[]) => {
+    const r = buildTables({ name: 'Test Fest', startDate: '2027-01-21', days: 2 }, [up('venues.csv', venues), ...extra]);
+    const res = tablesToFestival(r.tables);
+    expect(res.errors).toEqual([]);
+    return res.festival!;
+  };
+  it('reads both grids from one tab and plans with the quicker one', async () => {
+    const { tripShort, tripBoth } = await import('../src/core/travel');
+    const f = build(up('Shuttle and walk times.csv', stacked));
+    const [a, b] = f.venues.map(v => v.id);
+    expect(f.walk![a][b]).toBe(25);
+    expect(f.walk![b][a]).toBe(30);
+    expect(f.shuttle![a][b]).toBe(12);
+    expect(f.travel[a][b]).toBe(12);
+    expect(tripShort(f, a, b)).toBe('12 min by shuttle');
+    expect(tripBoth(f, a, b)).toBe('25 min walk · 12 min by shuttle');
+  });
+  it('reads a walk file and a shuttle file', () => {
+    const f = build(up('walk-times.csv', stacked.slice(0, 3).map((r, i) => i ? r : ['From / To', 'Hall A', 'Hall B'])),
+      up('shuttle-times.csv', stacked.slice(4).map((r, i) => i ? r : ['From / To', 'Hall A', 'Hall B'])));
+    const [a, b] = f.venues.map(v => v.id);
+    expect([f.walk![a][b], f.shuttle![a][b], f.travel[a][b]]).toEqual([25, 12, 12]);
+  });
+  it('keeps one unlabelled grid as plain travel times', () => {
+    const f = build(up('travel-times.csv', [['From / To', 'Hall A', 'Hall B'], ['Hall A', '0', '9'], ['Hall B', '9', '0']]));
+    const [a, b] = f.venues.map(v => v.id);
+    expect(f.travel[a][b]).toBe(9);
+    expect(f.walk).toBeUndefined();
   });
 });

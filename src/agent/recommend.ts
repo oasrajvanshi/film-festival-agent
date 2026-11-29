@@ -5,6 +5,7 @@
 
 import type { Festival, FestivalEvent, Person } from '../core/types';
 import { addMinutes, clock, toMinutes } from '../core/time';
+import { tripShort } from '../core/travel';
 import { ACCESS_RULES } from '../rules/access';
 import type { AffectedReason, ScheduleChange } from './propagate';
 import { seatsLeft } from './conflicts';
@@ -125,10 +126,10 @@ export function recommendFor(f: Festival, change: ScheduleChange, person: Person
     const travel = f.travel[prev.venueId][after.venueId];
     const slack = toMinutes(after.start) - toMinutes(prev.end) - travel;
     basis.push(`previous: ${prev.id} ends ${clock(prev.end)}, travel ${travel} min, slack ${slack} min`);
-    if (slack < 0) issues.push(`You can't get there from "${prev.title}" in time (${travel} min travel).`);
+    if (slack < 0) issues.push(`You can't get there from "${prev.title}" in time (${f.walk || f.shuttle ? tripShort(f, prev.venueId, after.venueId) : `${travel} min travel`}).`);
     else if (change.fields.includes('venueId') || change.fields.includes('start')) {
       issues.push(travel
-        ? `Leave ${venueName(f, prev.venueId)} by ${clock(addMinutes(after.start, -travel - 10))} (${travel} min to ${venueName(f, after.venueId)}).`
+        ? `Leave ${venueName(f, prev.venueId)} by ${clock(addMinutes(after.start, -travel - 10))} (${tripShort(f, prev.venueId, after.venueId)} to ${venueName(f, after.venueId)}).`
         : `It's now in the same building as "${prev.title}", so stay at ${venueName(f, after.venueId)}.`);
     }
   }

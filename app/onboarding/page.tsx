@@ -18,7 +18,7 @@ import { guessIdentity, identityDigest, type Identity } from '../../src/onboard/
 import type { GuestClash, VenueClash } from '../../src/agent/conflicts';
 
 const STEPS = ['Festival & data', 'Check', 'Team'] as const;
-const SAMPLES = ['program.csv', 'theatres.csv', 'walking-times.csv', 'film-catalog.csv', 'registrations.csv', 'ticket-orders.csv', 'my-schedule-saves.csv', 'volunteer-rota.csv', 'faq-and-policies.csv'];
+const SAMPLES = ['program.csv', 'theatres.csv', 'travel-times.csv', 'film-catalog.csv', 'registrations.csv', 'ticket-orders.csv', 'my-schedule-saves.csv', 'volunteer-rota.csv', 'faq-and-policies.csv'];
 const GATE_LABELS: Partial<Record<ActionKind, string>> = {
   notify_people: 'Messages to attendees and guests', update_website: 'Website listing changes', public_announcement: 'Festival-wide announcements',
   roster_change: 'Volunteer roster changes', vendor_contingency: 'Messages to vendors and partners', send_vote_form: 'Audience voting forms',

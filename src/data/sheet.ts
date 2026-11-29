@@ -9,6 +9,7 @@ import type {
 import { ACCESS_RULES } from '../rules/access';
 import { MAX_DAYS } from '../core/types';
 import { addMinutes } from '../core/time';
+import { gridToMatrix, quickest, splitTravelGrids } from '../core/travel';
 
 /** An end time earlier than the start means the event runs past midnight into the next day. */
 const endAt = (date: string, s: string, e: string) => e > s ? `${date}T${e}` : addMinutes(`${date}T00:00`, 1440 + Number(e.slice(0, 2)) * 60 + Number(e.slice(3, 5)));
@@ -36,6 +37,14 @@ const list = (s: string) => s.split(/[,;]\s*|\s+/).map(x => x.trim()).filter(Boo
 const hhmm = (iso: string) => iso.slice(11, 16);
 
 // ------------------------------------------------------------ Festival → tables
+/** One grid, or a walk grid and a shuttle grid one under the other. */
+function travelTable(f: Festival, venueIds: string[]): Table {
+  const grid = (label: string, m: Record<string, Record<string, number>>) =>
+    [[`${label}${TABS['Travel times'].header[0]}`, ...venueIds], ...venueIds.map(a => [a, ...venueIds.map(b => String(m[a]?.[b] ?? ''))])];
+  if (!f.walk && !f.shuttle) return grid('', f.travel);
+  return [...(f.walk ? grid('Walk: ', f.walk) : []), ...(f.walk && f.shuttle ? [[]] : []), ...(f.shuttle ? grid('Shuttle: ', f.shuttle) : [])];
+}
+
 export function festivalToTables(f: Festival): Tables {
   const venueIds = f.venues.map(v => v.id);
   return {
@@ -45,7 +54,7 @@ export function festivalToTables(f: Festival): Tables {
       e.room ?? '', e.seatsSold === undefined ? '' : String(e.seatsSold), e.seatsHeld === undefined ? '' : String(e.seatsHeld),
     ])],
     Venues: [[...TABS.Venues.header], ...f.venues.map(v => [v.id, v.name, String(v.capacity), v.address, (v.rooms ?? []).map(r => `${r.name}: ${r.capacity}`).join('; ')])],
-    'Travel times': [[TABS['Travel times'].header[0], ...venueIds], ...venueIds.map(a => [a, ...venueIds.map(b => String(f.travel[a][b]))])],
+    'Travel times': travelTable(f, venueIds),
     Films: [[...TABS.Films.header], ...f.films.map(x => [x.id, x.title, x.director, String(x.runtimeMin), x.section, x.filmmakerIds.join(', ')])],
     People: [[...TABS.People.header], ...f.people.map(p => [p.id, p.name, p.role, p.email, p.channels.join(', '), p.staffRole ?? '', p.crowdOptIn ? 'TRUE' : 'FALSE', p.phone ?? '',
       p.arrives ?? '', p.departs ?? '', p.travelNote ?? '', (p.skills ?? []).join(', '), (p.availableDays ?? []).join(' ')])],
@@ -142,17 +151,13 @@ export function tablesToFestival(t: Partial<Tables>): LoadResult {
   });
   const venueIds = new Set(venues.map(v => v.id));
 
-  const travel: Festival['travel'] = {};
-  const tt = t['Travel times'];
-  if (tt && tt.length > 1) {
-    const cols = tt[0].slice(1).map(c => c.trim());
-    for (const r of tt.slice(1)) {
-      const from = (r[0] ?? '').trim();
-      if (!from) continue;
-      travel[from] = {};
-      cols.forEach((to, j) => { travel[from][to] = Number(r[j + 1] ?? NaN); });
-    }
-  }
+  // One grid, or a walk grid and a shuttle grid: plans use the quicker of the two.
+  const grids = splitTravelGrids(t['Travel times'] ?? []).filter(g => g.table.length > 1);
+  const walkGrid = grids.find(g => g.mode === 'walk');
+  const shuttleGrid = grids.find(g => g.mode === 'shuttle');
+  const walk = walkGrid ? gridToMatrix(walkGrid.table) : undefined;
+  const shuttle = shuttleGrid ? gridToMatrix(shuttleGrid.table) : undefined;
+  const travel: Festival['travel'] = walk && shuttle ? quickest(walk, shuttle) : walk ?? shuttle ?? (grids[0] ? gridToMatrix(grids[0].table) : {});
   for (const a of venueIds) for (const b of venueIds) {
     const v = travel[a]?.[b];
     if (v === undefined || Number.isNaN(v)) {
@@ -274,7 +279,7 @@ export function tablesToFestival(t: Partial<Tables>): LoadResult {
   if (errors.length) return { festival: null, errors, warnings };
   return {
     festival: {
-      name: settings.name || 'Festival', dates, venues, travel, films,
+      name: settings.name || 'Festival', dates, venues, travel, ...(walk ? { walk } : {}), ...(shuttle ? { shuttle } : {}), films,
       events: events.sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)),
       people, passes, tickets, shifts, bookings, checkIns: [], docs: [...docMap.values()],
     },
