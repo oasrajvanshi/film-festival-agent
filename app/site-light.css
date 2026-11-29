@@ -119,6 +119,3 @@ html.site-light, html.site-light body { background: #f5f4f2; color-scheme: light
 /* the white screen is there for the title card only; it goes when the title settles */
 .s-root.s-light .s-hero-screen { transition: opacity .5s ease; }
 .s-root.s-light .s-hero:not(.lit) .s-hero-screen { opacity: 0; }
-/* the closing picture a little brighter on the white page */
-.s-root.s-light .s-footer-bg { opacity: .9; }
-.s-root.s-light .s-footer::after { background: linear-gradient(180deg, rgba(20, 18, 22, .2), rgba(20, 18, 22, .38) 45%, rgba(20, 18, 22, .86)); }

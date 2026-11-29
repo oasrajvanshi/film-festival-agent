@@ -1320,3 +1320,29 @@
 .s-trigger .s-sticky::before { opacity: 1; background: radial-gradient(70% 60% at 50% 32%, rgba(14, 13, 14, .62), rgba(14, 13, 14, .3) 70%), linear-gradient(180deg, rgba(14, 13, 14, .7), rgba(14, 13, 14, .35) 45%, rgba(14, 13, 14, .72)), url(/hl/photo/shuttle.webp) center 60% / cover; }
 .s-bg::before { filter: brightness(.95) saturate(1) !important; }
 .s-bg::after { background: linear-gradient(var(--bg), rgba(28, 26, 30, .4) 14%, rgba(28, 26, 30, .46) 84%, var(--bg)), linear-gradient(90deg, rgba(28, 26, 30, .72), rgba(28, 26, 30, .2) 62%) !important; }
+
+/* ---------------------------------------------------------------- photographs: one spot in the light
+   Never the whole picture at once: the light falls on one thing (as a direct flash would) and the rest
+   goes dark. The spot leans toward the pointer and flashes once when the picture arrives. */
+@property --sx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --sy { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+[data-spot] { transition: --sx 1.2s cubic-bezier(.2, .8, .2, 1), --sy 1.2s cubic-bezier(.2, .8, .2, 1);
+  --spot: radial-gradient(var(--sw) var(--sh) at var(--sx) var(--sy), rgba(12, 11, 12, 0), rgba(12, 11, 12, calc(var(--dim) * .25)) 45%, rgba(12, 11, 12, var(--dim)) 100%); }
+.s-flash { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(calc(var(--sw) * 1.15) calc(var(--sh) * 1.15) at var(--sx) var(--sy), rgba(255, 248, 236, .95), rgba(255, 248, 236, .35) 40%, rgba(255, 248, 236, 0) 74%); }
+.s-flash.pop { animation: s-flash .9s cubic-bezier(.1, .7, .3, 1) both; }
+@keyframes s-flash { 0% { opacity: 0; } 5% { opacity: .9; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .s-flash { display: none; } }
+/* section pictures (dark page) */
+.s-bg[data-spot]::before { background-position: var(--bp, center) !important; background-size: var(--bs, cover) !important; }
+.s-bg.s-mirror::before { transform: scaleX(-1); }
+.s-bg[data-spot]::after { background: var(--spot), linear-gradient(var(--bg), rgba(12, 11, 12, 0) 16%, rgba(12, 11, 12, 0) 84%, var(--bg)) !important; }
+.s-trigger .s-sticky[data-spot]::before { opacity: 1; background: var(--spot), url(/hl/photo/shuttle.webp) 13% 60% / cover; }
+.s-root.s-light .s-trigger .s-flash { display: none; }
+/* the closing picture: a few faces in the light, the words on the dark side */
+.s-root .s-footer-bg, .s-root.s-light .s-footer-bg { opacity: 1; background-position: 68% 46%; }
+.s-root .s-footer::after, .s-root.s-light .s-footer::after { background: linear-gradient(90deg, rgba(12, 11, 12, .6), rgba(12, 11, 12, 0) 55%), var(--spot), linear-gradient(180deg, var(--bg), rgba(12, 11, 12, 0) 18%); }
+.s-root .s-footer > .s-flash { position: absolute; inset: 0; z-index: 0; }
+/* the photo in each Problem 01 card */
+.rp-pic { position: relative; overflow: hidden; }
+.rp-pic::after { content: ""; position: absolute; inset: 0; background: var(--spot); }

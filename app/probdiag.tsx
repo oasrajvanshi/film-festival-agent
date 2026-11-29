@@ -46,11 +46,16 @@ export const ICONS = {
 };
 export const Glyph = ({ g }: { g: ReactNode }) => <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">{g}</svg>;
 
-export function RippleCard({ cause, sub, effects, img, icon }: { cause: string; sub: string; img: string; icon: ReactNode; effects: { t: string; s: string; k: string }[] }) {
+export function RippleCard({ cause, sub, effects, img, icon, focus }: { cause: string; sub: string; img: string; icon: ReactNode; effects: { t: string; s: string; k: string }[];
+  /** where the light falls on the photo: x, y, width, height (percent); the rest goes dark */ focus: [number, number, number, number] }) {
   const [ref, on] = useInView<HTMLElement>();
+  const [fx, fy, fw, fh] = focus;
   return (
-    <article ref={ref} className={`pg-card rp s-prob-item${on ? ' on' : ''}`}>
-      <div className="rp-pic" style={{ backgroundImage: `url(${img})` }} aria-hidden="true" />
+    <article ref={ref} className={`pg-card rp s-prob-item${on ? ' on' : ''}`} data-spot-host>
+      <div className="rp-pic" aria-hidden="true" data-spot data-sx={fx} data-sy={fy} data-follow="0.5"
+        style={{ backgroundImage: `url(${img})`, backgroundPosition: `${fx}% ${fy}%`, ['--sx' as string]: `${fx}%`, ['--sy' as string]: `${fy}%`, ['--sw' as string]: `${fw}%`, ['--sh' as string]: `${fh}%`, ['--dim' as string]: '0.82' }}>
+        <i className="s-flash" />
+      </div>
       <div className="rp-cause">
         <span className="rp-ic"><Glyph g={icon} /></span>
         <span className="rp-cause-t"><b>{cause}</b><small>{sub}</small></span>

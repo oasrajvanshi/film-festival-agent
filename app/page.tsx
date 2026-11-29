@@ -111,6 +111,13 @@ function Cal({ id, rich }: { id: string; rich?: boolean }) {
   );
 }
 
+// ---------------------------------------------------------------- the photographs: one spot in the light
+/** Where the light falls on a photograph (percent of its box): the rest falls into the dark, as with a
+ *  direct flash. `dim` is how dark the rest gets. The light leans toward the pointer and flashes once
+ *  when the picture comes into view (see the page script). */
+const spot = (x: number, y: number, w: number, h: number, dim = 0.9, extra: Record<string, string> = {}) =>
+  ({ '--sx': `${x}%`, '--sy': `${y}%`, '--sw': `${w}%`, '--sh': `${h}%`, '--dim': String(dim), ...extra } as CSSProperties);
+
 // ---------------------------------------------------------------- page
 
 export default function Site() {
@@ -302,6 +309,24 @@ export default function Site() {
         .fromTo(q('[data-feed-out]'), { autoAlpha: 0, x: 30 }, { autoAlpha: 1, x: 0, duration: 0.45, stagger: 0.1 }, 1.45);
       if (!phone) watch.to({}, { duration: 0.45 });
 
+      // The photographs: the lit spot leans toward the pointer (computers), and each flashes once on arrival.
+      q('[data-spot]').forEach(node => {
+        const el = node as HTMLElement;
+        const host = (el.closest('[data-spot-host]') as HTMLElement | null) ?? el;
+        const bx = Number(el.dataset.sx), by = Number(el.dataset.sy);
+        const flash = el.querySelector('.s-flash');
+        if (flash) ScrollTrigger.create({ trigger: host, start: 'top 62%', once: true, onEnter: () => flash.classList.add('pop') });
+        if (phone || matchMedia('(pointer: coarse)').matches) return;
+        const k = Number(el.dataset.follow ?? 0.32);
+        host.addEventListener('pointermove', (e: PointerEvent) => {
+          const r = host.getBoundingClientRect();
+          const px = ((e.clientX - r.left) / r.width) * 100, py = ((e.clientY - r.top) / r.height) * 100;
+          el.style.setProperty('--sx', `${(bx + (px - bx) * k).toFixed(1)}%`);
+          el.style.setProperty('--sy', `${(by + (py - by) * k).toFixed(1)}%`);
+        });
+        host.addEventListener('pointerleave', () => { el.style.setProperty('--sx', `${bx}%`); el.style.setProperty('--sy', `${by}%`); });
+      });
+
       // The new plan plays by itself once it is in view; scrolling is never held.
 
       // --- 3. the recommendation: the calendar turns to face you and redraws itself
@@ -417,15 +442,15 @@ export default function Site() {
           <p className="s-lead">One change moves screenings, people and volunteer shifts within minutes. Here are two from a single Saturday.</p>
         </div>
         <div className="pg-row">
-          <RippleCard img="/hl/photo/queue.webp" icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
+          <RippleCard img="/hl/photo/queue.webp" focus={[26, 60, 34, 95]} icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
             effects={[{ t: '+12 min', s: 'HOP bus late', k: 'bus' }, { t: '3 screenings', s: 'people outside', k: 'crowd' }, { t: '3 door teams', s: 'old instructions', k: 'door' }]} />
-          <RippleCard img="/hl/photo/airport.webp" icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
+          <RippleCard img="/hl/photo/airport.webp" focus={[47, 40, 24, 110]} icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
             effects={[{ t: '2:00 talk', s: 'no producer', k: 'mic' }, { t: '6:00 Q&A', s: 'at risk', k: 'qa' }, { t: '2 panelists', s: "don't know yet", k: 'panel' }]} />
         </div>
       </div>
 
-      <div className="s-prob s-problem">
-        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/photo/office.webp)' } as CSSProperties} />
+      <div className="s-prob s-problem" data-spot-host>
+        <div className="s-bg" aria-hidden="true" data-spot data-sx="49" data-sy="22" style={spot(49, 22, 18, 40, 0.9, { '--img': 'url(/hl/photo/office.webp)', '--bs': '150% auto', '--bp': '88% 34%' })}><i className="s-flash" /></div>
         <div className="s-prob-copy pg-head">
           <div>
             <p className="s-mono">Problem 02</p>
@@ -485,7 +510,8 @@ export default function Site() {
 
       {/* 2. the trigger */}
       <section className="s-trigger" data-scene="trigger">
-        <div className="s-sticky">
+        <div className="s-sticky" data-spot data-sx="13" data-sy="60" style={spot(13, 60, 20, 48, 0.93)}>
+          <i className="s-flash" />
           <canvas className="s-snowfield" data-snowfield aria-hidden="true" />
           <div className="s-trigger-copy" data-trigger-copy>
             <span className="s-clock">Saturday · 12:40 pm</span>
@@ -516,8 +542,9 @@ export default function Site() {
 
 
       {/* 3. the new plan, shown as the product itself */}
-      <section className="s-plan" id="plan" data-section>
-        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/photo/hall.webp)' } as CSSProperties} />
+      <section className="s-plan" id="plan" data-section data-spot-host>
+        {/* the hall is mirrored, so the projector's beam lands top right, where the page is empty */}
+        <div className="s-bg s-mirror" aria-hidden="true" data-spot data-sx="74" data-sy="15" style={spot(74, 15, 30, 26, 0.92, { '--img': 'url(/hl/photo/hall.webp)', '--bp': '26% 12%' })}><i className="s-flash" /></div>
         <div className="s-plan-head">
           <div className="s-plan-copy" data-reveal>
             <p className="s-mono">The new plan</p>
@@ -529,8 +556,9 @@ export default function Site() {
       </section>
 
       {/* call to action */}
-      <footer className="s-footer">
+      <footer className="s-footer" data-spot data-sx="68" data-sy="46" style={spot(68, 46, 30, 52, 0.9)}>
         <div className="s-footer-bg" data-footer-bg />
+        <i className="s-flash" />
         <h2 className="s-h1" data-split-scroll>Come and watch me handle a snow day at Sundance in Boulder.</h2>
         <div className="s-roles" data-reveal>
           <a className="btn primary" href="/onboarding">Try the live demo</a>
