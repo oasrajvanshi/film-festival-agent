@@ -132,6 +132,8 @@ export default function Site() {
   const root = useRef<HTMLDivElement>(null);
   // Light (the product's own look) unless the visitor chose dark; ?theme=dark|light picks one for this visit.
   const [light, setLight] = useState(true);
+  // "ready" lives in React's class list too, so a theme change never strips it (stripping it hid the cover for 3 s).
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const asked = new URLSearchParams(location.search).get('theme');
     let saved: string | null = null;
@@ -180,7 +182,7 @@ export default function Site() {
           onLeaveBack: i === 0 ? () => tell('off') : undefined,
         });
       });
-      if (reduce) { finalStates(q); q('[data-leader]').forEach(e => e.remove()); q('[data-reel]').forEach(e => e.remove()); root.current?.classList.add('ready'); return; }
+      if (reduce) { finalStates(q); q('[data-leader]').forEach(e => e.remove()); q('[data-reel]').forEach(e => e.remove()); setReady(true); return; }
 
       const phone = matchMedia('(max-width: 760px)').matches;
       // Phones: the four tools are a swipeable row; the dots follow the swipe.
@@ -283,7 +285,7 @@ export default function Site() {
         stopLean = () => window.removeEventListener('pointermove', onMove);
       }
       // Every starting state is set: now the hero may be seen (it was hidden so the finished layout never flashes first).
-      root.current?.classList.add('ready');
+      setReady(true);
 
       if (!phone) gsap.to(q('[data-hero-bg]'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: q('.s-hero')[0], start: 'top top', end: 'bottom top', scrub: true } });
 
@@ -375,7 +377,7 @@ export default function Site() {
   }, []);
 
   return (
-    <div className={`s-root${light ? ' s-light' : ''}`} ref={root} suppressHydrationWarning>
+    <div className={`s-root${light ? ' s-light' : ''}${ready ? ' ready' : ''}`} ref={root} suppressHydrationWarning>
       {/* Pick the light or dark page before anything is painted, so a dark visit never opens on a light frame. */}
       <script dangerouslySetInnerHTML={{ __html: THEME_FIRST }} />
       <div className="s-leader" data-leader data-lve-skip aria-hidden="true">
