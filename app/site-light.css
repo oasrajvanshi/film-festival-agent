@@ -111,7 +111,7 @@ html.site-light, html.site-light body { background: #f5f4f2; color-scheme: light
 
 /* ---------------------------------------------------------------- the end: one dark picture panel on the white page */
 .s-root.s-light .s-footer {
-  --bg: #1c1a1e; --cream: #f4f2f3; --text: #dcd8db; --muted: #968e98; --amber-ink: #131114; --line-2: rgba(223, 220, 224, .22); --glass: rgba(24, 22, 24, .64);
+  --bg: #1d1511; --cream: #f4f2f3; --text: #dcd8db; --muted: #968e98; --amber-ink: #131114; --line-2: rgba(223, 220, 224, .22); --glass: rgba(24, 22, 24, .64);
   margin: 0 max(16px, 2vw) max(16px, 2vw); border-radius: 28px; min-height: 86svh; color: var(--text); background: var(--bg); }
 .s-root.s-light .s-footer .btn:not(.primary) { background: var(--glass); color: var(--cream); border-color: var(--line-2); }
 @media (max-width: 760px) { .s-root.s-light .s-footer { margin: 0 10px 10px; border-radius: 22px; min-height: 0; } }
@@ -119,3 +119,33 @@ html.site-light, html.site-light body { background: #f5f4f2; color-scheme: light
 /* the white screen is there for the title card only; it goes when the title settles */
 .s-root.s-light .s-hero-screen { transition: opacity .5s ease; }
 .s-root.s-light .s-hero:not(.lit) .s-hero-screen { opacity: 0; }
+
+/* ---------------------------------------------------------------- decoration on the light page
+   No pictures behind the words; instead the room has light: warm pools at the edges (as light leaks on
+   film), a fine grain, and on the cover the projector's beam with dust in it and the leader's rings. */
+.s-root.s-light::before { background: radial-gradient(48vw 44vh at 88% 8%, rgba(163, 34, 29, .1), rgba(163, 34, 29, 0) 72%),
+    radial-gradient(56vw 50vh at 4% 94%, rgba(226, 140, 72, .15), rgba(226, 140, 72, 0) 74%),
+    radial-gradient(64vw 56vh at 38% 38%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 72%); }
+.s-root.s-light::after { display: block; opacity: .07; mix-blend-mode: normal;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.s-root.s-light .s-hero { background: none; }
+/* the cover: the leader's rings, slowly sweeping, centred behind the screen */
+.s-hero-rings, .s-hero-beam, .s-hero-dust { display: none; }
+.s-root.s-light .s-hero-rings { display: block; position: absolute; left: 31.8%; top: 40%; width: 60%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(20, 17, 17, .08); }
+.s-root.s-light .s-hero-rings::before { content: ""; position: absolute; inset: 17%; border-radius: 50%; border: 1px solid rgba(20, 17, 17, .07);
+  background: conic-gradient(from 0deg, rgba(163, 34, 29, 0), rgba(163, 34, 29, .09) 14%, rgba(163, 34, 29, 0) 30%); animation: s-sweep 22s linear infinite; }
+.s-root.s-light .s-hero-rings::after { content: ""; position: absolute; inset: -14%;
+  background: linear-gradient(rgba(20, 17, 17, .07), rgba(20, 17, 17, .07)) center / 1px 100% no-repeat, linear-gradient(rgba(20, 17, 17, .07), rgba(20, 17, 17, .07)) center / 100% 1px no-repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent); mask-image: radial-gradient(closest-side, #000 50%, transparent); }
+@keyframes s-sweep { to { transform: rotate(1turn); } }
+/* the projector's beam onto the screen, warm and soft, with dust turning in it; it goes off with the screen */
+.s-root.s-light .s-hero-beam { display: block; position: absolute; inset: 0; pointer-events: none; filter: blur(18px); opacity: 0; transition: opacity .9s ease; }
+.s-root.s-light .s-hero-beam i { position: absolute; inset: 0; clip-path: polygon(78% 0%, 82.5% 2.5%, 47.5% 58%, 44.5% 21%);
+  background: linear-gradient(236deg, rgba(255, 196, 146, .75), rgba(255, 214, 178, .42) 38%, rgba(255, 232, 212, .12) 80%); }
+.s-root.s-light .s-hero-dust { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+.s-root.s-light .s-hero.lit :is(.s-hero-beam, .s-hero-dust) { opacity: 1; }
+.s-hero-dust i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: rgba(170, 112, 66, .6);
+  animation: s-dust var(--t) ease-in-out var(--dl) infinite alternate; }
+@keyframes s-dust { from { transform: translate(0, 0); opacity: .15; } to { transform: translate(16px, -20px); opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .s-root.s-light .s-hero-rings::before, .s-hero-dust i { animation: none; } }

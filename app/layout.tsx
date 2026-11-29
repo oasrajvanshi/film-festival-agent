@@ -16,7 +16,7 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Must run before the app: gives each presentation frame its own storage space. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}

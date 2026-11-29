@@ -6,7 +6,7 @@
 .s-root a { text-decoration: none; }
 
 /* film leader preloader */
-.s-leader { position: fixed; inset: 0; z-index: 100; background: #090809; display: grid; place-items: center; }
+.s-leader { position: fixed; inset: 0; z-index: 100; background: #150f0c; display: grid; place-items: center; }
 .s-leader-ring { position: relative; width: min(56vmin, 360px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(223, 220, 224, .35); display: grid; place-items: center; overflow: hidden; }
 .s-leader-ring::before, .s-leader-ring::after { content: ""; position: absolute; background: rgba(223, 220, 224, .25); }
 .s-leader-ring::before { left: 50%; top: 0; bottom: 0; width: 1px; }
@@ -18,7 +18,7 @@
 /* nav */
 .s-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 20px;
   padding: calc(14px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 14px max(28px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(180deg, rgba(14, 13, 14, .85), rgba(14, 13, 14, 0)); }
+  background: linear-gradient(180deg, rgba(26, 19, 15, .85), rgba(26, 19, 15, 0)); }
 .s-nav .wordmark { font-size: 28px; }
 .s-nav .spacer { flex: 1; }
 .s-nav a.navlink { color: var(--muted); font-size: 14.5px; }
@@ -38,7 +38,7 @@
 .s-hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 4vw;
   padding: 120px max(28px, env(safe-area-inset-right, 0px)) 80px max(28px, env(safe-area-inset-left, 0px)); overflow: hidden; }
 .s-hero-bg { position: absolute; inset: -10% 0 -10% 0; background: center 30% / cover no-repeat; opacity: .55; z-index: 0; will-change: transform; }
-.s-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 70% at 75% 40%, transparent, rgba(14, 13, 14, .55) 55%, var(--bg) 100%), linear-gradient(90deg, rgba(14, 13, 14, .92) 20%, rgba(14, 13, 14, .2) 70%); z-index: 0; }
+.s-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 70% at 75% 40%, transparent, rgba(26, 19, 15, .55) 55%, var(--bg) 100%), linear-gradient(90deg, rgba(26, 19, 15, .92) 20%, rgba(26, 19, 15, .2) 70%); z-index: 0; }
 .s-hero-copy { position: relative; z-index: 2; display: grid; gap: 24px; }
 .s-hero .s-h1 { max-width: 11ch; }
 .s-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -53,7 +53,7 @@
 
 /* the calendar, used in the hero and the recommendation scene */
 .s-cal { position: absolute; inset: 0; transform-style: preserve-3d; }
-.s-cal-board { position: absolute; inset: 0; border-radius: 22px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(31, 29, 32, .92), rgba(15, 14, 16, .94));
+.s-cal-board { position: absolute; inset: 0; border-radius: 22px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(44, 32, 26, .92), rgba(24, 17, 13, .94));
   box-shadow: 0 60px 120px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .02) inset; overflow: hidden; display: grid; grid-template-rows: auto 1fr; transform-style: preserve-3d; }
 .s-cal-head { display: grid; grid-template-columns: 44px repeat(4, 1fr); border-bottom: 1px solid var(--line); }
 .s-cal-head span { padding: 12px 10px 10px; font-family: var(--f-title); font-size: clamp(11px, 1vw, 14px); color: var(--cream); border-left: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -125,7 +125,7 @@
 /* trigger: the forecast changes, feeds converge */
 .s-trigger .s-sticky { grid-template-rows: auto 1fr; align-content: center; justify-items: center; text-align: center; gap: 10px; }
 .s-snowfield { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.s-trigger .s-sticky::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 13, 14, .55), rgba(14, 13, 14, .1) 40%, rgba(14, 13, 14, .35)), url(/hl/photo/shuttle.webp) center 60% / cover; opacity: .9; z-index: 0; }
+.s-trigger .s-sticky::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26, 19, 15, .55), rgba(26, 19, 15, .1) 40%, rgba(26, 19, 15, .35)), url(/hl/photo/shuttle.webp) center 60% / cover; opacity: .9; z-index: 0; }
 .s-trigger-copy { position: relative; z-index: 2; display: grid; gap: 8px; justify-items: center; }
 .s-clock { font-family: var(--f-time); color: var(--amber-2); font-size: clamp(16px, 1.6vw, 22px); }
 .s-feeds { position: relative; z-index: 2; width: min(1100px, 100%); }
@@ -174,7 +174,7 @@
 .s-press .done { position: absolute; inset: 0; display: grid; place-items: center; background: var(--amber); opacity: 0; }
 .s-ripple { position: absolute; width: 40px; height: 40px; border-radius: 50%; background: rgba(213, 57, 52, .5); left: 50%; top: 50%; translate: -50% -50%; transform: scale(0); }
 .s-cursor { position: absolute; width: 26px; height: 26px; z-index: 5; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
-.s-signed { position: absolute; right: -24px; top: -26px; padding: 8px 14px; border: 2px solid var(--amber); border-radius: 10px; color: var(--amber-2); font-family: var(--f-time); font-size: 13px; background: rgba(14, 13, 14, .9); opacity: 0; }
+.s-signed { position: absolute; right: -24px; top: -26px; padding: 8px 14px; border: 2px solid var(--amber); border-radius: 10px; color: var(--amber-2); font-family: var(--f-time); font-size: 13px; background: rgba(26, 19, 15, .9); opacity: 0; }
 .s-rules { display: grid; gap: 22px; }
 .s-rules .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .s-rules .col { padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(22, 20, 23, .6); display: grid; gap: 8px; align-content: start; }
@@ -192,7 +192,7 @@
 /* everyone in step: three phones */
 .s-people .s-sticky { grid-template-rows: auto 1fr; justify-items: center; text-align: center; gap: 10px; align-content: start; padding-top: 100px; }
 .s-phones { position: relative; width: min(1100px, 100%); height: min(58vh, 600px); perspective: 2000px; transform-style: preserve-3d; }
-.s-phone { position: absolute; left: 50%; top: 0; width: min(240px, 22vw, 24vh); aspect-ratio: 440 / 950; margin-left: calc(min(240px, 22vw, 24vh) / -2); border-radius: 34px; padding: 8px; background: #090809;
+.s-phone { position: absolute; left: 50%; top: 0; width: min(240px, 22vw, 24vh); aspect-ratio: 440 / 950; margin-left: calc(min(240px, 22vw, 24vh) / -2); border-radius: 34px; padding: 8px; background: #150f0c;
   border: 1px solid rgba(223, 220, 224, .22); box-shadow: 0 60px 100px rgba(0, 0, 0, .6); transform-style: preserve-3d; will-change: transform; }
 .s-phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 27px; display: block; }
 .s-phone figcaption { position: absolute; left: 0; right: 0; bottom: -46px; text-align: center; color: var(--text); font-size: 14px; }
@@ -216,7 +216,7 @@
 /* footer */
 .s-footer { position: relative; min-height: 100svh; display: grid; align-content: center; gap: 34px; padding: 120px max(28px, env(safe-area-inset-right, 0px)) 60px max(28px, env(safe-area-inset-left, 0px)); overflow: hidden; }
 .s-footer-bg { position: absolute; inset: 0; background: url(/hl/photo/audience.webp) center 40% / cover; opacity: .6; }
-.s-footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg), rgba(14, 13, 14, .4) 40%, rgba(14, 13, 14, .9)); }
+.s-footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg), rgba(26, 19, 15, .4) 40%, rgba(26, 19, 15, .9)); }
 .s-footer > * { position: relative; z-index: 1; }
 .s-footer > .s-footer-bg { position: absolute; z-index: 0; } /* the painting stays a full-bleed layer behind the overlay */
 .s-roles { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -448,7 +448,7 @@
 /* ---------------------------------------------------------------- agent section: feeds in, specific results out */
 .s-flow { position: relative; z-index: 2; width: min(1120px, 100%); display: grid; grid-template-columns: 1fr 210px 1.15fr; align-items: center; margin-top: 18px; text-align: left; }
 .s-flow-col { display: grid; gap: 12px; }
-.s-flow-feed, .s-flow-out { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(21, 19, 21, .86); border: 1px solid var(--line); backdrop-filter: blur(6px); }
+.s-flow-feed, .s-flow-out { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(36, 26, 21, .86); border: 1px solid var(--line); backdrop-filter: blur(6px); }
 .s-flow-feed b, .s-flow-out b { display: block; color: var(--cream); font-size: 15px; font-weight: 600; }
 .s-flow-feed small, .s-flow-out small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .s-flow-feed .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-3); color: var(--amber-2); flex: none; font-size: 15px; }
@@ -458,7 +458,7 @@
 .s-flow-mid path { fill: none; stroke: rgba(213, 57, 52, .6); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .s-flow-mid path.out { stroke: rgba(252, 137, 131, .9); }
 .s-flow-node { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 132px; height: 132px; border-radius: 50%; display: grid; place-content: center; text-align: center; padding: 12px;
-  background: radial-gradient(circle, #2a272b, #171517); border: 1px solid var(--amber); box-shadow: 0 0 46px rgba(213, 57, 52, .35); }
+  background: radial-gradient(circle, #36291f, #1f1612); border: 1px solid var(--amber); box-shadow: 0 0 46px rgba(213, 57, 52, .35); }
 .s-flow-node b { color: var(--cream); font-size: 19px; }
 .s-flow-node small { color: var(--muted); font-size: 10.5px; line-height: 1.3; margin-top: 4px; }
 .s-trigger .s-h2 { max-width: 22ch; }
@@ -565,8 +565,8 @@
 .s-risk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .s-risk-card { border-radius: 20px; overflow: hidden; background: rgba(22, 20, 23, .72); border: 1px solid var(--line); display: grid; gap: 10px; padding-bottom: 20px; }
 .s-risk-img { position: relative; height: 230px; background: center / cover no-repeat; filter: saturate(.85); }
-.s-risk-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 13, 14, 0) 40%, rgba(22, 20, 23, .95) 100%); }
-.s-risk-img span { position: absolute; z-index: 1; left: 18px; top: 16px; font-family: var(--f-time); font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(14, 13, 14, .7); color: var(--amber-2); }
+.s-risk-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26, 19, 15, 0) 40%, rgba(22, 20, 23, .95) 100%); }
+.s-risk-img span { position: absolute; z-index: 1; left: 18px; top: 16px; font-family: var(--f-time); font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(26, 19, 15, .7); color: var(--amber-2); }
 .s-risk-card h3 { margin: 0 20px; font-family: var(--f-display); font-size: 22px; font-weight: 700; color: var(--cream); letter-spacing: -.01em; }
 .s-risk-card p { margin: 0 20px; font-size: 15.5px; line-height: 1.55; color: var(--text); }
 .s-impact { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 20px 0; }
@@ -588,7 +588,7 @@
 .s-risk-cards { gap: 14px; max-width: 1100px; }
 .s-risk-card { grid-template-columns: 132px 1fr; gap: 0; padding: 0; border-radius: 16px; align-items: stretch; }
 .s-risk-img { height: auto; min-height: 120px; }
-.s-risk-img::after { background: linear-gradient(90deg, rgba(14, 13, 14, 0) 55%, rgba(22, 20, 23, .9) 100%); }
+.s-risk-img::after { background: linear-gradient(90deg, rgba(26, 19, 15, 0) 55%, rgba(22, 20, 23, .9) 100%); }
 .s-risk-img span { left: 8px; top: 8px; font-size: 11px; padding: 2px 8px; }
 .s-risk-txt { display: grid; gap: 6px; padding: 14px 16px; align-content: center; }
 .s-risk-card h3 { margin: 0; font-size: 16px; }
@@ -624,7 +624,7 @@
 .pd-btn.press { transform: scale(.92); }
 .pd-main { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
 /* the recommendation */
-.pd-rec { border-radius: 16px; border: 1px solid rgba(213, 57, 52, .5); background: #171518; padding: 14px; display: grid; gap: 8px;
+.pd-rec { border-radius: 16px; border: 1px solid rgba(213, 57, 52, .5); background: #221914; padding: 14px; display: grid; gap: 8px;
   opacity: 0; transform: translateX(-16px); transition: opacity .5s, transform .5s; }
 .pd-rec.in { opacity: 1; transform: none; }
 .pd-rec-k { color: var(--amber-2); font-size: 11.5px; font-weight: 600; }
@@ -641,7 +641,7 @@
 .pd-approve.press { transform: scale(.95); }
 .pd-approve.done { background: #93B27E; color: #13200d; font-weight: 600; }
 /* the calendar */
-.pd-cal { border-radius: 16px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(31, 29, 32, .7), rgba(15, 14, 16, .8)); overflow: hidden; }
+.pd-cal { border-radius: 16px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(44, 32, 26, .7), rgba(24, 17, 13, .8)); overflow: hidden; }
 .pd-head { display: grid; grid-template-columns: 44px repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
 .pd-head span { padding: 9px 8px; font-size: 11.5px; font-weight: 700; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid var(--line); }
 .pd-head span:first-child { border-left: 0; }
@@ -695,7 +695,7 @@
 
 /* Hero stage: the calendar in the middle band, the alerts above and below it, never on top of it. */
 .s-hero-cal { position: absolute; inset: 16% 2% 15% 2%; transform-style: preserve-3d; }
-.s-float-alert { left: auto; border-color: rgba(232, 104, 75, .5); background: rgba(29, 26, 30, .9); }
+.s-float-alert { left: auto; border-color: rgba(232, 104, 75, .5); background: rgba(40, 29, 23, .9); }
 .s-float-alert .ic { background: rgba(232, 104, 75, .2); color: #ef8a6f; font-weight: 800; }
 .s-float-alert b { font-family: var(--f-ui); font-weight: 600; font-size: 15px; }
 .s-float-alert .pill { font-size: 12px; padding: 6px 11px; }
@@ -714,7 +714,7 @@
 @media (max-width: 760px) { .s-hero-stage { height: 470px; } .s-hero-cal { inset: 22% 0 20% 0; } }
 /* Phones: the headline alone fills the first screen; the rest follows as you scroll. A solid top bar. */
 @media (max-width: 760px) {
-  .s-nav { background: rgba(14, 13, 14, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; border-bottom: 1px solid rgba(234, 232, 234, .06); }
+  .s-nav { background: rgba(26, 19, 15, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; border-bottom: 1px solid rgba(234, 232, 234, .06); }
   .s-hero { padding-top: 0; }
   .s-hero .s-h1.s-h1-hero { min-height: calc(100svh - 40px); display: flex; align-items: center; margin: 0; font-size: 32px; line-height: 1.12; }
   .s-hero-copy { gap: 16px; }
@@ -851,7 +851,7 @@
 }
 
 /* The top bar never sits on top of the page's text: a solid, blurred band. */
-.s-nav { background: rgba(14, 13, 14, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(234, 232, 234, .06); }
+.s-nav { background: rgba(26, 19, 15, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(234, 232, 234, .06); }
 
 /* Problem 1: a picture in each card, as support for the facts under it. */
 .s-risk-pic { margin: -18px -20px 2px; height: 120px; overflow: hidden; border-radius: 14px 14px 0 0; position: relative; }
@@ -919,9 +919,9 @@
 }
 
 /* Nothing blurs what scrolls behind it (blurring a moving page every frame makes scrolling stutter). */
-.s-nav { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(14, 13, 14, .95); }
-.s-float { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(25, 23, 25, .96); }
-.s-flow-feed, .s-flow-out { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(21, 19, 21, .94); }
+.s-nav { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(26, 19, 15, .95); }
+.s-float { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(38, 28, 22, .96); }
+.s-flow-feed, .s-flow-out { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(36, 26, 21, .94); }
 #smooth-content { will-change: transform; }
 @media (min-width: 761px) { .pd-phone { bottom: auto; top: calc(100% + 76px); } .s-plan { padding-bottom: 230px; } }
 
@@ -999,7 +999,7 @@
 .s-hero { --bw: max(114vw, calc(118svh * 16 / 9)); --bx: 8vw; --by: -7svh; }
 .s-hero-bg { inset: auto; left: calc(var(--bx) - var(--bw) * .1695); top: var(--by); width: var(--bw); height: calc(var(--bw) * 9 / 16); background: none; opacity: 1; }
 .s-hero-paint { position: absolute; inset: 0; background: center / 100% 100% no-repeat; transform: scaleX(-1); filter: brightness(.5) contrast(1.14) saturate(1.05); -webkit-mask-image: linear-gradient(#000 72%, transparent 100%); mask-image: linear-gradient(#000 72%, transparent 100%); }
-.s-hero-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(34% 46% at 32% 41%, transparent 58%, rgba(9, 8, 9, .82) 100%), linear-gradient(transparent 50%, rgba(9, 8, 9, .7) 74%), linear-gradient(90deg, transparent 42%, rgba(9, 8, 9, .97) 54%); }
+.s-hero-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(34% 46% at 32% 41%, transparent 58%, rgba(20, 14, 11, .82) 100%), linear-gradient(transparent 50%, rgba(20, 14, 11, .7) 74%), linear-gradient(90deg, transparent 42%, rgba(20, 14, 11, .97) 54%); }
 .s-hero-screen, .s-hero-glow { z-index: 1; }
 .s-hero-glow, .s-hero-screen::before { opacity: 0; transition: opacity .5s ease; }
 .s-hero-screen { position: absolute; left: 16.95%; width: 29.76%; top: 25.33%; height: 29.26%; clip-path: polygon(0 0, 100% 8.2%, 100% 100%, 0 99.4%); overflow: hidden; background: #141518; animation: s-flick 5.2s steps(1) infinite; }
@@ -1011,7 +1011,7 @@
 .s-hero.lit .s-hero-screen::before, .s-hero.lit .s-hero-glow { opacity: 1; }
 @keyframes s-flick { 0%, 100% { filter: none; } 31% { filter: brightness(.965); } 33% { filter: none; } 58% { filter: brightness(.98); } 60% { filter: brightness(.95); } 62% { filter: none; } 84% { filter: brightness(.975); } 86% { filter: none; } }
 /* the room with the lights down, for the conversation that follows */
-.s-hero::after { background: linear-gradient(transparent 62%, var(--bg) 98%), linear-gradient(90deg, rgba(14, 13, 14, .88) 26%, rgba(14, 13, 14, .5)); opacity: 1; transition: opacity .55s ease; pointer-events: none; }
+.s-hero::after { background: linear-gradient(transparent 62%, var(--bg) 98%), linear-gradient(90deg, rgba(26, 19, 15, .88) 26%, rgba(26, 19, 15, .5)); opacity: 1; transition: opacity .55s ease; pointer-events: none; }
 .s-hero.lit::after { opacity: 0; }
 .s-hero .s-wordmark, .s-hero .s-h1-sub { transition: color .35s ease; }
 .s-hero.lit .s-wordmark { color: #141214; }
@@ -1069,21 +1069,21 @@
 
 /* The nav floats on the page: no bar and no line, only a fade to dark behind it. */
 .s-nav, .s-root .s-nav { background: none; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.s-nav::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(9, 8, 9, .94) 45%, rgba(9, 8, 9, .7) 66%, transparent); }
+.s-nav::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(20, 14, 11, .94) 45%, rgba(20, 14, 11, .7) 66%, transparent); }
 
 /* page two: the calendar the cast pushes and pulls about */
 .cc { position: absolute; left: 50%; top: calc(50% + 70px * var(--cs, 1)); width: 0; height: 0; perspective: 1800px; --agent: #fff; }
 .cc-stage { position: absolute; width: 660px; height: 552px; left: -330px; top: -262px; zoom: var(--cs, 1); }
-.cc-board { position: absolute; inset: 0; border-radius: 24px; color: #f6f4f3; z-index: 1; overflow: hidden; background: rgba(22, 21, 23, .94); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: inset 0 0 0 1px rgba(246, 244, 243, .16), 0 50px 110px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .3); }
+.cc-board { position: absolute; inset: 0; border-radius: 24px; color: #f6f4f3; z-index: 1; overflow: hidden; background: rgba(36, 27, 22, .94); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: inset 0 0 0 1px rgba(246, 244, 243, .16), 0 50px 110px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .3); }
 .cc-date { position: absolute; left: 22px; top: 18px; font: 500 22px/1 var(--f-ui); letter-spacing: -.015em; color: #a8a1a1; } .cc-date b { font-weight: 700; color: #f6f4f3; margin-right: 4px; }
 /* the product's calendar: a pale header row, fine lines, pictures fading up into white under the title */
 .cc-head { position: absolute; left: 0; right: 0; top: 52px; height: 30px; padding-left: 52px; background: rgba(246, 244, 243, .05); border-block: 1px solid rgba(246, 244, 243, .1); display: grid; grid-template-columns: repeat(4, 150px); align-items: center; font: 600 12.5px/1 var(--f-ui); color: #f6f4f3; } .cc-head span { padding-left: 9px; }
 .cc-col { position: absolute; top: 82px; bottom: 0; width: 1px; background: rgba(246, 244, 243, .08); }
 .cc-hour { position: absolute; left: 52px; right: 0; border-top: 1px solid rgba(246, 244, 243, .07); }
 .cc-hour b { position: absolute; right: calc(100% + 7px); top: -5px; white-space: nowrap; font: 500 10.5px/1 var(--f-ui); color: #a8a1a1; }
-.cc-ev { position: absolute; width: 140px; border-radius: 10px; overflow: hidden; background: #1f1d20; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transition: box-shadow .3s, filter .4s; will-change: transform; }
+.cc-ev { position: absolute; width: 140px; border-radius: 10px; overflow: hidden; background: #2a201a; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transition: box-shadow .3s, filter .4s; will-change: transform; }
 .cc-ev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.cc-ev::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgba(16, 14, 17, .84) 8%, rgba(16, 14, 17, .42) 48%, rgba(16, 14, 17, 0) 78%); box-shadow: inset 0 0 0 1px rgba(246, 244, 243, .16); transition: background .3s, box-shadow .3s; }
+.cc-ev::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgba(28, 20, 16, .84) 8%, rgba(28, 20, 16, .42) 48%, rgba(28, 20, 16, 0) 78%); box-shadow: inset 0 0 0 1px rgba(246, 244, 243, .16); transition: background .3s, box-shadow .3s; }
 .cc-ev span { position: absolute; z-index: 1; left: 9px; right: 8px; top: 8px; display: grid; gap: 2px; }
 .cc-ev b { font: 600 13px/1.15 var(--f-ui); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cc-ev small { font: 500 11.5px/1.15 var(--f-ui); color: rgba(255, 255, 255, .76); font-variant-numeric: tabular-nums; }
 .cc-ev em { position: absolute; z-index: 1; left: 8px; bottom: 8px; width: 24px; height: 24px; border-radius: 50%; background: #3a6ae0; color: #fff; font: 700 9.5px/24px var(--f-ui); text-align: center; font-style: normal; box-shadow: 0 0 0 2px rgba(20, 18, 21, .7); }
@@ -1104,13 +1104,13 @@
 .cc-paw { position: absolute; left: 372px; top: -12px; width: 38px; height: 26px; z-index: 2; border-radius: 50% 50% 46% 46%; background: radial-gradient(60% 70% at 42% 28%, #e9e8ea, #a9a8ac 62%, #6f6e73); box-shadow: 0 5px 8px rgba(0, 0, 0, .28); }
 .cc-say { position: absolute; left: 50%; top: -4px; width: 0; height: 0; line-height: 1; } .cc-say .s-bubble { left: 0; } .cc-say.on .s-bubble { opacity: 1; transform: scale(1); }
 .cc-act[data-act="relax"] .cc-say .s-bubble, .cc-act[data-act="working"] .cc-say .s-bubble { left: auto; right: 0; border-radius: 14px 14px 4px 14px; transform-origin: 100% 100%; }
-.s-hero-stage .cc-say .s-bubble { background: #2a272c; color: #f6f4f3; box-shadow: inset 0 0 0 1px rgba(246, 244, 243, .18), 0 10px 26px rgba(0, 0, 0, .4); }
+.s-hero-stage .cc-say .s-bubble { background: #35281f; color: #f6f4f3; box-shadow: inset 0 0 0 1px rgba(246, 244, 243, .18), 0 10px 26px rgba(0, 0, 0, .4); }
 
 /* every screen has its own painting behind it, dimmed so the words stay first */
 .s-prob, .s-plan { isolation: isolate; }
 .s-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .s-bg::before { content: ""; position: absolute; inset: -3%; background: var(--img) center / cover no-repeat; filter: brightness(.72) saturate(.9); }
-.s-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--bg), rgba(14, 13, 14, .25) 16%, rgba(14, 13, 14, .35) 78%, var(--bg)), linear-gradient(90deg, rgba(14, 13, 14, .72), rgba(14, 13, 14, .12) 65%); }
+.s-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--bg), rgba(26, 19, 15, .25) 16%, rgba(26, 19, 15, .35) 78%, var(--bg)), linear-gradient(90deg, rgba(26, 19, 15, .72), rgba(26, 19, 15, .12) 65%); }
 .s-risk > .s-bg { inset: -30% 0; }
 .s-risk > .s-bg::before { background-position: center 62%; }
 
@@ -1134,16 +1134,16 @@
 .pd-rec .pd-approve { margin-top: 10px; }
 
 /* ================= Lighter, matte: a soft charcoal base, frosted panels, fine grain ================= */
-.s-root { --bg: #1c1a1e; --bg-2: #232126; --bg-3: #2a282d; --glass: rgba(44, 41, 47, .46); background: var(--bg); }
+.s-root { --bg: #1d1511; --bg-2: #261b16; --bg-3: #2e221c; --glass: rgba(58, 43, 35, .46); background: var(--bg); }
 /* Fine film grain over the whole page, and soft light from above on each section. */
 .s-root::after { content: ""; position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 .s-probs, .s-plan { background: radial-gradient(70% 60% at 70% 0%, rgba(255, 255, 255, .06), transparent 70%); }
 .s-bg::before { filter: brightness(1.15) saturate(.9) !important; }
-.s-bg::after { background: linear-gradient(var(--bg), rgba(28, 26, 30, .18) 12%, rgba(28, 26, 30, .26) 86%, var(--bg)), linear-gradient(90deg, rgba(28, 26, 30, .66), rgba(28, 26, 30, .08) 62%) !important; }
+.s-bg::after { background: linear-gradient(var(--bg), rgba(34, 25, 20, .18) 12%, rgba(34, 25, 20, .26) 86%, var(--bg)), linear-gradient(90deg, rgba(34, 25, 20, .66), rgba(34, 25, 20, .08) 62%) !important; }
 /* Frosted panels: see-through, blurred, with a light top edge. */
 .pg-card, .pd-rec, .pd-cal, .pd-alert, .s-float, .s-approve-card {
-  background: rgba(46, 43, 49, .42) !important; backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  background: rgba(62, 45, 36, .42) !important; backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
   border: 1px solid rgba(255, 255, 255, .1) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 60px rgba(0, 0, 0, .28); }
 
 /* ================= The two problems, as diagrams ================= */
@@ -1209,7 +1209,7 @@
 .s-probs .s-risk { padding: 0; gap: 0; }
 .pg-node .pg-badge rect { fill: #d53934; stroke: none; }
 .pg-node .pg-badge text { fill: #fff; }
-.pg-head .s-lead { text-shadow: 0 1px 14px rgba(20, 18, 22, .9), 0 0 2px rgba(20, 18, 22, .6); }
+.pg-head .s-lead { text-shadow: 0 1px 14px rgba(26, 19, 15, .9), 0 0 2px rgba(26, 19, 15, .6); }
 
 /* ================= From the problems on: everything a size smaller (the watch section keeps its size) ================= */
 .s-probs { padding: 88px max(28px, 7vw) 72px; gap: 72px; }
@@ -1221,7 +1221,7 @@
 .pg-row { max-width: 1060px; gap: 16px; }
 .pg-ripple { min-height: 0; }
 .pg-ripple .pg-stage { padding: 18px 16px 12px; border-bottom: 0;
-  background: linear-gradient(180deg, rgba(24, 22, 26, .35), rgba(24, 22, 26, .78) 70%), var(--card-img) center / cover no-repeat; }
+  background: linear-gradient(180deg, rgba(34, 25, 20, .35), rgba(34, 25, 20, .78) 70%), var(--card-img) center / cover no-repeat; }
 .pg-ripple .pg-stage svg { max-height: 230px; }
 /* Problem 2: the four real tools, smaller */
 .s-probs .s-tools.s-prob-row { max-width: 1060px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -1273,7 +1273,7 @@
 /* ---------------------------------------------------------------- Problem 01, drawn like the product
    The cause is an alert card on its photo; thin red connectors run down to three small cards, each
    wearing a clay sticker. Colours come from --rp-* so the light and dark pages share one shape. */
-.s-root { --rp-panel: rgba(32, 30, 35, .94); --rp-panel-2: rgba(255, 255, 255, .045); --rp-line: rgba(255, 255, 255, .1); --rp-ink: #f4f2f3; --rp-muted: #a39ba5;
+.s-root { --rp-panel: rgba(46, 34, 27, .94); --rp-panel-2: rgba(255, 255, 255, .045); --rp-line: rgba(255, 255, 255, .1); --rp-ink: #f4f2f3; --rp-muted: #a39ba5;
   --rp-red: #f08a84; --rp-red-soft: rgba(213, 57, 52, .2); --rp-red-line: rgba(240, 120, 114, .55); --rp-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
 .pg-card.rp { display: block; padding: 0 0 18px; border-radius: 20px; }
 .rp-pic { height: 150px; background: center / cover no-repeat; border-radius: 19px 19px 0 0; }
@@ -1317,9 +1317,9 @@
 .s-theme:hover { color: var(--cream); border-color: var(--cream); }
 
 /* The photographs (35mm, direct flash) are brighter than the old paintings: a little more shade behind the words. */
-.s-trigger .s-sticky::before { opacity: 1; background: radial-gradient(70% 60% at 50% 32%, rgba(14, 13, 14, .62), rgba(14, 13, 14, .3) 70%), linear-gradient(180deg, rgba(14, 13, 14, .7), rgba(14, 13, 14, .35) 45%, rgba(14, 13, 14, .72)), url(/hl/photo/shuttle.webp) center 60% / cover; }
+.s-trigger .s-sticky::before { opacity: 1; background: radial-gradient(70% 60% at 50% 32%, rgba(26, 19, 15, .62), rgba(26, 19, 15, .3) 70%), linear-gradient(180deg, rgba(26, 19, 15, .7), rgba(26, 19, 15, .35) 45%, rgba(26, 19, 15, .72)), url(/hl/photo/shuttle.webp) center 60% / cover; }
 .s-bg::before { filter: brightness(.95) saturate(1) !important; }
-.s-bg::after { background: linear-gradient(var(--bg), rgba(28, 26, 30, .4) 14%, rgba(28, 26, 30, .46) 84%, var(--bg)), linear-gradient(90deg, rgba(28, 26, 30, .72), rgba(28, 26, 30, .2) 62%) !important; }
+.s-bg::after { background: linear-gradient(var(--bg), rgba(34, 25, 20, .4) 14%, rgba(34, 25, 20, .46) 84%, var(--bg)), linear-gradient(90deg, rgba(34, 25, 20, .72), rgba(34, 25, 20, .2) 62%) !important; }
 
 /* ---------------------------------------------------------------- photographs: one spot in the light
    Never the whole picture at once: the light falls on one thing (as a direct flash would) and the rest
@@ -1327,7 +1327,7 @@
 @property --sx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
 @property --sy { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
 [data-spot] { transition: --sx 1.2s cubic-bezier(.2, .8, .2, 1), --sy 1.2s cubic-bezier(.2, .8, .2, 1);
-  --spot: radial-gradient(var(--sw) var(--sh) at var(--sx) var(--sy), rgba(12, 11, 12, 0), rgba(12, 11, 12, calc(var(--dim) * .25)) 45%, rgba(12, 11, 12, var(--dim)) 100%); }
+  --spot: radial-gradient(var(--sw) var(--sh) at var(--sx) var(--sy), rgba(24, 17, 13, 0), rgba(24, 17, 13, calc(var(--dim) * .25)) 45%, rgba(24, 17, 13, var(--dim)) 100%); }
 .s-flash { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; mix-blend-mode: screen;
   background: radial-gradient(calc(var(--sw) * 1.15) calc(var(--sh) * 1.15) at var(--sx) var(--sy), rgba(255, 248, 236, .95), rgba(255, 248, 236, .35) 40%, rgba(255, 248, 236, 0) 74%); }
 .s-flash.pop { animation: s-flash .9s cubic-bezier(.1, .7, .3, 1) both; }
@@ -1336,15 +1336,42 @@
 /* section pictures (dark page) */
 .s-bg[data-spot]::before { background-position: var(--bp, center) !important; background-size: var(--bs, cover) !important; }
 .s-bg.s-mirror::before { transform: scaleX(-1); }
-.s-bg[data-spot]::after { background: var(--spot), linear-gradient(var(--bg), rgba(12, 11, 12, 0) 16%, rgba(12, 11, 12, 0) 84%, var(--bg)) !important; }
+.s-bg[data-spot]::after { background: var(--spot), linear-gradient(var(--bg), rgba(24, 17, 13, 0) 16%, rgba(24, 17, 13, 0) 84%, var(--bg)) !important; }
 .s-trigger .s-sticky[data-spot]::before { opacity: 1; background: var(--spot), url(/hl/photo/shuttle.webp) 13% 60% / cover; }
 .s-root.s-light .s-trigger .s-flash { display: none; }
 /* the closing picture: a few faces in the light, the words on the dark side */
 .s-root .s-footer-bg, .s-root.s-light .s-footer-bg { opacity: 1; background-size: 120% auto; background-position: 28% 60%; }
 /* the words stay on the dark left, clear of the faces */
 @media (min-width: 761px) { .s-footer .s-h1 { max-width: 15ch; } }
-.s-root .s-footer::after, .s-root.s-light .s-footer::after { background: linear-gradient(90deg, rgba(12, 11, 12, .6), rgba(12, 11, 12, 0) 55%), var(--spot), linear-gradient(180deg, var(--bg), rgba(12, 11, 12, 0) 18%); }
+.s-root .s-footer::after, .s-root.s-light .s-footer::after { background: linear-gradient(90deg, rgba(24, 17, 13, .6), rgba(24, 17, 13, 0) 55%), var(--spot), linear-gradient(180deg, var(--bg), rgba(24, 17, 13, 0) 18%); }
 .s-root .s-footer > .s-flash { position: absolute; inset: 0; z-index: 0; }
 /* the photo in each Problem 01 card */
 .rp-pic { position: relative; overflow: hidden; }
 .rp-pic::after { content: ""; position: absolute; inset: 0; background: var(--spot); }
+
+/* ---------------------------------------------------------------- the room's light
+   Dark page: warm umber, not black. Soft pools of lamp light sit still behind the page while it scrolls
+   (amber top right, velvet red bottom left), drifting a little; no edges anywhere. The light page gets the
+   same pools in its own colours. Pictures fade out at their edges instead of stopping. */
+.s-root:not(.s-light) { --text: #e6ddd5; --muted: #a8998c; --dim: #7b6d62; --line: rgba(245, 226, 210, .11); --line-2: rgba(245, 226, 210, .21); }
+.s-root::before { content: ""; position: fixed; inset: -12%; z-index: 0; pointer-events: none;
+  background: radial-gradient(50vw 46vh at 86% 10%, rgba(201, 120, 68, .2), rgba(201, 120, 68, 0) 72%),
+    radial-gradient(58vw 54vh at 6% 92%, rgba(156, 44, 31, .24), rgba(156, 44, 31, 0) 74%),
+    radial-gradient(70vw 64vh at 48% 46%, rgba(132, 92, 64, .1), rgba(132, 92, 64, 0) 72%);
+  animation: s-ambient 34s ease-in-out infinite alternate; will-change: transform; }
+@keyframes s-ambient { from { transform: translate3d(-2.5%, 1.5%, 0) scale(1); } to { transform: translate3d(2.5%, -2%, 0) scale(1.05); } }
+#smooth-wrapper { position: relative; z-index: 1; }
+.s-bg { -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+.s-bg[data-spot]::after { background: var(--spot) !important; }
+.s-trigger .s-sticky[data-spot]::before { -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.s-root:not(.s-light) .s-footer-bg { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.s-root:not(.s-light) .s-footer::after { background: linear-gradient(90deg, rgba(24, 17, 13, .62), rgba(24, 17, 13, 0) 55%), var(--spot); }
+.s-root:not(.s-light) .s-footer { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .s-root::before { animation: none; } }
+/* the cover's shade fades out at its foot, so the cover runs into the next section with no line */
+.s-root:not(.s-light) .s-hero::after { -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.s-hero-paint { -webkit-mask-image: linear-gradient(#000 48%, transparent 80%); mask-image: linear-gradient(#000 48%, transparent 80%); }
+.s-root:not(.s-light) :is(.s-probs, .s-plan) { background: none; }
+/* with smooth scrolling the page's own box has no height, so the body is what shows: brown on the dark page too */
+html:not(.site-light) body:has(.s-root:not(.s-light)) { background: #1d1511; }
+.s-root:not(.s-light) .s-hero-bg { -webkit-mask-image: linear-gradient(#000 45%, transparent 80%); mask-image: linear-gradient(#000 45%, transparent 80%); }

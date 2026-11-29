@@ -111,6 +111,14 @@ function Cal({ id, rich }: { id: string; rich?: boolean }) {
   );
 }
 
+/** Dust in the projector's beam (light page): along the beam from the lens to the screen, a little to either side. */
+const DUST = Array.from({ length: 18 }, (_, i) => {
+  const r = (k: number) => { const v = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const t = 0.1 + r(1) * 0.85;
+  const f = (v: number) => Math.round(v * 100) / 100; // two places, so the server and the browser write the same numbers
+  return { x: f(79 - t * 32 + (r(2) - 0.5) * 6 * t), y: f(2 + t * 36 + (r(3) - 0.5) * 18 * t), s: 2 + Math.round(r(4) * 3), t: f(5 + r(5) * 6), dl: f(r(6) * 8) };
+});
+
 // ---------------------------------------------------------------- the photographs: one spot in the light
 /** Where the light falls on a photograph (percent of its box): the rest falls into the dark, as with a
  *  direct flash. `dim` is how dark the rest gets. The light leans toward the pointer and flashes once
@@ -128,7 +136,7 @@ export default function Site() {
     const asked = new URLSearchParams(location.search).get('theme');
     let saved: string | null = null;
     try { saved = localStorage.getItem('usher-site-theme'); } catch { /* none */ }
-    const t = asked ?? saved;
+    const t = asked === 'dark' || asked === 'light' ? asked : saved;
     if (t === 'dark' || t === 'light') setLight(t === 'light');
   }, []);
   useEffect(() => {
@@ -367,7 +375,9 @@ export default function Site() {
   }, []);
 
   return (
-    <div className={`s-root${light ? ' s-light' : ''}`} ref={root}>
+    <div className={`s-root${light ? ' s-light' : ''}`} ref={root} suppressHydrationWarning>
+      {/* Pick the light or dark page before anything is painted, so a dark visit never opens on a light frame. */}
+      <script dangerouslySetInnerHTML={{ __html: THEME_FIRST }} />
       <div className="s-leader" data-leader data-lve-skip aria-hidden="true">
         <div className="s-leader-ring"><div className="s-leader-sweep" data-sweep /><i /><span className="s-leader-n" data-n>3</span></div>
       </div>
@@ -391,6 +401,12 @@ export default function Site() {
         <div className="s-hero-bg" data-hero-bg>
           <div className="s-hero-paint" style={{ backgroundImage: 'url(/hl/paint/hero.webp)' }} />
           <div className="s-hero-glow" />
+          {/* Light page only: the film leader's rings behind the screen, and the projector's beam with dust in it. */}
+          <i className="s-hero-rings" aria-hidden="true" />
+          <span className="s-hero-beam" aria-hidden="true"><i /></span>
+          <span className="s-hero-dust" aria-hidden="true">
+            {DUST.map((d, i) => <i key={i} style={{ left: `${d.x}%`, top: `${d.y}%`, ['--s' as string]: `${d.s}px`, ['--t' as string]: `${d.t}s`, ['--dl' as string]: `${-d.dl}s` }} />)}
+          </span>
           <div className="s-hero-screen" data-hero-screen><img data-hero-pic alt="" /></div>
         </div>
         {/* The film, coiling down the right in 3D with the cast in it (app/reel.ts).
@@ -604,6 +620,9 @@ function castTalk(root: HTMLElement, startAfter: number) {
   return () => { clearTimeout(begin); clearInterval(timer); pars.forEach(p => p.removeEventListener('pointerenter', onEnter)); };
 }
 
+
+/** Runs as the page is parsed: the same choice as the effect in Site (?theme=, then the saved choice, else light). */
+const THEME_FIRST = "(function(){try{var q=new URLSearchParams(location.search).get('theme'),t=q;if(t!=='dark'&&t!=='light'){try{t=localStorage.getItem('usher-site-theme')}catch(e){}}var l=t!=='dark';document.currentScript.parentElement.classList.toggle('s-light',l);document.documentElement.classList.toggle('site-light',l)}catch(e){}})()";
 
 let smootherRef: ScrollSmoother | null = null;
 let releasePlan: (() => void) | null = null;
