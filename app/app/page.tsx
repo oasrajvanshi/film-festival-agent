@@ -238,7 +238,8 @@ function AppInner({ demo }: { demo: Demo | null }) {
 
       <div className="main">
         <header className="topbar">
-          <h1>{current.label}</h1>
+          {/* The sidebar already names Overview; its header is the day picker instead. */}
+          {page !== 'today' && <h1>{current.label}</h1>}
           {/* Overview puts its day picker and calendar/map switch here, to keep the page compact. */}
           <div id="topbar-slot" className="topbar-slot" />
           <div className="spacer" />

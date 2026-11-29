@@ -97,6 +97,16 @@ export function Overview({ s, user, go }: P) {
   // The decision widget: open whenever a new problem comes in, folded when the organizer folds it.
   const openCount = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && f.dates[x.day]).length : 0;
   const [dockOpen, setDockOpen] = useState(true);
+  // Two versions of the widget: "wide" (the page makes room for it) and "narrow" (it fits inside the sidebar).
+  // ?dock=narrow or ?dock=wide picks one and this device remembers it.
+  const [dockKind, setDockKind] = useState<'wide' | 'narrow'>('wide');
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(location.search).get('dock');
+      if (q === 'narrow' || q === 'wide') localStorage.setItem('usher-dock', q);
+      setDockKind(localStorage.getItem('usher-dock') === 'narrow' ? 'narrow' : 'wide');
+    } catch { /* private mode */ }
+  }, []);
   const lastCount = useRef(0);
   useEffect(() => { if (openCount > lastCount.current) setDockOpen(true); lastCount.current = openCount; }, [openCount]);
   // On a laptop the day picker sits in the header beside the page title; on a phone it stays in the page.
@@ -136,7 +146,7 @@ export function Overview({ s, user, go }: P) {
         </div>
       )}
       {/* What needs a decision floats in a widget at the bottom left, over the calendar; it folds away to a pill. */}
-      <aside className={`ov-dock${openCount ? ' has-open' : ''}${dockOpen ? '' : ' folded'}`} aria-label="Needs you">
+      <aside className={`ov-dock ${dockKind}${openCount ? ' has-open' : ''}${dockOpen ? '' : ' folded'}`} aria-label="Needs you">
         {openCount > 0 && (
           <button className="ov-dock-toggle" aria-expanded={dockOpen} onClick={() => setDockOpen(!dockOpen)} title={dockOpen ? 'Fold away' : 'Open'}>
             {dockOpen ? <Icon name="chev-down" size={16} /> : <><span className="ov-dock-pill">Needs you <b>{openCount}</b></span><Icon name="chev-up" size={16} /></>}
