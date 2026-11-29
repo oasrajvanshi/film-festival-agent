@@ -1375,3 +1375,6 @@
 /* with smooth scrolling the page's own box has no height, so the body is what shows: brown on the dark page too */
 html:not(.site-light) body:has(.s-root:not(.s-light)) { background: #1d1511; }
 .s-root:not(.s-light) .s-hero-bg { -webkit-mask-image: linear-gradient(#000 45%, transparent 80%); mask-image: linear-gradient(#000 45%, transparent 80%); }
+/* phones: the read line folds back into Usher */
+.s-guide-say.quiet { animation: s-guide-out .35s ease forwards; pointer-events: none; }
+@keyframes s-guide-out { to { opacity: 0; transform: scale(.6); } }

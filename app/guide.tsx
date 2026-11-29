@@ -25,18 +25,25 @@ export function Guide() {
   const [line, setLine] = useState(0);
   const [typed, setTyped] = useState(0);
   const reduce = useRef(false);
+  // The footer has its own Usher: the guide steps aside whenever the footer is on screen.
+  const [atEnd, setAtEnd] = useState(false);
+  // Phones: the bubble folds away once a line has been read, so it never sits on the page for long.
+  const [quiet, setQuiet] = useState(false);
 
   useEffect(() => {
     reduce.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const onScene = (e: Event) => { const s = (e as CustomEvent<GuideScene>).detail; setScene(s); if (s !== 'off') { setLast(s); setLine(0); } };
     const onStep = (e: Event) => { const k = PLAN_LINE[(e as CustomEvent<number>).detail]; if (k !== undefined) setLine(k); };
+    const foot = document.querySelector('.s-footer');
+    const io = foot ? new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting), { threshold: 0.12 }) : null;
+    if (foot && io) io.observe(foot);
     window.addEventListener('usher:guide', onScene);
     window.addEventListener('usher:plan-step', onStep);
-    return () => { window.removeEventListener('usher:guide', onScene); window.removeEventListener('usher:plan-step', onStep); };
+    return () => { io?.disconnect(); window.removeEventListener('usher:guide', onScene); window.removeEventListener('usher:plan-step', onStep); };
   }, []);
 
   const cur = last ? SCENES[last] : null;
-  const on = scene !== 'off' && !!cur;
+  const on = scene !== 'off' && !!cur && !atEnd;
   const text = cur ? cur.lines[Math.min(line, cur.lines.length - 1)] : '';
 
   // Typed out, as if said now. The full line holds its place so the bubble never changes size while typing.
@@ -46,6 +53,13 @@ export function Guide() {
     setTyped(0);
     const id = setInterval(() => setTyped(v => (v >= text.length ? v : v + 1)), 20);
     return () => clearInterval(id);
+  }, [text]);
+
+  useEffect(() => {
+    setQuiet(false);
+    if (!text || !matchMedia('(max-width: 760px)').matches) return;
+    const t = setTimeout(() => setQuiet(true), 2600 + text.length * 40);
+    return () => clearTimeout(t);
   }, [text]);
 
   // Outside the demo, the second line follows once the first has been read.
@@ -60,7 +74,7 @@ export function Guide() {
       {cur && (
         <>
           <span className="s-guide-me" key={last}><Mascot pose={cur.pose} /></span>
-          <p className="s-guide-say" key={`${last}:${line}`}>
+          <p className={`s-guide-say${quiet ? ' quiet' : ''}`} key={`${last}:${line}`}>
             <span>{text.slice(0, typed)}</span><span className="rest">{text.slice(typed)}</span>
           </p>
         </>
