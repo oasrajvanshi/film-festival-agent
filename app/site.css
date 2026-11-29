@@ -1210,3 +1210,37 @@
 .pg-node .pg-badge rect { fill: #d53934; stroke: none; }
 .pg-node .pg-badge text { fill: #fff; }
 .pg-head .s-lead { text-shadow: 0 1px 14px rgba(20, 18, 22, .9), 0 0 2px rgba(20, 18, 22, .6); }
+
+/* ================= From the problems on: everything a size smaller (the watch section keeps its size) ================= */
+.s-probs { padding: 88px max(28px, 7vw) 72px; gap: 72px; }
+.s-probs .s-prob .s-h2 { font-size: clamp(26px, 2.4vw, 38px); line-height: 1.08; max-width: 22ch; }
+.s-probs .s-prob .s-lead { font-size: clamp(14px, 1vw, 15.5px); line-height: 1.55; max-width: 44ch; }
+.s-probs .s-prob .s-mono { font-size: 11px; }
+.pg-head { margin-bottom: 26px; gap: 20px 5vw; }
+/* Problem 1: two picture cards, the diagram over the picture */
+.pg-row { max-width: 1060px; gap: 16px; }
+.pg-ripple { min-height: 0; }
+.pg-ripple .pg-stage { padding: 18px 16px 12px; border-bottom: 0;
+  background: linear-gradient(180deg, rgba(24, 22, 26, .35), rgba(24, 22, 26, .78) 70%), var(--card-img) center / cover no-repeat; }
+.pg-ripple .pg-stage svg { max-height: 230px; }
+/* Problem 2: the four real tools, smaller */
+.s-probs .s-tools.s-prob-row { max-width: 1060px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.s-probs .s-tool { font-size: 12px; }
+.s-probs .s-tool figcaption { font-size: 12px; }
+/* The new plan and the footer: a size smaller too */
+.s-plan { padding-top: 88px; }
+.s-plan .s-h2 { font-size: clamp(28px, 2.8vw, 44px); line-height: 1.05; }
+.s-plan .s-lead { font-size: clamp(14.5px, 1.05vw, 16px); }
+.s-plan .s-mono { font-size: 11.5px; }
+.s-footer .s-h1 { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.05; }
+@media (max-width: 960px) { .s-probs .s-tools.s-prob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .s-probs { padding: 56px 18px 40px; gap: 44px; }
+  .s-probs .s-prob .s-h2 { font-size: 24px; }
+  .s-probs .s-tools.s-prob-row { display: flex; grid-template-columns: none; }
+}
+/* Stickers on the knock-ons */
+.pg-sticker { opacity: 0; transform: scale(.6) rotate(-8deg); transform-box: fill-box; transform-origin: center; transition: opacity .4s ease, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.pg-card.on .pg-sticker { opacity: 1; transform: rotate(-6deg); }
+.pg-icon { color: #1b191c; }
+@media (min-width: 961px) { .s-probs .s-tools.s-prob-row { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }

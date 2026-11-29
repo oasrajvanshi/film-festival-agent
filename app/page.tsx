@@ -11,7 +11,7 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { useEffect, useRef, type MouseEvent, type CSSProperties } from 'react';
 import { Bell } from './hl/icons';
 import { PlanDemo } from './sitedemo';
-import { RippleCard, VersionsDiagram } from './probdiag';
+import { ICONS, RippleCard } from './probdiag';
 import { Mascot, type Pose } from './ui/mascot';
 import { filmReel } from './reel';
 import { UsherChat } from './usherchat';
@@ -374,19 +374,18 @@ export default function Site() {
       {/* The two problems on one page, laid out the same way: label, headline, one line, then the facts. */}
       <section id="story" className="s-probs">
       <div className="s-prob s-risk">
-        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/bg/snow.webp)' } as CSSProperties} />
         <div className="s-prob-copy pg-head">
           <div>
             <p className="s-mono">Problem 01</p>
-            <h2 className="s-h2">Anything can go wrong at a film festival. Trust me, I&apos;ve seen it.</h2>
+            <h2 className="s-h2">Anything can go wrong at a film festival.</h2>
           </div>
           <p className="s-lead">One change moves screenings, people and volunteer shifts within minutes. Here are two from a single Saturday.</p>
         </div>
         <div className="pg-row">
-          <RippleCard label="Weather · Saturday" title="Snow from 1:00 to 7:00 pm" note="One forecast, three knock-ons." icon="❄"
-            cause="Snow 1:00 to 7:00 pm" effects={[['+12 min', 'HOP bus late'], ['3 screenings', 'people outside'], ['3 door teams', 'old instructions']]} />
-          <RippleCard label="Flight feed · 7:10 am" title="Dana Whitfield's flight is cancelled" note="One person, three events." icon="✈"
-            cause="JFK flight cancelled" effects={[['2:00 talk', 'no producer'], ['6:00 Q&A', 'at risk'], ['2 panelists', "don't know yet"]]} />
+          <RippleCard img="/hl/bg/snow.webp" icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm"
+            effects={[{ t: '+12 min', s: 'HOP bus late', k: 'bus' }, { t: '3 screenings', s: 'people outside', k: 'crowd' }, { t: '3 door teams', s: 'old instructions', k: 'door' }]} />
+          <RippleCard img="/hl/paint/flight.webp" icon={ICONS.plane} cause="JFK flight cancelled"
+            effects={[{ t: '2:00 talk', s: 'no producer', k: 'mic' }, { t: '6:00 Q&A', s: 'at risk', k: 'qa' }, { t: '2 panelists', s: "don't know yet", k: 'panel' }]} />
         </div>
       </div>
 
@@ -399,7 +398,53 @@ export default function Site() {
           </div>
           <p className="s-lead">The schedule is in a spreadsheet, updates go out by email, volunteers read a Word brief and decisions happen in a group chat. By lunch, no two people have the same plan. That&apos;s where I come in.</p>
         </div>
-        <VersionsDiagram />
+        <div className="s-prob-row s-tools" data-tools data-lve-skip aria-hidden="true">
+            <figure className="s-prob-item s-tool t-sheets" data-tool>
+              <figcaption><i className="ap sheets" />Google Sheets</figcaption>
+              <div className="win">
+                <div className="win-bar"><b>Sundance 2027 · Schedule</b></div>
+                <table><tbody>
+                  <tr><th /><th>A</th><th>B</th><th>C</th></tr>
+                  <tr><th>1</th><td className="h">Start</td><td className="h">Event</td><td className="h">Guest</td></tr>
+                  <tr><th>2</th><td className="edit">3:15 pm</td><td>Low Sun</td><td>None</td></tr>
+                  <tr><th>3</th><td>4:00 pm</td><td>Cinema Café: Producers</td><td className="clash">Dana Whitfield</td></tr>
+                  <tr><th>4</th><td>4:15 pm</td><td>Q&amp;A: Night Swimmers</td><td className="clash">Dana Whitfield</td></tr>
+                  <tr><th>5</th><td>5:30 pm</td><td>Borrowed Light</td><td>None</td></tr>
+                </tbody></table>
+              </div>
+            </figure>
+            <figure className="s-prob-item s-tool t-gmail" data-tool>
+              <figcaption><i className="ap gmail" />Gmail</figcaption>
+              <div className="win">
+                <div className="row u"><b>Mara Quist</b><span>Dana’s flight is cancelled, lands Sat</span><em>2:58 pm</em></div>
+                <div className="row u"><b>Kaia Ivers</b><span>Re: Fwd: schedule v7 FINAL</span><em>2:41 pm</em></div>
+                <div className="row"><b>Lantern Print</b><span>Prints running 15 min late</span><em>1:05 pm</em></div>
+                <div className="row"><b>Box office</b><span>21 people asking about Night Swimmers</span><em>12:50 pm</em></div>
+              </div>
+            </figure>
+            <figure className="s-prob-item s-tool t-word" data-tool>
+              <figcaption><i className="ap word" />Word</figcaption>
+              <div className="win">
+                <div className="page">
+                  <b>Door brief · Saturday</b>
+                  <p>Doors open <del>2:45</del> <ins>3:00</ins> for the <del>3:00</del> <ins>3:15</ins> screenings.</p>
+                  <p>HOP bus every 10 to 15 min, free.</p>
+                </div>
+              </div>
+            </figure>
+            <figure className="s-prob-item s-tool t-whatsapp" data-tool>
+              <figcaption><i className="ap whatsapp" />WhatsApp</figcaption>
+              <div className="win">
+                <div className="wa-head"><b>Sundance volunteers</b><span>83 members</span></div>
+                <div className="wa-body">
+                  <p className="wa-them"><b>Noor</b>Is the 3:00 still on?</p>
+                  <p className="wa-them"><b>Theo</b>Sheet says 3:00, email says 3:15</p>
+                  <p className="wa-me">Checking with the office</p>
+                </div>
+              </div>
+            </figure>
+          </div>
+          <div className="s-swipe" aria-hidden="true"><span data-dots>{[0, 1, 2, 3].map(i => <i key={i} className={i === 0 ? 'on' : ''} />)}</span>Swipe to see all four</div>
       </div>
       </section>
 
