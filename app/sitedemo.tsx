@@ -76,10 +76,10 @@ export function PlanDemo() {
     };
     window.addEventListener('pd-play', start);
     const io = new IntersectionObserver(([e]) => {
-      if (!started) { if (e.intersectionRatio >= 0.6) start(); return; }
+      if (!started) { if (e.intersectionRatio >= 0.35) start(); return; }
       if (e.isIntersecting && !loop) { play(); loop = setInterval(play, LOOP); }
       if (!e.isIntersecting && loop) { clearInterval(loop); loop = null; timers.forEach(clearTimeout); }
-    }, { threshold: [0, 0.6] });
+    }, { threshold: [0, 0.35] });
     io.observe(el);
     return () => { window.removeEventListener('pd-play', start); io.disconnect(); if (loop) clearInterval(loop); timers.forEach(clearTimeout); };
   }, []);

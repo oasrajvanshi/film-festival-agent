@@ -1132,3 +1132,81 @@
 .pd-rec .pd-well li { border-bottom: 0; border-top: 1px solid var(--line); padding: 7px 0; font-size: 12.5px; }
 .pd-rec .pd-well li:first-child { border-top: 0; }
 .pd-rec .pd-approve { margin-top: 10px; }
+
+/* ================= Lighter, matte: a soft charcoal base, frosted panels, fine grain ================= */
+.s-root { --bg: #1c1a1e; --bg-2: #232126; --bg-3: #2a282d; --glass: rgba(44, 41, 47, .46); background: var(--bg); }
+/* Fine film grain over the whole page, and soft light from above on each section. */
+.s-root::after { content: ""; position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.s-probs, .s-plan { background: radial-gradient(70% 60% at 70% 0%, rgba(255, 255, 255, .06), transparent 70%); }
+.s-bg::before { filter: brightness(1.15) saturate(.9) !important; }
+.s-bg::after { background: linear-gradient(var(--bg), rgba(28, 26, 30, .18) 12%, rgba(28, 26, 30, .26) 86%, var(--bg)), linear-gradient(90deg, rgba(28, 26, 30, .66), rgba(28, 26, 30, .08) 62%) !important; }
+/* Frosted panels: see-through, blurred, with a light top edge. */
+.pg-card, .pd-rec, .pd-cal, .pd-alert, .s-float, .s-approve-card {
+  background: rgba(46, 43, 49, .42) !important; backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, .1) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 60px rgba(0, 0, 0, .28); }
+
+/* ================= The two problems, as diagrams ================= */
+.pg-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 32px 6vw; align-items: end; margin-bottom: 36px; }
+.pg-head .s-lead { margin: 0 0 6px; max-width: 46ch; }
+.s-prob .s-mono { letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
+.pg-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pg-card { border-radius: 20px; overflow: hidden; display: grid; }
+.pg-stage { position: relative; padding: 22px 18px 14px;
+  background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 18px 18px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.pg-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pg-cap { padding: 16px 20px 20px; display: grid; gap: 6px; }
+.pg-k { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--f-time); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pg-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--cream); font-size: 13px; letter-spacing: 0; }
+.pg-cap h3 { margin: 0; font-size: 20px; line-height: 1.25; color: var(--cream); }
+.pg-note { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* Nodes and lines (SVG). Plain nodes are light pills with dark text; trouble is red. */
+.pg-node rect { fill: #e9e7ea; stroke: none; }
+.pg-node .pg-t { font: 600 16px var(--f-ui, Archivo, sans-serif); fill: #1b191c; }
+.pg-node .pg-s { font: 400 12.5px var(--f-time); fill: #5c5660; }
+.pg-node.t-cause rect { fill: #f4f2f3; }
+.pg-node.t-hot rect, .pg-node.t-stale rect { fill: rgba(213, 57, 52, .16); stroke: rgba(240, 120, 114, .7); stroke-width: 1.2; }
+.pg-node.t-hot .pg-t, .pg-node.t-stale .pg-t { fill: #ffd9d6; }
+.pg-node.t-hot .pg-s, .pg-node.t-stale .pg-s { fill: #f3a6a0; }
+.pg-node.t-fresh rect { fill: #f4f2f3; }
+.pg-node.t-stale .pg-tool-v { text-decoration: line-through; }
+.pg-tool .pg-tool-v { font-size: 22px; }
+.pg-tool .pg-tool-n { font-size: 13px; }
+.pg-badge rect { fill: #d53934; }
+.pg-badge text { font: 600 12px var(--f-ui, Archivo, sans-serif); fill: #fff; }
+.pg-line { fill: none; stroke: rgba(233, 231, 234, .55); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pg-line.t-hot, .pg-line.t-stale { stroke: rgba(240, 120, 114, .75); }
+/* Draw in: the line draws, then turns dotted. */
+.pg-node { opacity: 0; transform: translateY(8px); transform-box: fill-box; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.pg-line { transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .2, 1); }
+.pg-card.on .pg-node { opacity: 1; transform: none; }
+.pg-card.on .pg-line { stroke-dashoffset: 0; }
+.pg-card.on .pg-line.drawn { stroke-dasharray: .006 .012; }
+
+.pg-wide .pg-stage { padding: 34px 30px 26px; }
+.pg-v { display: none !important; }
+.pg-legend { display: flex; gap: 22px; padding: 14px 24px 16px; font-family: var(--f-time); font-size: 12px; color: var(--muted); }
+.pg-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.pg-legend i { width: 12px; height: 12px; border-radius: 4px; background: #f4f2f3; }
+.pg-legend i.stale { background: rgba(213, 57, 52, .5); }
+@media (prefers-reduced-motion: reduce) { .pg-node, .pg-line { transition: none; } }
+
+@media (max-width: 860px) {
+  .pg-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 22px; }
+  .pg-row { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 760px) {
+  .pg-h { display: none !important; }
+  .pg-v { display: block !important; }
+  .pg-wide .pg-stage { padding: 18px 14px; }
+  .pg-cap h3 { font-size: 18px; }
+}
+/* The problems stack: a split header (headline left, one paragraph right) above a full-width diagram. */
+.s-probs .s-prob { display: block; }
+.s-probs .s-prob-copy.pg-head { max-width: none; }
+.s-probs .s-prob .s-h2 { max-width: 20ch; font-size: clamp(32px, 3.4vw, 52px); }
+.s-probs .s-risk { padding: 0; gap: 0; }
+.pg-node .pg-badge rect { fill: #d53934; stroke: none; }
+.pg-node .pg-badge text { fill: #fff; }
+.pg-head .s-lead { text-shadow: 0 1px 14px rgba(20, 18, 22, .9), 0 0 2px rgba(20, 18, 22, .6); }
