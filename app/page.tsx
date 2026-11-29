@@ -417,15 +417,15 @@ export default function Site() {
           <p className="s-lead">One change moves screenings, people and volunteer shifts within minutes. Here are two from a single Saturday.</p>
         </div>
         <div className="pg-row">
-          <RippleCard img="/hl/bg/snow.webp" icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
+          <RippleCard img="/hl/photo/queue.webp" icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
             effects={[{ t: '+12 min', s: 'HOP bus late', k: 'bus' }, { t: '3 screenings', s: 'people outside', k: 'crowd' }, { t: '3 door teams', s: 'old instructions', k: 'door' }]} />
-          <RippleCard img="/hl/paint/flight.webp" icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
+          <RippleCard img="/hl/photo/airport.webp" icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
             effects={[{ t: '2:00 talk', s: 'no producer', k: 'mic' }, { t: '6:00 Q&A', s: 'at risk', k: 'qa' }, { t: '2 panelists', s: "don't know yet", k: 'panel' }]} />
         </div>
       </div>
 
       <div className="s-prob s-problem">
-        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/bg/office.webp)' } as CSSProperties} />
+        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/photo/office.webp)' } as CSSProperties} />
         <div className="s-prob-copy pg-head">
           <div>
             <p className="s-mono">Problem 02</p>
@@ -517,7 +517,7 @@ export default function Site() {
 
       {/* 3. the new plan, shown as the product itself */}
       <section className="s-plan" id="plan" data-section>
-        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/bg/hall.webp)' } as CSSProperties} />
+        <div className="s-bg" aria-hidden="true" style={{ '--img': 'url(/hl/photo/hall.webp)' } as CSSProperties} />
         <div className="s-plan-head">
           <div className="s-plan-copy" data-reveal>
             <p className="s-mono">The new plan</p>
