@@ -483,7 +483,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
   const problems = openId === 'all' ? shown : shown.filter(x => x.al.id === openId);
   const picked = problems.map(p => ({ ...p, opt: p.options.find(o => o.key === choice[p.al.id]) }));
   const allPicked = picked.length > 0 && picked.every(p => !!p.opt);
-  const items = allPicked ? picked.flatMap(({ al, opt }) => opt!.rec.items.map(i => ({ key: `${al.id}:${i.key}`, text: problems.length > 1 ? `${SHORT[al.kind]}: ${i.text}` : i.text }))) : [];
+  const items = allPicked ? picked.flatMap(({ al, opt }) => opt!.rec.items.map(i => ({ key: `${al.id}:${i.key}`, text: i.text }))) : [];
   const count = items.filter(i => on.has(i.key)).length;
 
   /** The calendar with what is ticked so far (nothing ticked: nothing moves yet). */
@@ -609,60 +609,68 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
 
   const approveLabel = busy ? 'Usher is working…' : count ? `Approve ${count} step${count === 1 ? '' : 's'}` : 'Tick the steps to approve';
   // Two steps, both in view: choose a way, then tick what Usher should do. Nothing happens before Approve.
+  const optionCard = (alId: string, o: RecOption, sel: boolean) => (
+    <button key={o.key} role="radio" aria-checked={sel} className={`rec-opt${sel ? ' on' : ''}`} onClick={() => pick(alId, sel ? null : o.key)}>
+      <i className="rec-radio" aria-hidden="true" />
+      <span className="rec-opt-body">
+        <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">My pick</em>}</span>
+        <span className="rec-opt-plain">{o.plain}</span>
+      </span>
+    </button>
+  );
+  const stepRow = (i: { key: string; text: string }) => {
+    const sk = i.key.split(':').pop() ?? '';
+    return (
+      <li key={i.key} className={`${on.has(i.key) ? '' : 'off'}${marks[i.key] ? ` mark-${marks[i.key] === '+' ? 'add' : 'drop'}` : ''}`}><label>
+        <input type="checkbox" checked={on.has(i.key)} onChange={() => toggle(i.key)} />
+        <span className="rec-step-t"><span className="rec-step-x">{i.text}</span>
+          {!on.has(i.key) && SKIP[sk] && <small className="rec-skip">{SKIP[sk]}</small>}
+        </span>
+      </label></li>
+    );
+  };
+  // Three levels: the problem (its row), the way (a card: the decision), and what Usher will do for
+  // that way (a grey list tucked under the chosen card: the details). Other ways shrink to one line.
   const panel = problems.length > 0 && (
     <div className="rec-inline" aria-label="Usher's recommendation">
-      <section className={`rec-stage${allPicked ? ' done' : ''}`}>
-        <p className="rec-step"><i>1</i>{problems.length > 1 ? 'Choose a way for each problem' : 'Choose a way'}</p>
-        {problems.map(({ al, options }) => (
-          <div key={al.id} className={`rec-prob${choice[al.id] ? ' has-pick' : ''}`} role="radiogroup" aria-label={options[0].rec.title}>
+      {problems.map(({ al, options }) => {
+        const chosen = options.find(o => o.key === choice[al.id]);
+        const mine = items.filter(i => i.key.startsWith(`${al.id}:`));
+        const n = mine.filter(i => on.has(i.key)).length;
+        return (
+          <section key={al.id} className={`rec-way${chosen ? ' has-pick' : ''}`}>
             {problems.length > 1 && <b className="rec-prob-t">{options[0].rec.title}</b>}
-            {options.map(o => {
-              const sel = choice[al.id] === o.key;
-              return (
-                <button key={o.key} role="radio" aria-checked={sel} className={`rec-opt${sel ? ' on' : ''}`} onClick={() => pick(al.id, sel ? null : o.key)}>
-                  <i className="rec-radio" aria-hidden="true" />
-                  <span className="rec-opt-body">
-                    <span className="rec-opt-name">{o.name}{o.suggested && <em className="rec-sug">My pick</em>}{sel && edited(al.id) && <em className="rec-edited-tag">Edited</em>}</span>
-                    <span className="rec-opt-plain">{o.plain}</span>
-                  </span>
-                  <span className="rec-opt-n">{o.rec.items.length} steps</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </section>
+            {!chosen && <p className="rec-q2">Choose a way</p>}
+            <div role="radiogroup" aria-label={options[0].rec.title} className="rec-cards">
+              {(chosen ? [chosen] : options).map(o => optionCard(al.id, o, o === chosen))}
+            </div>
+            {chosen && (
+              <div className="rec-well">
+                <p className="rec-well-h">What I&apos;ll do <span>{n} of {mine.length}</span>
+                  {edited(al.id) && <button className="rec-reset" onClick={resetTo}>Reset</button>}
+                </p>
+                <ul className="wx-list">{mine.map(stepRow)}</ul>
+              </div>
+            )}
+            {chosen && options.filter(o => o !== chosen).map(o => (
+              <button key={o.key} className="rec-other" onClick={() => pick(al.id, o.key)}>Or: {o.name} <span aria-hidden="true">→</span></button>
+            ))}
+          </section>
+        );
+      })}
       {allPicked && (
-        <section className="rec-stage">
-          <p className="rec-step"><i>2</i>Adjust if you need to
-            {picked.some(p => edited(p.al.id)) ? <button className="rec-reset" onClick={resetTo}>Reset to my plan</button> : <span className="rec-step-note">Untick what I should leave out</span>}
-          </p>
-          {items.length ? (
-            <ul className="wx-list" id="rec-changes">
-              {items.map(i => {
-                const sk = i.key.split(':').pop() ?? '';
-                return (
-                  <li key={i.key} className={`${on.has(i.key) ? '' : 'off'}${marks[i.key] ? ` mark-${marks[i.key] === '+' ? 'add' : 'drop'}` : ''}`}><label>
-                    <input type="checkbox" checked={on.has(i.key)} onChange={() => toggle(i.key)} />
-                    <span className="rec-step-t">{i.text}
-                      {marks[i.key] && <em className="rec-mark">{marks[i.key] === '+' ? 'Added' : 'Left out'}</em>}
-                      {!on.has(i.key) && SKIP[sk] && <small className="rec-skip">{SKIP[sk]}</small>}
-                    </span>
-                  </label></li>
-                );
-              })}
-            </ul>
-          ) : <p className="rec-none">Nothing else needs you here.</p>}
+        <>
           <form className="rec-tell" onSubmit={e => { e.preventDefault(); void tellUsher(); }}>
-            <input value={ask} onChange={e => setAsk(e.target.value)} placeholder="Tell Usher what to change…" aria-label="Tell Usher what to change" disabled={thinking} />
+            <Mascot pose={thinking ? 'working' : 'headsup'} className="rec-tell-me" />
+            <input value={ask} onChange={e => setAsk(e.target.value)} placeholder="Tell me what to change…" aria-label="Tell Usher what to change" disabled={thinking} />
             <button type="submit" className="ghost" disabled={!ask.trim() || thinking} aria-label="Send">{thinking ? '…' : <Icon name="send" size={15} />}</button>
           </form>
-          {reply && <p className="rec-reply"><Mascot pose="headsup" />{reply}</p>}
+          {reply && <p className="rec-reply">{reply}</p>}
           <div className="rec-inline-foot">
             <button className={`rec-approve human-btn${count ? ' ready' : ''}`} disabled={!count || busy} onClick={approve}>{approveLabel}</button>
             {busy && <span className="rec-working"><Mascot pose="working" /> Usher is on it…</span>}
           </div>
-        </section>
+        </>
       )}
     </div>
   );
@@ -673,7 +681,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
       {shown.length > 0 && (
         <div className={`wx-alerts${openId === 'all' ? ' all-open' : ''}`}>
           <div className="wx-group-row">
-            <p className="wx-group needs">Needs you <span className="wx-n">{shown.length}</span></p>
+            <p className="wx-group needs"><Mascot pose="headsup" className="wx-head-me" />Needs you <span className="wx-n">{shown.length}</span></p>
             {shown.length >= 2 && (
               <button className={`wx-all-btn${openId === 'all' ? ' on' : ''}`} onClick={() => show(openId === 'all' ? null : 'all')}>
                 <Icon name="sparkle" size={14} /> {openId === 'all' ? 'Close' : 'Fix them all'}
