@@ -27,25 +27,23 @@ const EVENTS: Ev[] = [
   { col: 3, t: 'Copper Valley', s: '17:30', e: '18:55', img: 'f-08' },
 ];
 
-// Four connected steps: the alert, then the agent's recommendation button, then its
-// checklist and Approve, then (from Approve) the calendar, which only appears when the
-// arrow reaches it and then moves.
+// The product's own flow: the alert, Usher recommends, two ways to fix it (one is Usher's pick),
+// the chosen way with its steps already ticked, Approve, then the calendar moves and a phone lights up.
 const STEPS = [
   { at: 0 },      // 0 the alert
   { at: 700 },    // 1 arrow down
-  { at: 1100 },   // 2 the recommendation button
+  { at: 1100 },   // 2 the Usher recommends button
   { at: 1700 },   // 3 button pressed
   { at: 2000 },   // 4 arrow down
-  { at: 2400 },   // 5 the checklist
-  { at: 2900 },   // 6 first tick
-  { at: 3300 },   // 7 second tick
-  { at: 3700 },   // 8 third tick
-  { at: 4100 },   // 9 Approve appears
-  { at: 4700 },   // 10 Approve pressed
-  { at: 5000 },   // 11 arrow to the calendar
-  { at: 5500 },   // 12 the calendar appears
-  { at: 6200 },   // 13 events move, the guest swaps
-  { at: 7700 },   // 14 the attendee's phone lights up
+  { at: 2400 },   // 5 two ways to fix it
+  { at: 3300 },   // 6 Usher's pick is chosen; the other way shrinks to one line
+  { at: 3800 },   // 7 its steps, already ticked
+  { at: 4500 },   // 8 Approve appears
+  { at: 5100 },   // 9 Approve pressed
+  { at: 5400 },   // 10 arrow to the calendar
+  { at: 5900 },   // 11 the calendar appears
+  { at: 6600 },   // 12 events move, the guest swaps
+  { at: 8100 },   // 13 the attendee's phone lights up
 ];
 const LOOP = 11600;
 
@@ -57,7 +55,7 @@ export function PlanDemo() {
     const el = box.current;
     if (!el) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setStep(14); return; }
+    if (reduce) { setStep(13); return; }
     let timers: ReturnType<typeof setTimeout>[] = [];
     let loop: ReturnType<typeof setInterval> | null = null;
     const play = () => {
@@ -85,7 +83,7 @@ export function PlanDemo() {
     io.observe(el);
     return () => { window.removeEventListener('pd-play', start); io.disconnect(); if (loop) clearInterval(loop); timers.forEach(clearTimeout); };
   }, []);
-  const moved = step >= 13;
+  const moved = step >= 12;
   const items = ['Start 3 screenings 15 min later', 'Send 21 people their new time', 'Ravi Castellanos takes Dana’s seat'];
   return (
     <div ref={box} className={`pd${snap ? ' snap' : ''}`} data-lve-skip aria-label="Usher suggesting a new plan, shown in the product">
@@ -97,28 +95,32 @@ export function PlanDemo() {
         </div>
         <Arrow on={step >= 1} />
         {/* 2. the agent's recommendation */}
-        <span className={`pd-btn${step >= 2 ? ' in' : ''}${step === 3 ? ' press' : ''}${step >= 4 ? ' on' : ''}`}><i>✦</i> Agent’s recommendation</span>
+        <span className={`pd-btn${step >= 2 ? ' in' : ''}${step === 3 ? ' press' : ''}${step >= 4 ? ' on' : ''}`}><i>✦</i> Usher recommends</span>
         <Arrow on={step >= 4} />
       </div>
 
       {/* 3. its checklist, then Approve */}
-      <aside className={`pd-rec${step >= 5 ? ' in' : ''}`}>
-        <ul>
-          {items.map((t, i) => <li key={t} className={step >= 6 + i ? 'on' : ''}><i>✓</i>{t}</li>)}
+      <aside className={`pd-rec${step >= 5 ? ' in' : ''}${step >= 6 ? ' picked' : ''}`}>
+        {/* the decision: a way (Usher's pick marked); once chosen, the other shrinks to one line */}
+        <div className="pd-way on"><i />Start 15 min later, Ravi steps in<em>My pick</em></div>
+        {/* the details: what Usher will do for that way, already ticked, tucked under it */}
+        <ul className={`pd-well${step >= 7 ? ' in' : ''}`}>
+          {items.map(t => <li key={t} className="on"><i>✓</i>{t}</li>)}
         </ul>
-        <span className={`pd-approve${step >= 9 ? ' in' : ''}${step === 10 ? ' press' : ''}${step >= 11 ? ' done' : ''}`}>
-          {step >= 11 ? 'Approved' : 'Approve 3'}
+        <div className="pd-way pd-way-other"><i />Keep the times, Dana joins by video</div>
+        <span className={`pd-approve${step >= 8 ? ' in' : ''}${step === 9 ? ' press' : ''}${step >= 10 ? ' done' : ''}`}>
+          {step >= 10 ? 'Approved' : 'Approve 3 steps'}
         </span>
       </aside>
 
       {/* 4. from Approve across to the calendar (down on a phone) */}
-      <svg className={`pd-arrow pd-arrow-side${step >= 11 ? ' on' : ''}`} viewBox="0 0 56 24" aria-hidden="true">
+      <svg className={`pd-arrow pd-arrow-side${step >= 10 ? ' on' : ''}`} viewBox="0 0 56 24" aria-hidden="true">
         <path pathLength={1} d="M2 12 H50" /><path className="hd" d="M44 5 L52 12 L44 19" />
       </svg>
-      <span className="pd-arrow-phone"><Arrow on={step >= 11} /></span>
+      <span className="pd-arrow-phone"><Arrow on={step >= 10} /></span>
 
         {/* the calendar previewing the plan */}
-        <div className={`pd-cal${step >= 12 ? ' in' : ''}${moved ? ' moved' : ''}`}>
+        <div className={`pd-cal${step >= 11 ? ' in' : ''}${moved ? ' moved' : ''}`}>
           <div className="pd-head"><span />{VENUES.map(v => <span key={v}>{v}</span>)}</div>
           <div className="pd-body">
             <div className="pd-hours">{[13, 14, 15, 16, 17, 18].map(h => <b key={h} style={{ top: `${((h * 60 - T0) / (T1 - T0)) * 100}%` }}>{h % 12 || 12} pm</b>)}</div>
@@ -152,7 +154,7 @@ export function PlanDemo() {
         </div>
 
       {/* what an attendee sees once it is approved */}
-      <div className={`pd-phone${step >= 14 ? ' in' : ''}`}>
+      <div className={`pd-phone${step >= 13 ? ' in' : ''}`}>
         <span className="pd-phone-app">Usher · now</span>
         <b>Night Swimmers now starts at 3:15 pm</b>
         <small>Your seat is held. Leave 15 minutes early; the shuttle is running late.</small>

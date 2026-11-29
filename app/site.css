@@ -1113,3 +1113,22 @@
 .s-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--bg), rgba(14, 13, 14, .25) 16%, rgba(14, 13, 14, .35) 78%, var(--bg)), linear-gradient(90deg, rgba(14, 13, 14, .72), rgba(14, 13, 14, .12) 65%); }
 .s-risk > .s-bg { inset: -30% 0; }
 .s-risk > .s-bg::before { background-position: center 62%; }
+
+/* The plan demo, in the product's new shape: two ways (the decision), the chosen way's steps
+   tucked under it in a grey well (the details), then Approve. */
+.pd-rec { gap: 0; }
+.pd-way { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--cream); background: rgba(255, 255, 255, .02); transition: border-color .3s, border-radius .3s, padding .3s, color .3s, font-size .3s; }
+.pd-way i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line-2); flex: none; box-sizing: border-box; transition: border .3s; }
+.pd-way em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: rgba(213, 57, 52, .18); color: #f08a84; white-space: nowrap; }
+.pd-way-other { margin-top: 8px; }
+.pd-rec.picked .pd-way.on { border: 1.5px solid var(--cream); border-radius: 12px 12px 0 0; }
+.pd-rec.picked .pd-way.on i { border: 4px solid var(--cream); }
+.pd-rec.picked .pd-way-other { border-color: transparent; background: none; padding: 6px 2px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.pd-rec.picked .pd-way-other i { display: none; }
+.pd-rec.picked .pd-way-other::before { content: "Or:"; margin-right: -4px; }
+.pd-rec .pd-well { margin: 0; padding: 0 12px 0 36px; max-height: 0; overflow: hidden; border: 0; list-style: none; border-radius: 0 0 12px 12px; background: rgba(255, 255, 255, .05); transition: max-height .5s ease, padding .5s ease; }
+.pd-rec.picked .pd-well { border: 1.5px solid var(--cream); border-top: 0; }
+.pd-rec .pd-well.in { max-height: 160px; padding: 6px 12px 6px 36px; }
+.pd-rec .pd-well li { border-bottom: 0; border-top: 1px solid var(--line); padding: 7px 0; font-size: 12.5px; }
+.pd-rec .pd-well li:first-child { border-top: 0; }
+.pd-rec .pd-approve { margin-top: 10px; }
