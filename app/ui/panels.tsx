@@ -128,6 +128,13 @@ export function Overview({ s, user, go }: P) {
       {hasDemoProblems(s) && <ProblemTrigger s={s} />}
       <SheetLive s={s} />
       <KeyNumbers s={s} day={calDay} go={go} />
+      {/* Nothing needs a decision: Usher sits in its armchair with a coffee, bottom left. */}
+      {openCount === 0 && (
+        <div className="ov-calm" aria-label="All calm">
+          <span className="ov-calm-bubble">All calm. Coffee time.</span>
+          <Mascot pose="relax" />
+        </div>
+      )}
       {/* What needs a decision floats in a widget at the bottom left, over the calendar; it folds away to a pill. */}
       <aside className={`ov-dock${openCount ? ' has-open' : ''}${dockOpen ? '' : ' folded'}`} aria-label="Needs you">
         {openCount > 0 && (

@@ -324,3 +324,18 @@ li.mark-add { animation: rec-flash 1.2s ease; }
   .shell .today .ov-dock .rec-well .wx-list li.off .rec-step-t { text-decoration: none; }
   .shell .today .ov-dock .rec-well .wx-list li.off .rec-step-x { text-decoration: line-through; text-decoration-color: rgba(20, 15, 15, .3); }
 }
+
+/* ================= The widget never hides the calendar: the page makes room while it is open ================= */
+@media (min-width: 761px) {
+  .shell .main { transition: padding-left .35s cubic-bezier(.2, .8, .2, 1); }
+  .shell:has(.ov-dock.has-open:not(.folded)) .main { padding-left: calc(min(392px, 100vw - 120px) + 12px - 248px + 16px); }
+}
+
+/* ================= All calm: Usher in its armchair with a coffee, bottom left ================= */
+.ov-calm { position: fixed; z-index: 34; left: 22px; bottom: 62px; display: grid; justify-items: start; pointer-events: none; animation: calm-in .6s cubic-bezier(.2, .8, .2, 1); }
+.ov-calm .mascot { height: 118px; }
+.ov-calm-bubble { margin: 0 0 -4px 70px; padding: 6px 11px; border-radius: 14px 14px 14px 4px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 6px 18px rgba(20, 15, 15, .1); font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+@keyframes calm-in { from { opacity: 0; transform: translateY(14px); } }
+.shell:has(.rec-done) .ov-calm { opacity: 0; transition: opacity .3s; }
+@media (max-width: 760px) { .ov-calm { display: none; } }
+@media (min-width: 761px) { .ov-dock.folded .ov-dock-toggle, .ov-dock.has-open.folded .ov-dock-toggle { background: transparent; color: var(--panel); } }
