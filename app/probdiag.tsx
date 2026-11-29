@@ -37,35 +37,37 @@ const Line = ({ d, tone = 'plain', delay = 0 }: { d: string; tone?: 'plain' | 'h
   <path className={`pg-line t-${tone}`} d={d} pathLength={1} style={{ transitionDelay: `${delay}ms` }} />
 );
 
-/** One change, three knock-ons: the cause on top over its picture, dotted lines down to what it touches.
- *  Each knock-on can wear a small sticker (public/hl/sticker/<k>.webp) in the mascot's style. */
+/** One change, three knock-ons, drawn the way the product draws things: the cause is an alert card
+ *  (as in the organizer's "Needs you"), thin red connectors run down from it, and each knock-on is a
+ *  small white card wearing a clay sticker in the mascot's style. The cause sits on its photo. */
 export const ICONS = {
   snow: <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M9 1v16M2.1 5l13.8 8M2.1 13l13.8-8" /><path d="M6.5 2.2 9 4l2.5-1.8M6.5 15.8 9 14l2.5 1.8M2.4 8.2l2.7 0.8-.3 2.9M15.6 8.2l-2.7.8.3 2.9" /></g>,
   plane: <path fill="currentColor" d="M17.2 7.6c.9.3.9 2.5 0 2.8l-5 1.3-3.3 5.8H7.2l1.6-5.4-4.3.8-1.5 1.9H1.7l.9-3.8-.9-3.8H3l1.5 1.9 4.3.8-1.6-5.4h1.7l3.3 5.8z" />,
 };
+export const Glyph = ({ g }: { g: ReactNode }) => <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">{g}</svg>;
 
-export function RippleCard({ cause, effects, img, icon }: { cause: string; img: string; icon: ReactNode; effects: { t: string; s: string; k: string }[] }) {
+export function RippleCard({ cause, sub, effects, img, icon }: { cause: string; sub: string; img: string; icon: ReactNode; effects: { t: string; s: string; k: string }[] }) {
   const [ref, on] = useInView<HTMLElement>();
-  const xs = [96, 260, 424];
   return (
-    <article ref={ref} className={`pg-card pg-ripple s-prob-item${on ? ' on' : ''}`} style={{ ['--card-img' as string]: `url(${img})` }}>
-      <div className="pg-stage">
-        <svg viewBox="0 0 520 250" role="img" aria-label={`${cause}: ${effects.map(e => `${e.t} ${e.s}`).join(', ')}`}>
-          {xs.map((x, i) => <Line key={x} tone="hot" delay={350 + i * 120} d={`M260 66 C260 120, ${x} 110, ${x} 164`} />)}
-          <Node x={260} y={44} w={250} h={44} title={cause} tone="cause" icon={icon} />
-          {effects.map((e, i) => (
-            <g key={e.t}>
-              <Node x={xs[i]} y={196} w={150} h={58} title={e.t} sub={e.s} tone="hot" delay={700 + i * 140} />
-              {STICKERS && <image className="pg-sticker" href={`/hl/sticker/${e.k}.webp`} x={xs[i] + 34} y={134} width={54} height={54} style={{ transitionDelay: `${900 + i * 140}ms` }} />}
-            </g>
-          ))}
-        </svg>
+    <article ref={ref} className={`pg-card rp s-prob-item${on ? ' on' : ''}`}>
+      <div className="rp-pic" style={{ backgroundImage: `url(${img})` }} aria-hidden="true" />
+      <div className="rp-cause">
+        <span className="rp-ic"><Glyph g={icon} /></span>
+        <span className="rp-cause-t"><b>{cause}</b><small>{sub}</small></span>
       </div>
+      <div className="rp-tree" aria-hidden="true"><i className="rp-stem" /><i className="rp-bar" /></div>
+      <ul className="rp-fx">
+        {effects.map((e, i) => (
+          <li key={e.t} style={{ transitionDelay: `${620 + i * 130}ms` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="rp-sticker" src={`/hl/sticker/${e.k}.webp`} alt="" width={56} height={56} />
+            <b>{e.t}</b><span>{e.s}</span>
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }
-/** Stickers show once their files are in public/hl/sticker. */
-const STICKERS = true;
 
 const TOOLS: { x: number; y: number; name: string; dot: string; value: string; tone: 'stale' | 'fresh' }[] = [
   { x: 180, y: 86, name: 'Google Sheet', dot: '#21a464', value: '3:15 pm', tone: 'fresh' },

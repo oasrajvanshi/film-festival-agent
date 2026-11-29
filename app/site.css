@@ -1269,3 +1269,49 @@
 @media (prefers-reduced-motion: reduce) {
   .s-guide, .s-guide-me, .s-guide-say { transition: none; animation: none; }
 }
+
+/* ---------------------------------------------------------------- Problem 01, drawn like the product
+   The cause is an alert card on its photo; thin red connectors run down to three small cards, each
+   wearing a clay sticker. Colours come from --rp-* so the light and dark pages share one shape. */
+.s-root { --rp-panel: rgba(32, 30, 35, .94); --rp-panel-2: rgba(255, 255, 255, .045); --rp-line: rgba(255, 255, 255, .1); --rp-ink: #f4f2f3; --rp-muted: #a39ba5;
+  --rp-red: #f08a84; --rp-red-soft: rgba(213, 57, 52, .2); --rp-red-line: rgba(240, 120, 114, .55); --rp-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.pg-card.rp { display: block; padding: 0 0 18px; border-radius: 20px; }
+.rp-pic { height: 150px; background: center / cover no-repeat; border-radius: 19px 19px 0 0; }
+.rp-cause { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: fit-content; max-width: calc(100% - 32px); margin: -30px auto 0;
+  padding: 10px 20px 10px 12px; border-radius: 12px; background: var(--rp-panel); border: 1px solid var(--rp-line); border-left: 3px solid var(--rp-red); box-shadow: var(--rp-shadow);
+  opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1); }
+.rp-ic { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--rp-red-soft); color: var(--rp-red); }
+.rp-cause-t { display: grid; gap: 1px; min-width: 0; }
+.rp-cause-t b { font: 650 15px/1.2 var(--f-ui); color: var(--rp-ink); white-space: nowrap; }
+.rp-cause-t small { font: 500 12.5px/1.3 var(--f-ui); color: var(--rp-muted); }
+/* connectors: a stem from the cause, then a bar with rounded ends dropping into the outer cards */
+.rp-tree { position: relative; height: 30px; margin: 0 16px; }
+.rp-tree i { position: absolute; display: block; }
+.rp-tree .rp-stem { left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--rp-red-line); transform-origin: top; transform: scaleY(0); transition: transform .35s .3s ease-out; }
+.rp-tree .rp-bar { top: 13px; bottom: 0; left: calc((100% - 20px) / 6); right: calc((100% - 20px) / 6); border: 1.5px solid var(--rp-red-line); border-bottom: 0; border-radius: 12px 12px 0 0;
+  clip-path: inset(0 50% 0 50%); transition: clip-path .55s .5s cubic-bezier(.6, 0, .2, 1); }
+.rp-fx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 16px; padding: 0; list-style: none; }
+.rp-fx li { position: relative; margin-top: 24px; padding: 30px 8px 12px; border-radius: 12px; text-align: center; background: var(--rp-panel-2); border: 1px solid var(--rp-line);
+  opacity: 0; transform: translateY(8px); transition: opacity .4s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.rp-fx b { display: block; font: 650 15px/1.2 var(--f-ui); color: var(--rp-red); font-variant-numeric: tabular-nums; }
+.rp-fx span { display: block; margin-top: 2px; font: 500 12.5px/1.3 var(--f-ui); color: var(--rp-muted); }
+.rp-sticker { position: absolute; left: 50%; top: -30px; width: 56px; height: 56px; margin-left: -28px; filter: drop-shadow(0 6px 10px rgba(20, 15, 15, .16));
+  transform: scale(.5) rotate(-10deg); opacity: 0; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), opacity .3s ease; transition-delay: inherit; }
+.rp.on .rp-cause { opacity: 1; transform: none; }
+.rp.on .rp-tree .rp-stem { transform: none; }
+.rp.on .rp-tree .rp-bar { clip-path: inset(0 0 0 0); }
+.rp.on .rp-fx li { opacity: 1; transform: none; }
+.rp.on .rp-sticker { opacity: 1; transform: rotate(-5deg); }
+.rp.on .rp-fx li:nth-child(2) .rp-sticker { transform: rotate(4deg); }
+@media (max-width: 760px) {
+  .rp-pic { height: 118px; }
+  .rp-cause { padding: 8px 14px 8px 10px; gap: 10px; } .rp-ic { width: 30px; height: 30px; }
+  .rp-cause-t b { font-size: 14px; } .rp-cause-t small { font-size: 11.5px; }
+  .rp-fx, .rp-tree { margin: 0 12px; } .rp-fx { gap: 8px; }
+  .rp-fx li { padding: 26px 4px 10px; } .rp-fx b { font-size: 13.5px; } .rp-fx span { font-size: 11px; }
+  .rp-sticker { width: 48px; height: 48px; margin-left: -24px; top: -26px; }
+}
+@media (prefers-reduced-motion: reduce) { .rp-cause, .rp-tree i, .rp-fx li, .rp-sticker { transition: none; } }
+/* the theme switch in the top bar */
+.s-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s; }
+.s-theme:hover { color: var(--cream); border-color: var(--cream); }

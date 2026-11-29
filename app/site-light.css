@@ -1,0 +1,124 @@
+/* The home page in light: the product's own look. A warm white page (#f5f4f2), white cards with fine
+   grey lines, black ink, and the velvet red for what changed or needs you; people are blue.
+   No dimmed paintings behind the words: photographs sit inside cards, and the page ends on one dark
+   picture panel. Everything is scoped to .s-root.s-light, so the dark page is untouched. */
+
+html.site-light, html.site-light body { background: #f5f4f2; color-scheme: light; }
+
+.s-root.s-light {
+  --bg: #f5f4f2; --bg-2: #ffffff; --bg-3: #f1efed; --glass: rgba(255, 255, 255, .9); --glass-2: #ffffff;
+  --line: #ebe9e8; --line-2: #d9d5d3;
+  --cream: #141111; --text: #2b2626; --muted: #716b69; --dim: #8b8583;
+  --amber: #a3221d; --amber-2: #a3221d; --amber-ink: #ffffff; --amber-glow: rgba(163, 34, 29, .1); --rust: #a3221d;
+  --rp-panel: #ffffff; --rp-panel-2: #ffffff; --rp-line: #ebe9e8; --rp-ink: #141111; --rp-muted: #716b69;
+  --rp-red: #a3221d; --rp-red-soft: #fbeeed; --rp-red-line: rgba(163, 34, 29, .4); --rp-shadow: 0 1px 2px rgba(20, 15, 15, .05), 0 12px 30px rgba(20, 15, 15, .1);
+  --card-shadow: 0 1px 2px rgba(20, 15, 15, .04), 0 14px 36px rgba(20, 15, 15, .07);
+  color-scheme: light; background: var(--bg); color: var(--text);
+}
+.s-root.s-light::after { display: none; }
+.s-root.s-light :is(.s-probs, .s-plan) { background: none; }
+.s-root.s-light .s-bg { display: none; }
+
+/* cards: white, a fine line, a soft lift (no frosted glass) */
+.s-root.s-light :is(.pg-card, .pd-rec, .pd-cal, .pd-alert, .s-float, .s-approve-card) {
+  background: #fff !important; border: 1px solid var(--line) !important; box-shadow: var(--card-shadow); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* buttons: red for the one thing to do, white for the rest */
+.s-root.s-light .btn { background: #fff; border-color: var(--line-2); color: var(--cream); backdrop-filter: none; }
+.s-root.s-light .btn:hover { border-color: var(--cream); }
+.s-root.s-light .btn.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+/* speech: white bubbles with a fine line, like the product's */
+.s-root.s-light .s-bubble, .s-root.s-light .s-hero-stage .cc-say .s-bubble, .s-root.s-light .s-guide-say {
+  background: #fff; color: var(--cream); box-shadow: 0 0 0 1px var(--line-2), 0 10px 26px rgba(20, 15, 15, .12); }
+
+/* the film leader */
+.s-root.s-light .s-leader { background: #f5f4f2; }
+.s-root.s-light .s-leader-ring { border-color: rgba(20, 17, 17, .22); }
+.s-root.s-light .s-leader-ring::before, .s-root.s-light .s-leader-ring::after { background: rgba(20, 17, 17, .14); }
+.s-root.s-light .s-leader-ring i { border-color: rgba(20, 17, 17, .12); }
+.s-root.s-light .s-leader-sweep { background: conic-gradient(from 0deg, rgba(163, 34, 29, .16) var(--sweep, 0deg), transparent 0); }
+
+/* top bar */
+.s-root.s-light .s-nav { background: rgba(245, 244, 242, .94); border-bottom: 1px solid var(--line); }
+.s-root.s-light .s-nav::before { display: none; }
+
+/* ---------------------------------------------------------------- cover: a white screen, the black film around it */
+.s-root.s-light .s-hero { background: radial-gradient(60% 55% at 30% 40%, #fff, rgba(255, 255, 255, 0) 72%), var(--bg); }
+.s-root.s-light .s-hero::after, .s-root.s-light .s-hero-bg::after { background: none; }
+.s-root.s-light :is(.s-hero-paint, .s-hero-glow) { display: none; }
+.s-root.s-light .s-hero-screen { clip-path: none; border-radius: 18px; background: #fff; animation: none;
+  box-shadow: 0 0 0 1px var(--line), 0 34px 80px rgba(20, 15, 15, .12), 0 8px 22px rgba(20, 15, 15, .05); }
+.s-root.s-light .s-hero-screen::before { display: none; }
+.s-root.s-light .s-hero.lit .s-hero-screen img.on { opacity: .18; }
+.s-root.s-light .s-wordmark { color: var(--cream); }
+.s-root.s-light .s-h1-sub { color: var(--text); }
+.s-root.s-light .s-reel::before { background: radial-gradient(closest-side, rgba(163, 34, 29, .1), rgba(163, 34, 29, .035) 55%, transparent); }
+
+/* the conversation: Usher's words on white, the news on pale red */
+.s-root.s-light :is(.uc-usher, .uc-typing) { background: #fff; color: var(--cream); box-shadow: 0 0 0 1px var(--line), 0 10px 26px rgba(20, 15, 15, .1); }
+.s-root.s-light .uc-typing i { background: var(--cream); }
+.s-root.s-light .uc-issue { background: #fbeeed; color: var(--cream); border-color: rgba(163, 34, 29, .22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.s-root.s-light .uc-dot { background: var(--amber); }
+
+/* the cover's calendar, as the product draws it */
+.s-root.s-light .cc-board { background: #fff; color: var(--cream); backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 0 0 1px var(--line), 0 40px 90px rgba(20, 15, 15, .14), 0 8px 24px rgba(20, 15, 15, .06); }
+.s-root.s-light .cc-date { color: var(--muted); } .s-root.s-light .cc-date b { color: var(--cream); }
+.s-root.s-light .cc-head { background: #f7f7f6; border-color: var(--line); color: var(--cream); }
+.s-root.s-light .cc-col { background: var(--line); }
+.s-root.s-light .cc-hour { border-top-color: #f1efed; }
+.s-root.s-light .cc-hour b { color: var(--muted); font-family: var(--f-time); font-weight: 400; }
+.s-root.s-light .cc-ev { background: #fff; box-shadow: 0 1px 3px rgba(20, 15, 15, .08); }
+.s-root.s-light .cc-ev::after { background: linear-gradient(#fff 14%, rgba(255, 255, 255, .84) 42%, rgba(255, 255, 255, 0) 76%); box-shadow: inset 0 0 0 1px var(--line-2); }
+.s-root.s-light .cc-ev b { color: var(--cream); }
+.s-root.s-light .cc-ev small { color: var(--muted); }
+.s-root.s-light .cc-ev em, .s-root.s-light .cc-tick { background: #2a55b8; box-shadow: 0 0 0 2px #fff; }
+.s-root.s-light :is(.cc-ev.hit, .cc-ev.up)::after { background: linear-gradient(#fbeeed 16%, rgba(251, 238, 237, .86) 44%, rgba(251, 238, 237, 0) 80%); box-shadow: inset 0 0 0 2px var(--amber); }
+.s-root.s-light :is(.cc-ev.hit, .cc-ev.up) small { color: var(--amber); }
+.s-root.s-light .cc-ev.up { box-shadow: 0 22px 36px rgba(20, 15, 15, .2); }
+.s-root.s-light .cc-ev.ok::after { box-shadow: inset 0 0 0 2px #2a55b8; }
+.s-root.s-light .cc-ev.ok small { color: #2a55b8; }
+
+/* ---------------------------------------------------------------- the problems */
+.s-root.s-light .pg-head .s-lead { text-shadow: none; }
+
+/* ---------------------------------------------------------------- the watch: a pale winter page, grey snow, the product's cards */
+.s-root.s-light .s-trigger .s-sticky::before { opacity: 1;
+  background: radial-gradient(rgba(20, 17, 17, .07) 1px, transparent 1.3px) 0 0 / 22px 22px, linear-gradient(180deg, #e8edf1, #eff1f2 46%, #f5f4f2); }
+.s-snowfield { --flake: 246, 244, 243; }
+.s-root.s-light .s-snowfield { --flake: 150, 162, 176; }
+.s-root.s-light :is(.s-flow-feed, .s-flow-out) { background: #fff; border: 1px solid var(--line); box-shadow: var(--card-shadow); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.s-root.s-light .s-flow-out { border-left: 3px solid var(--amber); }
+.s-root.s-light .s-flow-feed .ic { border-radius: 50%; background: #fbeeed; color: var(--amber); }
+.s-root.s-light .s-flow-mid path { stroke: rgba(20, 17, 17, .22); }
+.s-root.s-light .s-flow-mid path.out { stroke: rgba(163, 34, 29, .5); }
+.s-root.s-light .s-flow-node { background: #fff; border: 1.5px solid var(--amber); box-shadow: 0 0 0 9px rgba(163, 34, 29, .06), 0 18px 40px rgba(20, 15, 15, .12); }
+
+/* ---------------------------------------------------------------- the new plan: the product itself */
+.s-root.s-light .pd-alert { border-left: 3px solid var(--amber) !important; }
+.s-root.s-light .pd-ic { border-radius: 50%; background: #fbeeed; color: var(--amber); }
+.s-root.s-light .pd-way em { background: #fbeeed; color: var(--amber); }
+.s-root.s-light .pd-rec .pd-well { background: #f6f5f4; }
+.s-root.s-light .pd-rec li.on i { background: var(--cream); color: #fff; }
+.s-root.s-light .pd-approve { background: var(--amber); color: #fff; }
+.s-root.s-light .pd-approve.done { background: #e9effc; color: #2a55b8; }
+.s-root.s-light .pd-ev { background: #fff; }
+.s-root.s-light .pd-ev.lit { background: #fbeeed; box-shadow: 0 8px 20px rgba(163, 34, 29, .14); }
+.s-root.s-light .pd-faces i { background: #2a55b8; color: #fff; border-color: #fff; }
+.s-root.s-light .pd-faces i.in { background: #2a55b8; }
+.s-root.s-light .pd-phone { background: #fff; color: var(--cream); box-shadow: 0 0 0 1px var(--line), 0 20px 44px rgba(20, 15, 15, .14); }
+
+/* ---------------------------------------------------------------- the end: one dark picture panel on the white page */
+.s-root.s-light .s-footer {
+  --bg: #1c1a1e; --cream: #f4f2f3; --text: #dcd8db; --muted: #968e98; --amber-ink: #131114; --line-2: rgba(223, 220, 224, .22); --glass: rgba(24, 22, 24, .64);
+  margin: 0 max(16px, 2vw) max(16px, 2vw); border-radius: 28px; min-height: 86svh; color: var(--text); background: var(--bg); }
+.s-root.s-light .s-footer .btn:not(.primary) { background: var(--glass); color: var(--cream); border-color: var(--line-2); }
+@media (max-width: 760px) { .s-root.s-light .s-footer { margin: 0 10px 10px; border-radius: 22px; min-height: 0; } }
+.s-root.s-light .s-footer .s-bubble { color: #141111; }
+/* the white screen is there for the title card only; it goes when the title settles */
+.s-root.s-light .s-hero-screen { transition: opacity .5s ease; }
+.s-root.s-light .s-hero:not(.lit) .s-hero-screen { opacity: 0; }
+/* the closing picture a little brighter on the white page */
+.s-root.s-light .s-footer-bg { opacity: .9; }
+.s-root.s-light .s-footer::after { background: linear-gradient(180deg, rgba(20, 18, 22, .2), rgba(20, 18, 22, .38) 45%, rgba(20, 18, 22, .86)); }

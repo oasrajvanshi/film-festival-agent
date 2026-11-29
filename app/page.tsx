@@ -5,13 +5,15 @@
 
 import './hl.css';
 import './site.css';
+import './site-light.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
-import { useEffect, useRef, type MouseEvent, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react';
 import { Bell } from './hl/icons';
 import { PlanDemo } from './sitedemo';
-import { ICONS, RippleCard } from './probdiag';
+import { Glyph, ICONS, RippleCard } from './probdiag';
+import { Icon } from './ui/icons';
 import { Mascot, type Pose } from './ui/mascot';
 import { filmReel } from './reel';
 import { UsherChat } from './usherchat';
@@ -113,6 +115,20 @@ function Cal({ id, rich }: { id: string; rich?: boolean }) {
 
 export default function Site() {
   const root = useRef<HTMLDivElement>(null);
+  // Light (the product's own look) unless the visitor chose dark; ?theme=dark|light picks one for this visit.
+  const [light, setLight] = useState(true);
+  useEffect(() => {
+    const asked = new URLSearchParams(location.search).get('theme');
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('usher-site-theme'); } catch { /* none */ }
+    const t = asked ?? saved;
+    if (t === 'dark' || t === 'light') setLight(t === 'light');
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle('site-light', light);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [light]);
+  const flip = () => setLight(v => { const n = !v; try { localStorage.setItem('usher-site-theme', n ? 'light' : 'dark'); } catch { /* none */ } return n; });
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -326,7 +342,7 @@ export default function Site() {
   }, []);
 
   return (
-    <div className="s-root" ref={root}>
+    <div className={`s-root${light ? ' s-light' : ''}`} ref={root}>
       <div className="s-leader" data-leader data-lve-skip aria-hidden="true">
         <div className="s-leader-ring"><div className="s-leader-sweep" data-sweep /><i /><span className="s-leader-n" data-n>3</span></div>
       </div>
@@ -336,6 +352,9 @@ export default function Site() {
         <span className="spacer" />
         <a className="navlink" href="#story" onClick={go('#story')}>How Usher works</a>
         <a className="navlink" href="/app">Sign in</a>
+        <button type="button" className="s-theme" onClick={flip} aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'} title={light ? 'Dark mode' : 'Light mode'}>
+          <Icon name={light ? 'moon' : 'sun'} size={17} />
+        </button>
         <a className="btn small primary" href="/onboarding">Try the live demo</a>
       </nav>
       <div id="smooth-wrapper"><div id="smooth-content">
@@ -398,9 +417,9 @@ export default function Site() {
           <p className="s-lead">One change moves screenings, people and volunteer shifts within minutes. Here are two from a single Saturday.</p>
         </div>
         <div className="pg-row">
-          <RippleCard img="/hl/bg/snow.webp" icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm"
+          <RippleCard img="/hl/bg/snow.webp" icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
             effects={[{ t: '+12 min', s: 'HOP bus late', k: 'bus' }, { t: '3 screenings', s: 'people outside', k: 'crowd' }, { t: '3 door teams', s: 'old instructions', k: 'door' }]} />
-          <RippleCard img="/hl/paint/flight.webp" icon={ICONS.plane} cause="JFK flight cancelled"
+          <RippleCard img="/hl/paint/flight.webp" icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
             effects={[{ t: '2:00 talk', s: 'no producer', k: 'mic' }, { t: '6:00 Q&A', s: 'at risk', k: 'qa' }, { t: '2 panelists', s: "don't know yet", k: 'panel' }]} />
         </div>
       </div>
@@ -475,7 +494,7 @@ export default function Site() {
           </div>
           <div className="s-flow" data-feeds data-lve-skip>
             <div className="s-flow-col">
-              {[['❄', 'Weather', 'Snow 1:00 to 7:00 pm'], ['✈', 'Flights', 'UA JFK→DEN cancelled'], ['◷', 'Shuttle', 'HOP bus 12 min late']].map(([ic, k, v]) => (
+              {([[<Glyph key="s" g={ICONS.snow} />, 'Weather', 'Snow 1:00 to 7:00 pm'], [<Glyph key="p" g={ICONS.plane} />, 'Flights', 'UA JFK→DEN cancelled'], [<Icon key="b" name="bus" />, 'Shuttle', 'HOP bus 12 min late']] as const).map(([ic, k, v]) => (
                 <div className="s-flow-feed" data-feed-in key={k}><span className="ic">{ic}</span><span><b>{k}</b><small>{v}</small></span></div>
               ))}
             </div>
@@ -661,13 +680,16 @@ function snowfield(canvas: HTMLCanvasElement | null, reduce: boolean) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const flakes = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.2, s: 0.0006 + Math.random() * 0.0016, d: Math.random() * Math.PI * 2 }));
   const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * dpr; canvas.height = h * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  // the flake colour comes from the stylesheet (--flake: "r, g, b"), so it follows the light or dark page
+  let rgb = '246, 244, 243', n = 0;
   const frame = () => {
+    if (n++ % 30 === 0) rgb = getComputedStyle(canvas).getPropertyValue('--flake').trim() || rgb;
     c.clearRect(0, 0, w, h);
     for (const f of flakes) {
       f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.0004;
       if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
       c.beginPath(); c.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
-      c.fillStyle = `rgba(246, 244, 243, ${0.25 + f.r / 5})`; c.fill();
+      c.fillStyle = `rgba(${rgb}, ${0.25 + f.r / 5})`; c.fill();
     }
     if (visible) raf = requestAnimationFrame(frame);
   };
