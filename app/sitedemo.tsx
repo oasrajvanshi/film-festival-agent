@@ -51,6 +51,8 @@ export function PlanDemo() {
   const box = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(-1);
   const [snap, setSnap] = useState(false);
+  // Usher the guide talks the visitor through each step (app/guide.tsx).
+  useEffect(() => { if (step >= 0) window.dispatchEvent(new CustomEvent('usher:plan-step', { detail: step })); }, [step]);
   useEffect(() => {
     const el = box.current;
     if (!el) return;

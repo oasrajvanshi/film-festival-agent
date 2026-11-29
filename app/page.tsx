@@ -16,6 +16,7 @@ import { Mascot, type Pose } from './ui/mascot';
 import { filmReel } from './reel';
 import { UsherChat } from './usherchat';
 import { CoverCal } from './covercal';
+import { Guide, type GuideScene } from './guide';
 
 // ---------------------------------------------------------------- the calendar (1 pm to 7 pm, four venues)
 
@@ -133,6 +134,21 @@ export default function Site() {
     smootherRef = glide;
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
+      // Usher the guide: each section, from the problems to the plan, tells it what to talk about.
+      // Each one lasts until the next begins (pins included); the hero and the footer have their own Usher.
+      const tell = (s: GuideScene) => window.dispatchEvent(new CustomEvent('usher:guide', { detail: s }));
+      // A section is on once its top passes 45% of the screen; the footer as soon as it comes up.
+      const guided: [string, GuideScene, string][] = [['.s-risk', 'risk', 'top 45%'], ['.s-problem', 'tools', 'top 45%'], ['[data-scene="trigger"]', 'watch', 'top 45%'], ['.s-plan', 'plan', 'top 45%'], ['.s-footer', 'off', 'top 80%']];
+      guided.forEach(([sel, scene, start], i) => {
+        const el = q(sel)[0];
+        if (!el) return;
+        const nx = guided[i + 1], next = nx ? q(nx[0])[0] : null;
+        ScrollTrigger.create({
+          trigger: el, start, ...(next && nx ? { endTrigger: next, end: nx[2] } : { end: 'bottom bottom' }), refreshPriority: -1,
+          onToggle: st => { if (st.isActive) tell(scene); },
+          onLeaveBack: i === 0 ? () => tell('off') : undefined,
+        });
+      });
       if (reduce) { finalStates(q); q('[data-leader]').forEach(e => e.remove()); q('[data-reel]').forEach(e => e.remove()); root.current?.classList.add('ready'); return; }
 
       const phone = matchMedia('(max-width: 760px)').matches;
@@ -489,7 +505,6 @@ export default function Site() {
             <h2 className="s-h2">I suggest a new plan. You decide.</h2>
             <p className="s-lead">I put every change on the calendar before anything is sent. You approve once, and I tell everyone affected straight away.</p>
           </div>
-          <span className="s-plan-mascot" data-reveal><span className="s-bubble l still">Your call!</span><Mascot pose="options" /></span>
         </div>
         <PlanDemo />
       </section>
@@ -504,6 +519,7 @@ export default function Site() {
         </div>
       </footer>
       </div></div>
+      <Guide />
     </div>
   );
 }
