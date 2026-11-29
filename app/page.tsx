@@ -131,7 +131,7 @@ const spot = (x: number, y: number, w: number, h: number, dim = 0.9, extra: Reco
 export default function Site() {
   const root = useRef<HTMLDivElement>(null);
   // Light (the product's own look) unless the visitor chose dark; ?theme=dark|light picks one for this visit.
-  const [light, setLight] = useState(true);
+  const [light, setLight] = useState(false);
   // "ready" lives in React's class list too, so a theme change never strips it (stripping it hid the cover for 3 s).
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -624,7 +624,7 @@ function castTalk(root: HTMLElement, startAfter: number) {
 
 
 /** Runs as the page is parsed: the same choice as the effect in Site (?theme=, then the saved choice, else light). */
-const THEME_FIRST = "(function(){try{var q=new URLSearchParams(location.search).get('theme'),t=q;if(t!=='dark'&&t!=='light'){try{t=localStorage.getItem('usher-site-theme')}catch(e){}}var l=t!=='dark';document.currentScript.parentElement.classList.toggle('s-light',l);document.documentElement.classList.toggle('site-light',l)}catch(e){}})()";
+const THEME_FIRST = "(function(){try{var q=new URLSearchParams(location.search).get('theme'),t=q;if(t!=='dark'&&t!=='light'){try{t=localStorage.getItem('usher-site-theme')}catch(e){}}var l=t==='light';document.currentScript.parentElement.classList.toggle('s-light',l);document.documentElement.classList.toggle('site-light',l);if(new URLSearchParams(location.search).has('cover'))document.documentElement.classList.add('site-cover')}catch(e){}})()";
 
 let smootherRef: ScrollSmoother | null = null;
 let releasePlan: (() => void) | null = null;

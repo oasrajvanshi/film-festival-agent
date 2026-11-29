@@ -1378,3 +1378,7 @@ html:not(.site-light) body:has(.s-root:not(.s-light)) { background: #1d1511; }
 /* phones: the read line folds back into Usher */
 .s-guide-say.quiet { animation: s-guide-out .35s ease forwards; pointer-events: none; }
 @keyframes s-guide-out { to { opacity: 0; transform: scale(.6); } }
+
+/* ?cover: only the cover (the deck's first slide shows it): no nav, no scroll cue, no guide, no scrolling. */
+html.site-cover, html.site-cover body { overflow: hidden !important; }
+html.site-cover :is(.s-nav, .s-scrollcue, .s-guide) { display: none !important; }
