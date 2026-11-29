@@ -56,7 +56,7 @@ export function RippleCard({ cause, effects, img, icon }: { cause: string; img: 
           {effects.map((e, i) => (
             <g key={e.t}>
               <Node x={xs[i]} y={196} w={150} h={58} title={e.t} sub={e.s} tone="hot" delay={700 + i * 140} />
-              {STICKERS && <image className="pg-sticker" href={`/hl/sticker/${e.k}.webp`} x={xs[i] + 40} y={142} width={46} height={46} style={{ transitionDelay: `${900 + i * 140}ms` }} />}
+              {STICKERS && <image className="pg-sticker" href={`/hl/sticker/${e.k}.webp`} x={xs[i] + 34} y={134} width={54} height={54} style={{ transitionDelay: `${900 + i * 140}ms` }} />}
             </g>
           ))}
         </svg>
@@ -65,7 +65,7 @@ export function RippleCard({ cause, effects, img, icon }: { cause: string; img: 
   );
 }
 /** Stickers show once their files are in public/hl/sticker. */
-const STICKERS = false;
+const STICKERS = true;
 
 const TOOLS: { x: number; y: number; name: string; dot: string; value: string; tone: 'stale' | 'fresh' }[] = [
   { x: 180, y: 86, name: 'Google Sheet', dot: '#21a464', value: '3:15 pm', tone: 'fresh' },
