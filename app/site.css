@@ -1382,3 +1382,20 @@ html:not(.site-light) body:has(.s-root:not(.s-light)) { background: #1d1511; }
 /* ?cover: only the cover (the deck's first slide shows it): no nav, no scroll cue, no guide, no scrolling. */
 html.site-cover, html.site-cover body { overflow: hidden !important; }
 html.site-cover :is(.s-nav, .s-scrollcue, .s-guide) { display: none !important; }
+
+/* ?cover (the deck's first slide): the two friends with popcorn, mirrored so they sit on the left in a pool of
+   light; the rest of the room falls dark, the film coils down the right and the title sits in the dark above them. */
+html.site-cover .s-hero-bg { inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  background: url(/hl/photo/audience-mirror.webp) 0 62% / cover no-repeat !important; opacity: 1 !important; transform: none !important; }
+html.site-cover .s-hero-bg::after { background:
+  radial-gradient(30% 42% at 27% 58%, rgba(255, 196, 120, .14), transparent 70%),
+  radial-gradient(36% 50% at 28% 60%, transparent 35%, rgba(12, 8, 6, .55) 75%, rgba(12, 8, 6, .9) 100%),
+  linear-gradient(90deg, transparent 45%, rgba(12, 8, 6, .55) 75%) !important; mix-blend-mode: normal; }
+html.site-cover :is(.s-hero-paint, .s-hero-glow, .s-hero-screen, .s-hero-rings, .s-hero-beam, .s-hero-dust, .s-hero-stage) { display: none !important; }
+html.site-cover .s-hero::after { display: none !important; }
+html.site-cover .s-hero-copy { position: absolute !important; left: 5.5vw; top: 7vh; z-index: 3; }
+html.site-cover .s-hero .s-h1.s-h1-hero { transform: none !important; padding: 0 !important; min-height: 0 !important; color: #f1ece2; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
+html.site-cover .s-hero .s-h1.s-h1-hero :is(.s-wordmark, .s-h1-sub) { color: #f1ece2 !important; }
+html.site-cover .s-hero .s-wordmark { font-size: 150px; line-height: .9; }
+html.site-cover .s-hero .s-h1-sub { font-size: 30px; }
+html.site-cover .s-hero-copy :is(.s-chat, .s-ctas) { display: none !important; }
