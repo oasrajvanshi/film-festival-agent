@@ -442,15 +442,15 @@ export default function Site() {
           <p className="s-lead">One change moves screenings, people and volunteer shifts within minutes. Here are two from a single Saturday.</p>
         </div>
         <div className="pg-row">
-          <RippleCard img="/hl/photo/queue.webp" focus={[26, 60, 34, 95]} icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
+          <RippleCard img="/hl/photo/queue.webp" focus={[26, 50, 34, 110]} icon={ICONS.snow} cause="Snow 1:00 to 7:00 pm" sub="Weather · Saturday"
             effects={[{ t: '+12 min', s: 'HOP bus late', k: 'bus' }, { t: '3 screenings', s: 'people outside', k: 'crowd' }, { t: '3 door teams', s: 'old instructions', k: 'door' }]} />
-          <RippleCard img="/hl/photo/airport.webp" focus={[47, 40, 24, 110]} icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
+          <RippleCard img="/hl/photo/airport.webp" focus={[44, 58, 44, 120]} icon={ICONS.plane} cause="JFK flight cancelled" sub="Flights · Saturday"
             effects={[{ t: '2:00 talk', s: 'no producer', k: 'mic' }, { t: '6:00 Q&A', s: 'at risk', k: 'qa' }, { t: '2 panelists', s: "don't know yet", k: 'panel' }]} />
         </div>
       </div>
 
       <div className="s-prob s-problem" data-spot-host>
-        <div className="s-bg" aria-hidden="true" data-spot data-sx="49" data-sy="22" style={spot(49, 22, 18, 40, 0.9, { '--img': 'url(/hl/photo/office.webp)', '--bs': '150% auto', '--bp': '88% 34%' })}><i className="s-flash" /></div>
+        <div className="s-bg" aria-hidden="true" data-spot data-sx="49" data-sy="30" style={spot(49, 30, 20, 55, 0.85, { '--img': 'url(/hl/photo/office.webp)', '--bs': '115% auto', '--bp': '225% 30%' })}><i className="s-flash" /></div>
         <div className="s-prob-copy pg-head">
           <div>
             <p className="s-mono">Problem 02</p>
@@ -543,8 +543,8 @@ export default function Site() {
 
       {/* 3. the new plan, shown as the product itself */}
       <section className="s-plan" id="plan" data-section data-spot-host>
-        {/* the hall is mirrored, so the projector's beam lands top right, where the page is empty */}
-        <div className="s-bg s-mirror" aria-hidden="true" data-spot data-sx="74" data-sy="15" style={spot(74, 15, 30, 26, 0.92, { '--img': 'url(/hl/photo/hall.webp)', '--bp': '26% 12%' })}><i className="s-flash" /></div>
+        {/* the projector's beam comes in top right, where the page is empty */}
+        <div className="s-bg" aria-hidden="true" data-spot data-sx="78" data-sy="16" style={spot(78, 16, 30, 26, 0.85, { '--img': 'url(/hl/photo/hall.webp)', '--bp': '78% 15%' })}><i className="s-flash" /></div>
         <div className="s-plan-head">
           <div className="s-plan-copy" data-reveal>
             <p className="s-mono">The new plan</p>
@@ -556,7 +556,7 @@ export default function Site() {
       </section>
 
       {/* call to action */}
-      <footer className="s-footer" data-spot data-sx="68" data-sy="46" style={spot(68, 46, 30, 52, 0.9)}>
+      <footer className="s-footer" data-spot data-sx="64" data-sy="56" style={spot(64, 56, 28, 56, 0.85)}>
         <div className="s-footer-bg" data-footer-bg />
         <i className="s-flash" />
         <h2 className="s-h1" data-split-scroll>Come and watch me handle a snow day at Sundance in Boulder.</h2>
