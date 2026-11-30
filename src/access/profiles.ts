@@ -149,4 +149,4 @@ export function lookupForCode(f: Festival, kind: ProfileKind, name: string, emai
 }
 
 /** The sample festival's people shown first (the demo, and any code in the demo): each has a full first day. */
-export const DEMO_PEOPLE = ['Tom', 'Tova Jessop', 'Bright Booth AV', 'Jane Whitaker', 'Mira Galloway'];
+export const DEMO_PEOPLE = ['Russell', 'Tova Jessop', 'Bright Booth AV', 'Michelle Whitaker', 'Mira Galloway'];

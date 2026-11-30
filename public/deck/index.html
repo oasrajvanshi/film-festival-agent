@@ -109,9 +109,9 @@
   .per .name { font-family: var(--f-word); font-size: 104px; line-height: .85; color: #f1ece2; }
   .per .role { font-family: var(--f-mono); font-size: 23px; color: var(--amber-2); margin-top: 14px; }
   .per .need { font-size: 30px; line-height: 1.35; color: var(--text); margin-top: 22px; max-width: 13ch; }
-  .per.jane { left: 90px; width: 700px; } .per.jane img { left: 0; } .per.jane .txt { left: 290px; }
-  .per.tom { right: 90px; width: 700px; } .per.tom img { right: 0; } .per.tom .txt { right: 290px; text-align: right; }
-  .per.tom .need { margin-left: auto; }
+  .per.michelle { left: 90px; width: 700px; } .per.michelle img { left: 0; } .per.michelle .txt { left: 290px; }
+  .per.russell { right: 90px; width: 700px; } .per.russell img { right: 0; } .per.russell .txt { right: 290px; text-align: right; }
+  .per.russell .need { margin-left: auto; }
   .both { position: absolute; right: 120px; top: 110px; font-family: var(--f-mono); font-size: 24px; color: var(--muted); }
 
   /* 4 · Sundance: borrowing the festival's 2027 look, a black wordmark box and flat colour tiles */
@@ -297,7 +297,7 @@
   .demo .who-fig { flex: none; margin: 0 -6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .demo .who-fig img { height: 290px; width: auto; filter: drop-shadow(0 16px 18px rgba(20, 15, 15, .16)); }
   .demo .who-fig .label { white-space: nowrap; font-size: 17px; }
-  .per .name { color: var(--cream); }
+  .per .name { color: var(--cream); font-size: 80px; }
   .s-live { padding-right: 96px; padding-bottom: 64px; }
   .demo .mac { align-self: stretch; }
   .phone .body { box-shadow: 0 0 0 2px #2a2a2a, 0 30px 60px rgba(20, 15, 15, .3); }
@@ -338,6 +338,42 @@
   @media (prefers-reduced-motion: reduce) { .ms img, .reel .film > div { animation: none; } }
   .s-cover .cover-frame { position: absolute; inset: 0; width: 1600px; height: 900px; border: 0; background: #1d1511; }
   .s-cover .who { z-index: 2; color: rgba(239, 229, 211, .7); }
+
+  /* ===== Devices for the live demo: MacBook, iPad and iPhone shells, lit from above ===== */
+  .demo { align-items: center; justify-content: center; gap: 26px; }
+  .demo .who-fig { align-self: flex-end; }
+  .dev-view { position: relative; overflow: hidden; background: #fff; }
+  .dev-view iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+  .macbook { flex: none; width: 1080px; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 34px 40px rgba(0, 0, 0, .5)); }
+  .macbook .lid { width: 980px; padding: 5px; border-radius: 24px 24px 8px 8px; background: linear-gradient(180deg, #e3e4e7, #a9abb0 60%, #8e9095); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(0, 0, 0, .25); }
+  .macbook .bezel { position: relative; padding: 16px 15px 22px; border-radius: 20px 20px 5px 5px; background: #050506; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+  .macbook .notch { position: absolute; left: 50%; top: 0; z-index: 2; width: 150px; height: 24px; transform: translateX(-50%); border-radius: 0 0 11px 11px; background: #050506; }
+  .macbook .notch::after { content: ""; position: absolute; left: 50%; top: 8px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3b4a63, #0b0f17 70%); }
+  .macbook .dev-view { aspect-ratio: 16 / 10; border-radius: 8px 8px 2px 2px; }
+  .macbook .hinge { width: 900px; height: 7px; background: linear-gradient(180deg, #1b1c1f, #4a4b50); border-radius: 0 0 3px 3px; }
+  .macbook .base { position: relative; width: 1080px; height: 22px; margin-top: -1px; clip-path: polygon(3.5% 0, 96.5% 0, 100% 55%, 99.4% 100%, .6% 100%, 0 55%);
+    background: linear-gradient(180deg, #f1f2f4 0%, #c9cbd0 38%, #9fa1a7 62%, #6e7076 100%); }
+  .macbook .lip { position: absolute; left: 50%; top: 0; width: 170px; height: 8px; transform: translateX(-50%); border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #7f8187, #b9bbc0); }
+  .ipad { position: relative; flex: none; width: 700px; padding: 5px; border-radius: 36px; background: linear-gradient(140deg, #eceef0, #a7a9ae 40%, #d3d5d9 62%, #8b8d92); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(0, 0, 0, .25), 0 34px 60px rgba(0, 0, 0, .5); }
+  .ipad::before { content: ""; position: absolute; top: -3.5px; right: 90px; width: 54px; height: 5px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #8b8d92, #e3e4e7, #8b8d92); }
+  .ipad::after { content: ""; position: absolute; top: -3.5px; left: 110px; width: 40px; height: 5px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #8b8d92, #e3e4e7, #8b8d92); box-shadow: 52px 0 0 #b9bbc0; }
+  .ipad .bezel { position: relative; padding: 18px; border-radius: 31px; background: #050506; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+  .ipad .bezel::before { content: ""; position: absolute; left: 50%; top: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3b4a63, #0b0f17 70%); }
+  .ipad .screen { position: relative; aspect-ratio: 1194 / 834; border-radius: 14px; overflow: hidden; background: #120b09; }
+  .ipad .screen .dev-view { position: absolute; left: 0; right: 0; bottom: 0; top: 24px; }
+  .ipad .sbar { position: absolute; inset: 0 0 auto 0; height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; color: #f5efe9; background: #120b09; font: 600 12.5px/1 -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  .ipad .sbar .ic { display: flex; gap: 5px; align-items: center; } .ipad .sbar svg { display: block; fill: currentColor; }
+  .ipad .screen.light .sbar { background: #fff; color: #111; }
+  .phone { position: relative; }
+  .phone .body { padding: 5.5px; border: 3.5px solid transparent; background: linear-gradient(#050505, #050505) padding-box, linear-gradient(135deg, #b4b0aa, #4a4845 22%, #1d1d1e 50%, #4a4845 78%, #c2beb8) border-box;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 0 1px rgba(0, 0, 0, .6), 0 34px 60px rgba(0, 0, 0, .5); }
+  .phone::before { content: ""; position: absolute; left: -3px; top: 150px; width: 4px; height: 52px; border-radius: 3px 0 0 3px; background: linear-gradient(180deg, #4a4845, #b4b0aa, #4a4845); box-shadow: 0 66px 0 #6d6a66; }
+  .phone::after { content: ""; position: absolute; right: -3px; top: 190px; width: 4px; height: 84px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #4a4845, #b4b0aa, #4a4845); }
+  .phone .screen::after, .ipad .screen::after, .macbook .bezel::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, .07), transparent 34%); }
+
+  /* the cartoon hand is the pointer on the live-demo slides */
+  body.hand, body.hand * { cursor: url(/deck/hand.svg) 18 3, pointer !important; }
+  body.hand *:active { cursor: url(/deck/hand-press.svg) 18 5, pointer !important; }
 </style>
 </head>
 <body>
@@ -384,15 +420,15 @@
   <section class="slide s-per" data-title="Two personas">
     <div class="bgimg" style="background-image:url(/hl/ev/f-02.jpg)"></div>
     <div class="floor"></div>
-    <h2 class="rise" style="--d:1">Meet Jane and Tom.</h2>
+    <h2 class="rise" style="--d:1">Meet Michelle and Russell.</h2>
     <span class="both rise" style="--d:1">Both at Sundance 2027</span>
-    <div class="per jane rise" style="--d:2">
-      <img src="/deck/jane.png" alt="Jane, illustrated" />
-      <div class="txt"><div class="name">Jane</div><div class="role">Festival manager</div></div>
+    <div class="per michelle rise" style="--d:2">
+      <img src="/deck/michelle.png" alt="Michelle, illustrated" />
+      <div class="txt"><div class="name">Michelle</div><div class="role">Festival manager</div></div>
     </div>
-    <div class="per tom rise" style="--d:3">
-      <img src="/deck/tom.png" alt="Tom, illustrated" />
-      <div class="txt"><div class="name">Tom</div><div class="role">Attendee</div></div>
+    <div class="per russell rise" style="--d:3">
+      <img src="/deck/russell.png" alt="Russell, illustrated" />
+      <div class="txt"><div class="name">Russell</div><div class="role">Attendee</div></div>
     </div>
   </section>
 
@@ -441,34 +477,32 @@
   </section>
 
   <!-- 7 · Live demo · Oas -->
-  <section class="slide s-live" data-title="Live demo · Jane">
+  <section class="slide s-live" data-title="Live demo · Michelle">
     <div class="row">
       <h2 class="rise" style="font-size:52px">Live demo</h2>
-      <span class="live-dot rise" style="--d:1">Jane, the festival manager, sees what changed</span>
+      <span class="live-dot rise" style="--d:1">Michelle, the festival manager, sees what changed</span>
     </div>
     <div class="demo rise" style="--d:2" data-lve-skip>
-      <div class="mac">
-        <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">Usher · Jane, festival manager</span></div>
-        <div class="mac-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1280" title="Usher for the organizer"></iframe></div>
+      <div class="who-fig"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
+      <div class="macbook">
+        <div class="lid"><div class="bezel"><i class="notch"></i><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1280" title="Usher for the festival manager"></iframe></div></div></div>
+        <div class="hinge"></div>
+        <div class="base"><i class="lip"></i></div>
       </div>
-      <div class="who-fig"><img src="/deck/jane.png" alt="Jane, the festival manager" /><span class="label"><b>Jane</b> · festival manager</span></div>
     </div>
   </section>
-  <section class="slide s-live" data-title="Live demo · Jane and Tom">
+  <section class="slide s-live" data-title="Live demo · Michelle and Russell">
     <div class="row">
       <h2 class="rise" style="font-size:52px">Live demo</h2>
-      <span class="live-dot rise" style="--d:1">Jane approves, Tom's phone updates</span>
+      <span class="live-dot rise" style="--d:1">Michelle approves, Russell's phone updates</span>
     </div>
     <div class="demo rise" style="--d:2" data-lve-skip>
-      <div class="who-fig"><img src="/deck/jane.png" alt="Jane, the festival manager" /><span class="label"><b>Jane</b> · festival manager</span></div>
-      <div class="mac">
-        <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">Usher · Jane, festival manager</span></div>
-        <div class="mac-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1280" title="Usher for the organizer"></iframe></div>
-      </div>
+      <div class="who-fig"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
+      <div class="ipad"><div class="bezel"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div></div>
       <div class="phone">
-        <div class="body"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=attendee" data-w="402" title="Usher on Tom's phone"></iframe></div></div>
+        <div class="body"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=attendee" data-w="402" title="Usher on Russell's phone"></iframe></div></div>
         </div>
-      <div class="who-fig"><img src="/deck/tom.png" alt="Tom, an attendee" /><span class="label"><b>Tom</b> · attendee</span></div>
+      <div class="who-fig"><img src="/deck/russell.png" alt="Russell, an attendee" /><span class="label"><b>Russell</b> · attendee</span></div>
     </div>
   </section>
 
@@ -598,11 +632,11 @@
   // Slide 6 (onboarding showcase) starts empty every time the deck opens (and the old slide-7 space is cleared); slide 7 keeps its own space.
   try { Object.keys(localStorage).filter(k => k.startsWith('onboard:') || k.startsWith('live:')).forEach(k => localStorage.removeItem(k)); } catch {}
   // The status bar follows the phone app's light / dark theme.
-  const phoneTheme = () => { let t = 'light'; try { t = localStorage.getItem('show:usher-theme-v2') || 'light'; } catch {} document.querySelectorAll('.phone .screen').forEach(s => s.classList.toggle('light', t === 'light')); };
+  const phoneTheme = () => { let t = 'light'; try { t = localStorage.getItem('show:usher-theme-v2') || 'light'; } catch {} document.querySelectorAll('.phone .screen, .ipad .screen').forEach(s => s.classList.toggle('light', t === 'light')); };
   phoneTheme();
   window.addEventListener('storage', e => { if (e.key === 'show:usher-theme-v2') phoneTheme(); });
   setInterval(phoneTheme, 1000);
-  const scaleFrames = () => document.querySelectorAll('.mac iframe[data-src]').forEach(f => {
+  const scaleFrames = () => document.querySelectorAll('.mac iframe[data-src], .dev-view iframe[data-src]').forEach(f => {
     const box = f.parentElement; const w = Number(f.dataset.w);
     const s = box.clientWidth / w;
     f.style.width = `${w}px`; f.style.height = `${box.clientHeight / s}px`; f.style.transform = `scale(${s})`;
@@ -613,6 +647,7 @@
     slides[cur].querySelectorAll('iframe[data-cover]').forEach(f => { f.src = f.dataset.cover; });
     slides[cur].querySelectorAll('iframe[data-src]').forEach(f => { if (!f.src) f.src = f.dataset.src; });
     requestAnimationFrame(scaleFrames);
+    document.body.classList.toggle('hand', slides[cur].classList.contains('s-live'));
     document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
     document.getElementById('bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
     try { history.replaceState(null, '', `#${cur + 1}`); } catch {}
@@ -627,6 +662,12 @@
     if (e.key === 'End') show(slides.length - 1);
   };
   addEventListener('keydown', onKey);
+  // Inside the demo apps too (same site): a style that turns every pointer into the hand, put back if the app drops it.
+  const HAND_CSS = 'html, html * { cursor: url(/deck/hand.svg) 18 3, pointer !important; } html *:active { cursor: url(/deck/hand-press.svg) 18 5, pointer !important; }';
+  const handIn = f => { try { const d = f.contentDocument; if (d && d.documentElement && !d.getElementById('deck-hand')) { const st = d.createElement('style'); st.id = 'deck-hand'; st.textContent = HAND_CSS; (d.head || d.documentElement).appendChild(st); } } catch {} };
+  const demoFrames = [...document.querySelectorAll('.s-live iframe[data-src]')];
+  demoFrames.forEach(f => f.addEventListener('load', () => handIn(f)));
+  setInterval(() => demoFrames.forEach(handIn), 1000);
   // The embedded app and landing page are on the same site: a clicker or arrow key works even when they have focus.
   document.querySelectorAll('iframe[data-src]').forEach(f => f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', onKey); } catch {} }));
   document.getElementById('prev').onclick = () => show(cur - 1);

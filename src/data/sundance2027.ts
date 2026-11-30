@@ -186,9 +186,9 @@ export const SCENARIOS = {
     chautauqua: 'Open Chautauqua\'s doors 15 min early (its line is outdoors)',
   },
   /** The demo attendee and staff member, shown first in the profile switcher. */
-  demoPeople: ['Tom', 'Tova Jessop'],
+  demoPeople: ['Russell', 'Tova Jessop'],
   /** The festival manager who signs in to the organizer view. */
-  organizer: 'Jane Whitaker',
+  organizer: 'Michelle Whitaker',
   /** Awards are announced Fri Jan 29 (venue not announced; the demo uses Macky). */
   awardsVenue: 'v-macky', awardsDay: 9 as DayNumber,
 };
