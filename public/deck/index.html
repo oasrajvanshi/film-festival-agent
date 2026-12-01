@@ -500,6 +500,9 @@
   .live.solo .phone { transform: translateX(560px); opacity: 0; transition-delay: 0s; }
   .live.solo .russ { transition-delay: 0s; } .live.duo .russ { transition: left var(--t) var(--e) .4s, opacity .7s var(--e) .4s; }
   .live.snap *, .live.snap *::before, .live.snap *::after { transition: none !important; }
+  /* clicks always reach the apps: nothing drawn around the screens takes the pointer */
+  .live .who-fig, .live .sbar, .live .notch, .live .kb, .live .phone .body::before { pointer-events: none; }
+  .live.on iframe { pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -847,7 +850,7 @@
       const b = e.target.closest && e.target.closest('button');
       if (!b || !/^\s*Approve/i.test(b.textContent) || slides[cur] !== liveSlides[0]) return;
       clearTimeout(approveTimer);
-      approveTimer = setTimeout(() => { if (slides[cur] === liveSlides[0]) show(cur + 1); }, 1400);
+      approveTimer = setTimeout(() => { if (slides[cur] === liveSlides[0]) show(cur + 1); }, 1000);
     }, true);
   } catch {} };
   liveFrames[0].addEventListener('load', hookApprove); setInterval(hookApprove, 1000);
