@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Usher · Presentation</title>
-<link rel="preload" as="image" href="/deck/hand@2x.png" />
-<link rel="preload" as="image" href="/deck/hand.png" />
+<link rel="preload" as="image" href="/deck/hand-32@2x.png" />
+<link rel="preload" as="image" href="/deck/hand-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=DM+Mono:wght@400;500&family=Limelight&display=swap" />
@@ -390,7 +390,7 @@
   .phone .screen::after, .ipad .screen::after, .macbook .bezel::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, .07), transparent 34%); }
 
   /* the cartoon hand is the pointer on the live-demo slides */
-  html.hand, html.hand * { cursor: url(/deck/hand.png) 18 3, pointer !important; cursor: image-set(url(/deck/hand.png) 1x, url(/deck/hand@2x.png) 2x) 18 3, pointer !important; }
+  html.hand, html.hand * { cursor: url(/deck/hand-32.png) 12 2, pointer !important; cursor: image-set(url(/deck/hand-32.png) 1x, url(/deck/hand-32@2x.png) 2x) 12 2, pointer !important; }
 
   /* ===== Team edits (Oas, David) ===== */
   .per .line { margin: 14px 0 0; font-size: 21px; line-height: 1.4; color: var(--text); max-width: 21ch; text-wrap: pretty; }
@@ -449,9 +449,61 @@
   .dbbtn > button { border-left: 1px solid rgba(227, 183, 132, .4); color: var(--cream); }
   .dbbtn > a:hover, .dbbtn > button:hover { background: rgba(201, 152, 99, .14); }
   .dbbtn > button.done { color: #7ee08a; }
+
+  /* ===== Phones: no grain layer, no double-tap zoom, bigger arrows, and a hint to turn the phone ===== */
+  html.touch body::after { display: none; }
+  html.touch, html.touch body { touch-action: manipulation; overscroll-behavior: none; }
+  html.touch .nav { right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+  html.touch .nav button { width: 44px; height: 44px; font-size: 20px; }
+  html.touch .ms img, html.touch .net-hub .ring, html.touch .fl-line, html.touch .net-line { animation: none; }
+  .turn { display: none; }
+  html.touch.portrait .turn { display: flex; position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 85; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(18, 11, 9, .86); border: 1px solid rgba(239, 229, 211, .2); color: var(--cream); font: 500 14px/1.2 var(--f-ui); white-space: nowrap; pointer-events: none; }
+  /* the stage sits in a fixed, clipped frame so its 1600px box never widens the page (phones would zoom out) */
+  .view { position: fixed; inset: 0; overflow: hidden; }
+
+  /* ===== Live demo: one shared set of devices over both live slides =====
+     .solo: Michelle beside a MacBook. .duo: the MacBook has become an iPad on the left, Russell's phone beside it.
+     The manager app is one page in one frame, so nothing reloads and every change carries over. */
+  .live { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
+  .live.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s cubic-bezier(.2, .8, .2, 1) .15s; }
+  .live { --e: cubic-bezier(.65, 0, .35, 1); --t: 1.1s; }
+  .live .who-fig { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); transition: left var(--t) var(--e), bottom var(--t) var(--e), opacity .6s var(--e); }
+  .live .who-fig img { width: auto; filter: drop-shadow(0 16px 18px rgba(20, 15, 15, .16)); transition: height var(--t) var(--e); }
+  .live .who-fig .label { text-align: center; line-height: 1.25; white-space: nowrap; font-size: 17px; transition: font-size var(--t) var(--e); }
+  .live .who-fig .label b { display: block; }
+  .live .mich { left: 320px; bottom: 40px; } .live .mich img { height: 600px; } .live .mich .label { font-size: 19px; }
+  .live.duo .mich { left: 146px; bottom: 64px; } .live.duo .mich img { height: 290px; } .live.duo .mich .label { font-size: 17px; }
+  .live .russ { left: 1428px; bottom: 65px; } .live .russ img { height: 290px; }
+  .live.solo .russ { left: 1760px; opacity: 0; }
+  /* the device: a MacBook lid that becomes an iPad */
+  .live .dev { position: absolute; margin: 0; left: 217px; top: 193px; width: 800px; transition: left var(--t) var(--e), top var(--t) var(--e), width var(--t) var(--e), border-radius var(--t) var(--e), padding var(--t) var(--e); }
+  .live .dev .bezel { transition: padding var(--t) var(--e), border-radius var(--t) var(--e); }
+  .live .dev .screen { aspect-ratio: auto; height: 527px; transition: height var(--t) var(--e), border-radius var(--t) var(--e); }
+  .live .dev .screen .dev-view { transition: top var(--t) var(--e); }
+  .live .dev .sbar { transition: opacity .5s var(--e); }
+  .live .dev::before, .live .dev::after, .live .dev .bezel::before { transition: opacity .5s var(--e); }
+  .live .dev .notch { position: absolute; left: 50%; top: 0; z-index: 4; width: 150px; height: 24px; transform: translateX(-50%); border-radius: 0 0 11px 11px; background: #050506; opacity: 0; transition: opacity .4s var(--e); }
+  .live .dev .kb { position: absolute; left: -5.5%; right: -5.5%; top: 100%; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; transition: opacity .5s var(--e), transform var(--t) var(--e); }
+  .live .dev .kb .hinge { width: 91%; height: 7px; background: linear-gradient(180deg, #1b1c1f, #4a4b50); border-radius: 0 0 3px 3px; }
+  .live .dev .kb .base { position: relative; width: 100%; height: 22px; margin-top: -1px; clip-path: polygon(3.5% 0, 96.5% 0, 100% 55%, 99.4% 100%, .6% 100%, 0 55%); background: linear-gradient(180deg, #f1f2f4 0%, #c9cbd0 38%, #9fa1a7 62%, #6e7076 100%); }
+  .live .dev .kb .lip { position: absolute; left: 50%; top: 0; width: 170px; height: 8px; transform: translateX(-50%); border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #7f8187, #b9bbc0); }
+  .live.duo .dev .kb { opacity: 0; transform: scaleX(.86) scaleY(0); }
+  .live.solo .dev { left: 545px; top: 210px; width: 900px; border-radius: 24px 24px 8px 8px; }
+  .live.solo .dev .bezel { padding: 16px 15px 22px; border-radius: 20px 20px 5px 5px; }
+  .live.solo .dev .screen { height: 537px; border-radius: 8px 8px 2px 2px; }
+  .live.solo .dev .screen .dev-view { top: 0; }
+  .live.solo .dev .sbar, .live.solo .dev::before, .live.solo .dev::after, .live.solo .dev .bezel::before { opacity: 0; }
+  .live.solo .dev .notch { opacity: 1; }
+  /* the phone comes in from the right once the MacBook has started to move */
+  /* zoom scales left/top too: these land at 1079, 187 */
+  .live .phone { position: absolute; left: 1226px; top: 212.5px; zoom: .88; transition: transform var(--t) var(--e) .3s, opacity .7s var(--e) .3s; }
+  .live.solo .phone { transform: translateX(560px); opacity: 0; transition-delay: 0s; }
+  .live.solo .russ { transition-delay: 0s; } .live.duo .russ { transition: left var(--t) var(--e) .4s, opacity .7s var(--e) .4s; }
+  .live.snap *, .live.snap *::before, .live.snap *::after { transition: none !important; }
 </style>
 </head>
 <body>
+<div class="view">
 <div class="stage" id="stage">
 
   <!-- 1 · Opening up · Oas -->
@@ -565,23 +617,11 @@
       <h2 class="rise" style="font-size:52px">Live demo</h2>
       <span class="live-dot rise" style="--d:1">Michelle, the festival manager, sees what changed</span>
     </div>
-    <div class="demo solo rise" style="--d:2" data-lve-skip>
-      <div class="who-fig"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
-      <div class="ipad big"><div class="bezel"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div></div>
-    </div>
   </section>
   <section class="slide s-live" data-title="Live demo · Michelle and Russell">
     <div class="row">
       <h2 class="rise" style="font-size:52px">Live demo</h2>
       <span class="live-dot rise" style="--d:1">Michelle approves, Russell's phone updates</span>
-    </div>
-    <div class="demo rise" style="--d:2" data-lve-skip>
-      <div class="who-fig"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
-      <div class="ipad"><div class="bezel"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div></div>
-      <div class="phone">
-        <div class="body"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=attendee" data-w="402" title="Usher on Russell's phone"></iframe></div></div>
-        </div>
-      <div class="who-fig"><img src="/deck/russell.png" alt="Russell, an attendee" /><span class="label"><b>Russell</b> · attendee</span></div>
     </div>
   </section>
 
@@ -721,14 +761,32 @@
       <span class="ms" style="left:1000px;bottom:0;width:180px;--bd:.3s"><img src="/mascot/ask.webp" alt="" /></span>
     </div>
   </section>
+
+  <!-- Live demo devices, shared by both live-demo slides: one manager app (the same page on both), so every change carries over.
+       Slide 1: a MacBook. After Approve, it turns into an iPad, slides left, and Russell's phone comes in. -->
+  <div class="live solo" id="live" data-lve-skip>
+    <div class="who-fig mich"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
+    <div class="ipad dev"><div class="bezel"><span class="notch" aria-hidden="true"></span><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div><div class="kb" aria-hidden="true"><div class="hinge"></div><div class="base"><span class="lip"></span></div></div></div>
+    <div class="phone">
+        <div class="body"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=attendee" data-w="402" title="Usher on Russell's phone"></iframe></div></div>
+        </div>
+    <div class="who-fig russ"><img src="/deck/russell.png" alt="Russell, an attendee" /><span class="label"><b>Russell</b> · attendee</span></div>
+  </div>
 </div>
 
+</div>
 <div class="nav" data-lve-skip><span id="count">1 / 14</span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
 <div class="bar" id="bar"></div>
+<div class="turn" aria-hidden="true">Turn your phone sideways for a bigger view</div>
 
 <script>
   // Fit the 1600 x 900 stage to the window.
   const stage = document.getElementById('stage');
+  // Phones and tablets: lighter pages and swiping between slides.
+  const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
+  if (PHONE) document.documentElement.classList.add('touch');
+  const orient = () => document.documentElement.classList.toggle('portrait', innerHeight > innerWidth);
+  orient(); addEventListener('resize', orient);
   const fit = () => { const s = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%, -50%) scale(${s})`; };
   addEventListener('resize', fit); fit();
 
@@ -751,16 +809,48 @@
     const prev = cur;
     cur = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+    if (PHONE) slides.forEach((sl, k) => { if (k !== cur) sl.querySelectorAll('iframe[data-src], iframe[data-cover]').forEach(f => { if (f.getAttribute('src')) f.removeAttribute('src'); }); });
     slides[cur].querySelectorAll('iframe[data-cover]').forEach(f => { f.src = f.dataset.cover; });
     slides[cur].querySelectorAll('iframe[data-src]').forEach(f => { if (!f.src) f.src = f.dataset.src; });
     requestAnimationFrame(scaleFrames);
     document.documentElement.classList.toggle('hand', slides[cur].classList.contains('s-live'));
+    liveSet(prev);
     if (anim) { if (slides[cur] === anim) animEnter(prev > cur); else if (animVideo) animVideo.pause(); }
     document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
     document.getElementById('bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
     try { history.replaceState(null, '', `#${cur + 1}`); } catch {}
   };
   addEventListener('resize', scaleFrames);
+
+  // Live demo: the devices are one shared layer over both live slides (see .live). Moving between the two
+  // turns the MacBook into an iPad and brings in Russell's phone; arriving from any other slide just fades it in.
+  const live = document.getElementById('live');
+  const liveSlides = slides.filter(s => s.classList.contains('s-live'));
+  const liveFrames = [...live.querySelectorAll('iframe[data-src]')];
+  const liveSet = prev => {
+    const on = liveSlides.includes(slides[cur]);
+    const wasOn = liveSlides.includes(slides[prev]) && prev !== cur;
+    if (!on) { live.classList.remove('on'); return; }
+    if (!wasOn) live.classList.add('snap');
+    const duo = slides[cur] === liveSlides[1];
+    live.classList.toggle('duo', duo); live.classList.toggle('solo', !duo);
+    live.classList.add('on');
+    liveFrames.forEach(f => { if (!f.getAttribute('src')) f.src = f.dataset.src; });
+    void live.offsetWidth; live.classList.remove('snap');
+    const t0 = performance.now(); const loop = () => { scaleFrames(); if (performance.now() - t0 < 1700) requestAnimationFrame(loop); }; loop();
+  };
+  // Once Michelle presses Approve on the MacBook, the deck moves on by itself while Usher keeps working.
+  let approveTimer = null;
+  const hookApprove = () => { try {
+    const d = liveFrames[0].contentDocument; if (!d || d.__deckApprove) return; d.__deckApprove = true;
+    d.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('button');
+      if (!b || !/^\s*Approve/i.test(b.textContent) || slides[cur] !== liveSlides[0]) return;
+      clearTimeout(approveTimer);
+      approveTimer = setTimeout(() => { if (slides[cur] === liveSlides[0]) show(cur + 1); }, 1400);
+    }, true);
+  } catch {} };
+  liveFrames[0].addEventListener('load', hookApprove); setInterval(hookApprove, 1000);
 
   // Animatic slide: plays /deck/animatic.mp4 when it exists; otherwise (or after pressing V) the staged frames,
   // which the presenter steps through with the same keys as the slides, so the pacing stays in the room.
@@ -805,6 +895,17 @@
     if (e.key === 'End') show(slides.length - 1);
   };
   addEventListener('keydown', onKey);
+  // Swipe left or right to change slide (on the slide itself; inside an embedded app the app keeps the touch).
+  let tx = null, ty = 0;
+  addEventListener('touchstart', e => { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
+  addEventListener('touchend', e => {
+    if (tx === null) return; const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const k = dx < 0 ? 'ArrowRight' : 'ArrowLeft';
+    if (animKey({ key: k })) return;
+    show(cur + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
   // Database buttons: open the sheet, or copy its link for onboarding.
   document.querySelectorAll('.dbbtn [data-copy]').forEach(b => b.addEventListener('click', async () => {
     const label = b.querySelector('span');
@@ -814,15 +915,15 @@
   }));
 
   // Inside the demo apps too (same site): a style that turns every pointer into the hand, put back if the app drops it.
-  const HAND_CSS = 'html, html * { cursor: url(/deck/hand.png) 18 3, pointer !important; cursor: image-set(url(/deck/hand.png) 1x, url(/deck/hand@2x.png) 2x) 18 3, pointer !important; }';
+  const HAND_CSS = 'html, html * { cursor: url(/deck/hand-32.png) 12 2, pointer !important; cursor: image-set(url(/deck/hand-32.png) 1x, url(/deck/hand-32@2x.png) 2x) 12 2, pointer !important; }';
   const handIn = f => { try { const d = f.contentDocument; if (d && d.documentElement && !d.getElementById('deck-hand')) { const st = d.createElement('style'); st.id = 'deck-hand'; st.textContent = HAND_CSS; (d.head || d.documentElement).appendChild(st); } } catch {} };
-  const demoFrames = [...document.querySelectorAll('.s-live iframe[data-src]')];
+  const demoFrames = [...document.querySelectorAll('.live iframe[data-src]')];
   demoFrames.forEach(f => f.addEventListener('load', () => handIn(f)));
   setInterval(() => demoFrames.forEach(handIn), 1000);
   // The embedded app and landing page are on the same site: a clicker or arrow key works even when they have focus.
   document.querySelectorAll('iframe[data-src]').forEach(f => f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', onKey); } catch {} }));
-  document.getElementById('prev').onclick = () => show(cur - 1);
-  document.getElementById('next').onclick = () => show(cur + 1);
+  document.getElementById('prev').onclick = () => { if (!animKey({ key: 'ArrowLeft' })) show(cur - 1); };
+  document.getElementById('next').onclick = () => { if (!animKey({ key: 'ArrowRight' })) show(cur + 1); };
   show((Number(location.hash.slice(1)) || 1) - 1);
   addEventListener('hashchange', () => { const n = Number(location.hash.slice(1)); if (n && n - 1 !== cur) show(n - 1); });
 </script>
