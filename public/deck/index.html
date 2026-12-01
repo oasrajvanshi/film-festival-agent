@@ -281,6 +281,9 @@
   .pcol.mid .card { border-color: var(--line-2); }
   .pcol.root .card { background: var(--red-soft); border-color: rgba(196, 56, 47, .4); }
   .pcol.root .lbl { color: var(--red); } .pcol.mid .lbl { color: var(--text); }
+  /* the root cause: one solid velvet red, no see-through tint */
+  .pcol.root .card { background: var(--velvet); border-color: var(--red); }
+  .pcol.root .card p { color: #f6e4d6; }
   .s-per .floor { background: linear-gradient(180deg, rgba(239, 229, 211, 0), rgba(239, 229, 211, .04)); }
   .per img { filter: drop-shadow(0 24px 30px rgba(20, 15, 15, .16)); }
   .s-sun .move em { color: var(--red); }
