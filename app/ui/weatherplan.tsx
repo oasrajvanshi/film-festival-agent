@@ -18,7 +18,7 @@
 // messages. Approving runs the schedule change through the agent's grid
 // edit, so the right people get their new times.
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { remoteLlm, type AgentStore } from './useAgent';
 import { steer, type SteerProblem } from '../../src/agent/steer';
 import { assessWeather, planWeather, scenarioHours, type WeatherRisk } from '../../src/agent/weather';
@@ -141,30 +141,40 @@ export function resetAlerts() { broughtOn = false; writeAlerts([]); }
 export function bringProblems() { broughtOn = true; writeAlerts(DEMO_ALERTS.map(a => ({ ...a }))); }
 
 /**
- * Demo control, with no button on screen: press P on the dashboard to bring the three problems in,
- * and P again to calm things down.
+ * Demo control: the "Bring on the problems" button, always in the bottom-left corner of Overview.
+ * It brings the three problems in, or calms things down. The P key does the same.
  */
 export function ProblemTrigger({ s }: { s: AgentStore }) {
   const [alerts] = useAlerts();
   const live = alerts.some(a => a.status === 'open');
-  const busy = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const toggle = useCallback(async () => {
+    if (busyRef.current) return;
+    if (live) { resetAlerts(); return; }
+    // Every run starts from the untouched schedule, so a rehearsal never leaves the real demo half-applied.
+    busyRef.current = true; setBusy(true);
+    try { await s.reset(); } catch { /* still bring the problems on */ } finally { busyRef.current = false; setBusy(false); }
+    bringProblems(); logProblems(s); s.commit();
+  }, [live, s]);
   useEffect(() => {
-    const onKey = async (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'p' && e.key !== 'P') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if (busy.current) return;
-      if (live) { resetAlerts(); return; }
-      // Every run starts from the untouched schedule, so a rehearsal never leaves the real demo half-applied.
-      busy.current = true;
-      try { await s.reset(); } catch { /* still bring the problems on */ } finally { busy.current = false; }
-      bringProblems(); logProblems(s); s.commit();
+      void toggle();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [live, s]);
-  return null;
+  }, [toggle]);
+  return (
+    <div className="problem-trigger" data-lve-skip>
+      <button disabled={busy} onClick={() => void toggle()}>
+        <Icon name={live ? 'check' : 'bolt'} size={14} /> {live ? 'Calm things down' : 'Bring on the problems'}
+      </button>
+    </div>
+  );
 }
 export function useAlerts(): [WxAlert[], (list: WxAlert[]) => void] {
   const [list, setList] = useState<WxAlert[]>([]);
