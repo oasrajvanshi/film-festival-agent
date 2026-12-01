@@ -21,6 +21,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Must run before the app: gives each presentation frame its own storage space. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/space.js" />
+        {/* In the deck's live-demo frames (?demoframe=1) the pointer is the deck's cartoon hand from the first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: "if(/[?&]demoframe=1/.test(location.search))document.documentElement.classList.add('deck-hand')" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Usher · Presentation</title>
+<link rel="preload" as="image" href="/deck/hand@2x.png" />
+<link rel="preload" as="image" href="/deck/hand.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=DM+Mono:wght@400;500&family=Limelight&display=swap" />
@@ -319,7 +321,13 @@
   .net-hub text { fill: #f1ece2; }
   .net-hub .ring { stroke: rgba(196, 56, 47, .3); }
   .api-band { border-top-color: var(--line-2); }
-  .api-band img { opacity: .92; } .api-band li.applied img { opacity: .9; }
+  .api-band img { opacity: .92; }
+  .api-band { left: 80px; right: 80px; gap: 28px; }
+  .api-band li.g { gap: 8px; }
+  .api-band li.g img { height: 22px; }
+  .api-band li:not(.g) img { zoom: .72; }
+  .api-band ul { gap: 18px; }
+  .api-band li.g span { font: 600 14.5px/1.1 var(--f-ui); color: var(--cream); white-space: nowrap; opacity: .92; } .api-band li.applied img { opacity: .9; }
   .api-band li.applied em { color: #1a120d; background: var(--red); }
 
   /* evaluation */
@@ -369,6 +377,12 @@
   .s-live .demo { gap: 18px; }
   .s-live .demo .who-fig .label { white-space: normal; width: 118px; text-align: center; line-height: 1.25; }
   .s-live .demo .who-fig .label b { display: block; }
+  /* demo page 1: Michelle two thirds of the slide tall beside a large iPad, her label on one line */
+  .s-live .demo.solo { gap: 34px; }
+  .s-live .demo.solo .who-fig img { height: 600px; }
+  .s-live .demo.solo .who-fig .label { width: auto; white-space: nowrap; font-size: 19px; }
+  .s-live .demo.solo .who-fig .label b { display: inline; }
+  .ipad.big { width: 900px; margin-right: 0; }
   .phone .body { padding: 5.5px; border: 3.5px solid transparent; background: linear-gradient(#050505, #050505) padding-box, linear-gradient(135deg, #b4b0aa, #4a4845 22%, #1d1d1e 50%, #4a4845 78%, #c2beb8) border-box;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 0 1px rgba(0, 0, 0, .6), 0 34px 60px rgba(0, 0, 0, .5); }
   .phone::before { content: ""; position: absolute; left: -3px; top: 150px; width: 4px; height: 52px; border-radius: 3px 0 0 3px; background: linear-gradient(180deg, #4a4845, #b4b0aa, #4a4845); box-shadow: 0 66px 0 #6d6a66; }
@@ -376,8 +390,46 @@
   .phone .screen::after, .ipad .screen::after, .macbook .bezel::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, .07), transparent 34%); }
 
   /* the cartoon hand is the pointer on the live-demo slides */
-  body.hand, body.hand * { cursor: url(/deck/hand.svg) 18 3, pointer !important; }
-  body.hand *:active { cursor: url(/deck/hand-press.svg) 18 5, pointer !important; }
+  html.hand, html.hand * { cursor: url(/deck/hand.png) 18 3, pointer !important; cursor: image-set(url(/deck/hand.png) 1x, url(/deck/hand@2x.png) 2x) 18 3, pointer !important; }
+
+  /* ===== Team edits (Oas, David) ===== */
+  .per .line { margin: 14px 0 0; font-size: 21px; line-height: 1.4; color: var(--text); max-width: 21ch; text-wrap: pretty; }
+  .per.russell .line { margin-left: auto; max-width: 24ch; }
+  .s-sun .src { margin: -12px 0 0; font-family: var(--f-mono); font-size: 15px; color: var(--muted); }
+  .emerg.one { grid-template-columns: 1fr; }
+  .emerg.one .ecard { min-height: 0; }
+  .emerg.one .ecard p { max-width: 44ch; font-size: 23px; }
+  .s-emerg .ms { right: 130px; }
+  .dbbtn { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; font: 500 18px/1 var(--f-mono); color: var(--amber-2); text-decoration: none; padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(227, 183, 132, .55); background: rgba(201, 152, 99, .08); transition: background .2s, border-color .2s; }
+  .dbbtn:hover { background: rgba(201, 152, 99, .18); border-color: var(--amber-2); }
+  .dbbtn svg { width: 16px; height: 16px; }
+  .s-prod .row { align-items: center; justify-content: flex-start; }
+  .s-prod .row .dbbtn { margin-left: 6px; }
+  /* evaluation as the proposal's table */
+  .s-eval { padding: 70px 110px 60px; }
+  .s-eval .ev-head { align-items: flex-end; gap: 40px; }
+  .s-eval h2 { font-size: 46px; margin-top: 4px; }
+  .ev-table { margin-top: 38px; display: grid; gap: 12px; }
+  .ev-row { display: grid; grid-template-columns: 1.05fr 1.5fr .95fr .55fr; gap: 28px; align-items: center; padding: 20px 26px; border-radius: 18px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .55); font-size: 21px; line-height: 1.35; color: var(--text); }
+  .ev-row b { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.15; color: var(--cream); }
+  .ev-row .mark { color: var(--cream); }
+  .ev-row .res { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 19px; color: #7ee08a; white-space: nowrap; }
+  .ev-row .res i { width: 22px; height: 22px; border-radius: 50%; flex: none; background: rgba(63, 185, 80, .18) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 8.4 6.8 11 12 5.4' fill='none' stroke='%237ee08a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 15px no-repeat; }
+  .ev-th { background: none; border-color: transparent; padding-top: 0; padding-bottom: 4px; font-family: var(--f-mono); font-size: 17px; color: var(--amber-2); }
+  .ev-foot { margin: auto 0 0; padding-top: 26px; font-size: 19px; line-height: 1.5; color: var(--muted); max-width: 92ch; }
+  /* animatic: full-screen frames with a slow push-in; the presenter steps through them */
+  .s-anim { padding: 0; background: #fff; }
+  .anim-stage, .anim-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .anim-video { object-fit: cover; background: #000; display: none; }
+  .s-anim.video .anim-video { display: block; } .s-anim.video .anim-stage, .s-anim.video .anim-dots { display: none; }
+  .af { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s ease; overflow: hidden; }
+  .af img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.0); transition: transform 9s linear; }
+  .af.on { opacity: 1; } .af.on img { transform: scale(1.06); }
+  .anim-tag { position: absolute; left: 0; right: 0; bottom: 70px; margin: 0; text-align: center; font-family: var(--f-display); font-weight: 800; font-size: 46px; line-height: 1.2; color: #141111; opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s ease; }
+  .anim-tag.on { opacity: 1; transform: none; }
+  .anim-dots { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 8px; }
+  .anim-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(20, 17, 17, .18); transition: background .3s; }
+  .anim-dots i.on { background: rgba(20, 17, 17, .6); }
 </style>
 </head>
 <body>
@@ -428,11 +480,11 @@
     <span class="both rise" style="--d:1">Both at Sundance 2027</span>
     <div class="per michelle rise" style="--d:2">
       <img src="/deck/michelle.png" alt="Michelle, illustrated" />
-      <div class="txt"><div class="name">Michelle</div><div class="role">Festival manager</div></div>
+      <div class="txt"><div class="name">Michelle</div><div class="role">Festival manager</div><p class="line">Runs the day from a tablet.</p></div>
     </div>
     <div class="per russell rise" style="--d:3">
       <img src="/deck/russell.png" alt="Russell, illustrated" />
-      <div class="txt"><div class="name">Russell</div><div class="role">Attendee</div></div>
+      <div class="txt"><div class="name">Russell</div><div class="role">Attendee</div><p class="line">A 27-year-old filmmaker at his first Sundance. Full pass with priority entry, looking for his producing partner.</p></div>
     </div>
   </section>
 
@@ -447,6 +499,7 @@
         <div class="tile b rise" style="--d:5"><b>100+</b><span>films</span></div>
         <div class="tile g rise" style="--d:6"><b>85k</b><span>visitors</span></div>
       </div>
+      <p class="src rise" style="--d:7">Source: to be confirmed</p>
     </div>
     <div class="mac rise" style="--d:2" data-lve-skip>
       <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">festival.sundance.org/media/maps</span></div>
@@ -460,18 +513,25 @@
     <span class="ms rise" style="--d:2"><img src="/mascot/headsup.webp" alt="" /></span>
     <p class="kicker rise">Then</p>
     <h2 class="rise" style="--d:1">Something goes wrong.</h2>
-    <div class="emerg">
-      <div class="ecard rise" style="--d:2"><div class="ph" style="background-image:url(/deck/scene-snow.jpg)"></div><span class="pulse"></span>
-        <span class="when">Saturday · 1:00 to 7:00 pm</span><b>Snow</b><p>6 to 9 inches on the busiest day. 28 screenings, 70 plans.</p></div>
-      <div class="ecard rise" style="--d:3"><div class="ph" style="background-image:url(/deck/scene-flight.jpg);background-position:40% 50%"></div><span class="pulse"></span>
-        <span class="when">Friday · 2:00 pm</span><b>A key producer can't make it</b><p>Her flight is cancelled. A talk and a premiere are waiting.</p></div>
+    <div class="emerg one">
+      <div class="ecard rise" style="--d:2"><div class="ph" style="background-image:url(/deck/scene-blackout.jpg);background-position:50% 78%"></div><span class="pulse"></span>
+        <span class="when">Saturday, January 23</span><b>A localized blackout</b><p>A blown fuse takes two festival venues offline, and every screening there has to move.</p></div>
     </div>
+  </section>
+  <!-- 6 · Animatic · David: the recorded video if /deck/animatic.mp4 exists, otherwise the staged frames (V switches) -->
+  <section class="slide s-anim" data-title="Animatic">
+    <div class="anim-stage" data-lve-skip><figure class="af" data-step="0"><img src="/deck/animatic/frame-1.webp" alt="" /></figure><figure class="af" data-step="1"><img src="/deck/animatic/frame-2.webp" alt="" /></figure><figure class="af" data-step="2"><img src="/deck/animatic/frame-3.webp" alt="" /></figure><figure class="af" data-step="3"><img src="/deck/animatic/frame-4.webp" alt="" /></figure><figure class="af" data-step="4"><img src="/deck/animatic/frame-5.webp" alt="" /></figure><figure class="af" data-step="5"><img src="/deck/animatic/frame-6.webp" alt="" /></figure><figure class="af" data-step="6"><img src="/deck/animatic/frame-7.webp" alt="" /></figure>
+      <p class="anim-tag" data-step="7">Usher focuses on the details.<br />You direct the decisions.</p>
+    </div>
+    <video class="anim-video" data-video="/deck/animatic.mp4" playsinline preload="none"></video>
+    <div class="anim-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </section>
 
   <!-- 6 · Product · Oas -->
   <section class="slide s-prod" data-title="Usher">
     <div class="row">
       <h2 class="rise">Usher takes care of everything.</h2>
+      <a class="dbbtn rise" style="--d:1" href="https://github.com/oasrajvanshi/film-festival-agent/tree/main/public/samples" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <span class="ms rise" style="--d:1"><img src="/mascot/done.webp" alt="" /></span>
     </div>
     <div class="mac rise" style="--d:2" data-lve-skip>
@@ -486,13 +546,9 @@
       <h2 class="rise" style="font-size:52px">Live demo</h2>
       <span class="live-dot rise" style="--d:1">Michelle, the festival manager, sees what changed</span>
     </div>
-    <div class="demo rise" style="--d:2" data-lve-skip>
+    <div class="demo solo rise" style="--d:2" data-lve-skip>
       <div class="who-fig"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
-      <div class="macbook">
-        <div class="lid"><div class="bezel"><i class="notch"></i><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1280" title="Usher for the festival manager"></iframe></div></div></div>
-        <div class="hinge"></div>
-        <div class="base"><i class="lip"></i></div>
-      </div>
+      <div class="ipad big"><div class="bezel"><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div></div>
     </div>
   </section>
   <section class="slide s-live" data-title="Live demo · Michelle and Russell">
@@ -542,7 +598,6 @@
         <!-- and keeps watching -->
         <path class="fl-line back" d="M1374 295 C 1374 470, 405 470, 405 295"/>
         <text class="fl-cap" x="872" y="138" text-anchor="middle">Usher keeps watching all the changes</text>
-        <text class="fl-cap" x="890" y="508" text-anchor="middle">nothing goes out until a person approves it</text>
       </svg>
     </div>
   </section>
@@ -576,33 +631,35 @@
       </svg>
     </div>
     <div class="api-band rise" style="--d:3">
-      <span class="lbl">Works with</span>
+      <span class="lbl">Built to connect with</span>
       <ul>
         <li class="applied"><img src="/deck/logos/eventive.png" alt="Eventive" style="height:38px" /><em>Applied for</em></li>
         <li><img src="/deck/logos/elevent.png" alt="Elevent" style="height:42px" /></li>
         <li><img src="/deck/logos/eventival.png" alt="Eventival" style="height:62px" /></li>
         <li><img src="/deck/logos/filmfreeway.png" alt="FilmFreeway" style="height:40px" /></li>
         <li><img src="/deck/logos/filmchief.png" alt="Filmchief" style="height:44px" /></li>
+        <li class="g"><img src="/deck/logos/googlesheets.svg" alt="" /><span>Google Sheets</span></li>
+        <li class="g"><img src="/deck/logos/googlecalendar.svg" alt="" /><span>Google Calendar</span></li>
+        <li class="g"><img src="/deck/logos/google.svg" alt="" /><span>Google Workspace</span></li>
+        <li class="g"><img src="/deck/logos/airtable.svg" alt="" /><span>Airtable</span></li>
       </ul>
     </div>
   </section>
 
   <!-- 10 · Evaluation · Henry -->
-  <section class="slide" data-title="Evaluation">
+  <section class="slide s-eval" data-title="Evaluation">
     <div class="ev-head">
-      <p class="label-top rise">Evaluation</p>
-      <img class="sd-logo small rise" style="--d:1" src="/deck/sundance-logo.svg" alt="Sundance Film Festival 2027" />
+      <div>
+        <p class="label-top rise">Evaluation</p>
+        <h2 class="rise" style="--d:1">We test the MVP on a scripted festival day.</h2>
+      </div>
+      <a class="dbbtn rise" style="--d:2" href="https://docs.google.com/spreadsheets/d/18Pp1GAMQz__QzyvKYlddcR-agiG1p7rH5QJq8NV9lNM/edit" target="_blank" rel="noopener">Test database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
-    <div class="ev-mid">
-      <ul class="ev-flags">
-        <li class="rise" style="--d:2"><span class="ev-ic" style="background:#d9452c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg></span><b>Medical emergencies</b></li>
-        <li class="rise" style="--d:3"><span class="ev-ic" style="background:#2f6fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 10.5l4-2.5v9l-4-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 21h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>AV failures</b></li>
-        <li class="rise" style="--d:4"><span class="ev-ic" style="background:#e0a21a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Blackout</b></li>
-        <li class="rise" style="--d:5"><span class="ev-ic" style="background:#7c5cd6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8M12 17v4M9 8l2 3-2 3M14 8l-1.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Software glitch or hack</b></li>
-        <li class="rise" style="--d:6"><span class="ev-ic" style="background:#c2335a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5M12 16.2v.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Public-safety alert</b></li>
-      </ul>
-      <p class="ev-say rise" style="--d:7">We invent simulated emergencies at Sundance, then make sure Usher reacts to every change perfectly.</p>
+    <div class="ev-table">
+      <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>Pass if</span><span>Pass mark</span><span>Result</span></div>
+      <div class="ev-row rise" style="--d:3"><b>5 schedule changes</b><span>The right people get each update</span><span class="mark">All 5, with no message to the wrong person</span><span class="res"><i></i>5 of 5</span></div><div class="ev-row rise" style="--d:4"><b>3 planted guest clashes</b><span>Each clash is flagged</span><span class="mark">3 of 3</span><span class="res"><i></i>3 of 3</span></div><div class="ev-row rise" style="--d:5"><b>20 QR scans across pass types</b><span>Each allow or deny is correct</span><span class="mark">20 of 20</span><span class="res"><i></i>20 of 20</span></div><div class="ev-row rise" style="--d:6"><b>10 questions about the festival</b><span>Answers come from official documents, or the agent says &ldquo;I don&rsquo;t know&rdquo;</span><span class="mark">10 of 10</span><span class="res"><i></i>10 of 10</span></div>
     </div>
+    <p class="ev-foot rise" style="--d:8">Someone outside the group writes some of the test problems. Then 3&ndash;5 classmates and at least one or two real festival staff try the app and tell us where they got stuck. We report what worked and what didn&rsquo;t, and update the tests after interviews.</p>
   </section>
 
   <!-- 11 · Feedback -->
@@ -621,7 +678,7 @@
   </section>
 </div>
 
-<div class="nav" data-lve-skip><span id="count">1 / 12</span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+<div class="nav" data-lve-skip><span id="count">1 / 13</span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
 <div class="bar" id="bar"></div>
 
 <script>
@@ -646,20 +703,57 @@
     f.style.width = `${w}px`; f.style.height = `${box.clientHeight / s}px`; f.style.transform = `scale(${s})`;
   });
   const show = i => {
+    const prev = cur;
     cur = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, k) => s.classList.toggle('on', k === cur));
     slides[cur].querySelectorAll('iframe[data-cover]').forEach(f => { f.src = f.dataset.cover; });
     slides[cur].querySelectorAll('iframe[data-src]').forEach(f => { if (!f.src) f.src = f.dataset.src; });
     requestAnimationFrame(scaleFrames);
-    document.body.classList.toggle('hand', slides[cur].classList.contains('s-live'));
+    document.documentElement.classList.toggle('hand', slides[cur].classList.contains('s-live'));
+    if (anim) { if (slides[cur] === anim) animEnter(prev > cur); else if (animVideo) animVideo.pause(); }
     document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
     document.getElementById('bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
     try { history.replaceState(null, '', `#${cur + 1}`); } catch {}
   };
   addEventListener('resize', scaleFrames);
+
+  // Animatic slide: plays /deck/animatic.mp4 when it exists; otherwise (or after pressing V) the staged frames,
+  // which the presenter steps through with the same keys as the slides, so the pacing stays in the room.
+  const anim = document.querySelector('.s-anim');
+  const animSteps = anim ? [...anim.querySelectorAll('[data-step]')] : [];
+  const animDots = anim ? [...anim.querySelectorAll('.anim-dots i')] : [];
+  const animVideo = anim && anim.querySelector('.anim-video');
+  let animStep = 0, animMode = null;
+  const animPaint = () => {
+    animSteps.forEach(el => { const k = Number(el.dataset.step); el.classList.toggle('on', el.classList.contains('anim-tag') ? k <= animStep : k === Math.min(animStep, 6)); });
+    animDots.forEach((d, k) => d.classList.toggle('on', k === animStep));
+  };
+  const animUse = mode => {
+    animMode = mode; anim.classList.toggle('video', mode === 'video');
+    if (mode === 'video') { animVideo.currentTime = 0; animVideo.play().catch(() => animUse('staged')); } else { animVideo.pause(); animPaint(); }
+  };
+  const animEnter = async (fromEnd) => {
+    animStep = fromEnd ? animSteps.length - 1 : 0;
+    if (animMode === null) {
+      let ok = false; try { ok = (await fetch(animVideo.dataset.video, { method: 'HEAD' })).ok; } catch {}
+      if (ok) { animVideo.src = animVideo.dataset.video; animVideo.addEventListener('error', () => animUse('staged')); }
+      animMode = ok ? 'video' : 'staged';
+    }
+    animUse(animMode);
+  };
+  // true when the animatic used the key itself
+  const animKey = e => {
+    if (!anim || !anim.classList.contains('on')) return false;
+    if (e.key === 'v' || e.key === 'V') { animUse(animMode === 'video' ? 'staged' : 'video'); return true; }
+    if (animMode !== 'staged') return false;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && animStep < animSteps.length - 1) { animStep++; animPaint(); return true; }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key) && animStep > 0) { animStep--; animPaint(); return true; }
+    return false;
+  };
   const onKey = e => {
     const t = e.target;
     if (t && t.closest && t.closest('[contenteditable="true"], input, textarea, select')) return;
+    if (animKey(e)) { e.preventDefault(); return; }
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
     if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
     if (e.key === 'Home') show(0);
@@ -667,7 +761,7 @@
   };
   addEventListener('keydown', onKey);
   // Inside the demo apps too (same site): a style that turns every pointer into the hand, put back if the app drops it.
-  const HAND_CSS = 'html, html * { cursor: url(/deck/hand.svg) 18 3, pointer !important; } html *:active { cursor: url(/deck/hand-press.svg) 18 5, pointer !important; }';
+  const HAND_CSS = 'html, html * { cursor: url(/deck/hand.png) 18 3, pointer !important; cursor: image-set(url(/deck/hand.png) 1x, url(/deck/hand@2x.png) 2x) 18 3, pointer !important; }';
   const handIn = f => { try { const d = f.contentDocument; if (d && d.documentElement && !d.getElementById('deck-hand')) { const st = d.createElement('style'); st.id = 'deck-hand'; st.textContent = HAND_CSS; (d.head || d.documentElement).appendChild(st); } } catch {} };
   const demoFrames = [...document.querySelectorAll('.s-live iframe[data-src]')];
   demoFrames.forEach(f => f.addEventListener('load', () => handIn(f)));

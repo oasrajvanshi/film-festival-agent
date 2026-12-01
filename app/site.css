@@ -1381,7 +1381,7 @@ html:not(.site-light) body:has(.s-root:not(.s-light)) { background: #1d1511; }
 
 /* ?cover: only the cover (the deck's first slide shows it): no nav, no scroll cue, no guide, no scrolling. */
 html.site-cover, html.site-cover body { overflow: hidden !important; }
-html.site-cover :is(.s-nav, .s-scrollcue, .s-guide) { display: none !important; }
+html.site-cover :is(.s-nav, .s-scrollcue, .s-guide, .s-leader) { display: none !important; }
 
 /* ?cover (the deck's first slide): the two friends with popcorn, mirrored so they sit on the left in a pool of
    light; the rest of the room falls dark, the film coils down the right and the title sits in the dark above them. */

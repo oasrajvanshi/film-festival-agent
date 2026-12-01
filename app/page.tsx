@@ -197,7 +197,8 @@ export default function Site() {
       }
       // --- film leader, then the hero
       const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      const seen = (() => { try { return sessionStorage.getItem('fa:leader') === '1'; } catch { return false; } })();
+      // The deck's opening (?cover) never plays the countdown.
+      const seen = document.documentElement.classList.contains('site-cover') || (() => { try { return sessionStorage.getItem('fa:leader') === '1'; } catch { return false; } })();
       const leader = q('[data-leader]')[0];
       if (leader && !seen) {
         try { sessionStorage.setItem('fa:leader', '1'); } catch { /* none */ }
@@ -432,9 +433,9 @@ export default function Site() {
           <div className="s-says" data-says>{CAST.map(c => <span key={c.pose} className={`s-say s-say-${c.pose}`} data-bubble><span className="s-bubble">{c.say}</span></span>)}</div>
         </div>
         <div className="s-hero-copy">
-          <h1 className="s-h1 s-h1-hero" aria-label="Usher, an agentic AI change management team for your film festival">
+          <h1 className="s-h1 s-h1-hero" aria-label="Usher, an agentic AI festival assistant that manages change at your festival">
             <span className="s-wordmark" data-split>Usher</span>
-            <span className="s-h1-sub" data-split>{'An agentic AI change management\nteam for your film festival.'}</span>
+            <span className="s-h1-sub" data-split>{'An agentic AI festival assistant\nthat manages change at your festival.'}</span>
           </h1>
           {/* Usher, talking: a problem comes in, it types, it answers with what it does and who it tells. */}
           <div className="s-chat" data-hero-fade data-lve-skip><UsherChat /></div>

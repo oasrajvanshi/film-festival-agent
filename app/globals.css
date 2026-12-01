@@ -1356,3 +1356,6 @@ button.primary.agent-btn { background: var(--agent); border-color: var(--agent);
    buttons, its icons and its recommendation heading carry the orange. */
 .shell.light .wx-group { color: var(--muted); }
 .shell.light .lg-runs .lg-run li.by-agent .lg-k { color: var(--muted); }
+
+/* Inside the deck's live-demo frames: the deck's cartoon hand is the only pointer. */
+html.deck-hand, html.deck-hand * { cursor: url(/deck/hand.png) 18 3, pointer !important; cursor: image-set(url(/deck/hand.png) 1x, url(/deck/hand@2x.png) 2x) 18 3, pointer !important; }

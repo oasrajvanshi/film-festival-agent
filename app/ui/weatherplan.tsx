@@ -141,26 +141,30 @@ export function resetAlerts() { broughtOn = false; writeAlerts([]); }
 export function bringProblems() { broughtOn = true; writeAlerts(DEMO_ALERTS.map(a => ({ ...a }))); }
 
 /**
- * Demo control: a small button that shows only when the pointer reaches the
- * bottom-left corner. It brings the three problems in, or calms things down.
+ * Demo control, with no button on screen: press P on the dashboard to bring the three problems in,
+ * and P again to calm things down.
  */
 export function ProblemTrigger({ s }: { s: AgentStore }) {
   const [alerts] = useAlerts();
-  const [busy, setBusy] = useState(false);
   const live = alerts.some(a => a.status === 'open');
-  return (
-    <div className="problem-trigger" data-lve-skip>
-      <button disabled={busy} onClick={async () => {
-        if (live) { resetAlerts(); return; }
-        // Every run starts from the untouched schedule, so a rehearsal never leaves the real demo half-applied.
-        setBusy(true);
-        try { await s.reset(); } catch { /* still bring the problems on */ } finally { setBusy(false); }
-        bringProblems(); logProblems(s); s.commit();
-      }}>
-        <Icon name={live ? 'check' : 'bolt'} size={14} /> {live ? 'Calm things down' : 'Bring on the problems'}
-      </button>
-    </div>
-  );
+  const busy = useRef(false);
+  useEffect(() => {
+    const onKey = async (e: KeyboardEvent) => {
+      if (e.key !== 'p' && e.key !== 'P') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (busy.current) return;
+      if (live) { resetAlerts(); return; }
+      // Every run starts from the untouched schedule, so a rehearsal never leaves the real demo half-applied.
+      busy.current = true;
+      try { await s.reset(); } catch { /* still bring the problems on */ } finally { busy.current = false; }
+      bringProblems(); logProblems(s); s.commit();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [live, s]);
+  return null;
 }
 export function useAlerts(): [WxAlert[], (list: WxAlert[]) => void] {
   const [list, setList] = useState<WxAlert[]>([]);
