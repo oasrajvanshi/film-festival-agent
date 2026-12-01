@@ -593,7 +593,9 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     setBusy(true);
     // The agent visibly works for a moment first; the changes are applied and saved together
     // right after, so nothing read from the server in between can undo them.
-    await new Promise(r => setTimeout(r, 3300));
+    // In the deck's live demo it works longer (Russell's phone changes about 5.5 s after the click), so the deck has time to bring the phone in first.
+    const demo = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demoframe');
+    await new Promise(r => setTimeout(r, demo ? 5300 : 3300));
     const chosen = new Set(on);
     const sentBefore = s.agent.outbox.length;
     const notes = previewOf(picked, chosen)?.notes ?? {};
