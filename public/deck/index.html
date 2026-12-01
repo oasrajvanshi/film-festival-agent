@@ -286,7 +286,7 @@
   .s-sun .move em { color: var(--red); }
   .mac { box-shadow: 0 30px 70px rgba(20, 15, 15, .22), 0 0 0 1px rgba(20, 15, 15, .1); }
   .s-prod .row { position: relative; }
-  .s-prod .ms { right: 10px; top: -40px; width: 150px; }
+  .s-prod .ms { right: -40px; top: -52px; width: 128px; }
 
   /* emergencies: photos keep their own light type */
   .ecard { border-color: rgba(196, 56, 47, .45); box-shadow: var(--shadow); }
@@ -430,6 +430,25 @@
   .anim-dots { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 8px; }
   .anim-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(20, 17, 17, .18); transition: background .3s; }
   .anim-dots i.on { background: rgba(20, 17, 17, .6); }
+
+  /* the team: four round photo slots, each with a role and three points */
+  .s-team { padding: 80px 110px 70px; }
+  .mates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin: auto 0; }
+  .mate { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34px 26px 30px; border-radius: 24px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .55); }
+  .mate .av { position: relative; width: 170px; height: 170px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #3a2a22, #1e1511); box-shadow: 0 0 0 3px rgba(227, 183, 132, .55), 0 18px 34px rgba(0, 0, 0, .4); }
+  .mate .av span { font-family: var(--f-word); font-size: 64px; color: rgba(239, 229, 211, .55); }
+  .mate .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mate b { margin-top: 26px; font-family: var(--f-word); font-weight: 400; font-size: 46px; line-height: 1; color: #f1ece2; }
+  .mate em { margin-top: 10px; font-style: normal; font-family: var(--f-mono); font-size: 17px; color: var(--amber-2); }
+  .mate ul { list-style: none; margin: 24px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; width: 100%; }
+  .mate li { font-size: 20px; line-height: 1.4; color: var(--text); text-wrap: balance; }
+  .s-end .in { margin-top: -110px; }
+
+  .dbbtn { padding: 0; gap: 0; overflow: hidden; }
+  .dbbtn > a, .dbbtn > button { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; font: inherit; color: inherit; background: none; border: 0; text-decoration: none; cursor: pointer; }
+  .dbbtn > button { border-left: 1px solid rgba(227, 183, 132, .4); color: var(--cream); }
+  .dbbtn > a:hover, .dbbtn > button:hover { background: rgba(201, 152, 99, .14); }
+  .dbbtn > button.done { color: #7ee08a; }
 </style>
 </head>
 <body>
@@ -531,7 +550,7 @@
   <section class="slide s-prod" data-title="Usher">
     <div class="row">
       <h2 class="rise">Usher takes care of everything.</h2>
-      <a class="dbbtn rise" style="--d:1" href="https://github.com/oasrajvanshi/film-festival-agent/tree/main/public/samples" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <span class="dbbtn rise" style="--d:1" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
       <span class="ms rise" style="--d:1"><img src="/mascot/done.webp" alt="" /></span>
     </div>
     <div class="mac rise" style="--d:2" data-lve-skip>
@@ -653,7 +672,7 @@
         <p class="label-top rise">Evaluation</p>
         <h2 class="rise" style="--d:1">We test the MVP on a scripted festival day.</h2>
       </div>
-      <a class="dbbtn rise" style="--d:2" href="https://docs.google.com/spreadsheets/d/18Pp1GAMQz__QzyvKYlddcR-agiG1p7rH5QJq8NV9lNM/edit" target="_blank" rel="noopener">Test database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <span class="dbbtn rise" style="--d:2" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
     </div>
     <div class="ev-table">
       <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>Pass if</span><span>Pass mark</span><span>Result</span></div>
@@ -662,12 +681,38 @@
     <p class="ev-foot rise" style="--d:8">Someone outside the group writes some of the test problems. Then 3&ndash;5 classmates and at least one or two real festival staff try the app and tell us where they got stuck. We report what worked and what didn&rsquo;t, and update the tests after interviews.</p>
   </section>
 
+  <!-- 13 · The team: put a square photo at public/deck/team/<name>.jpg and it fills the circle -->
+  <section class="slide s-team" data-title="The team">
+    <p class="kicker rise">The team</p>
+    <h2 class="rise" style="--d:1">Who built Usher.</h2>
+    <div class="mates">
+      <div class="mate rise" style="--d:2">
+        <div class="av"><span>S</span><img src="/deck/team/sienna.jpg" alt="Sienna" onerror="this.remove()" /></div>
+        <b>Sienna</b><em>Product and design</em>
+        <ul><li>Product workflow and user flow</li><li>Agent architecture</li><li>UX and frontend design</li><li>Branding and the presentation deck</li><li>User interviews</li></ul>
+      </div>
+      <div class="mate rise" style="--d:3">
+        <div class="av"><span>O</span><img src="/deck/team/oas.jpg" alt="Oas" onerror="this.remove()" /></div>
+        <b>Oas</b><em>Workflow, backend and evaluation</em>
+        <ul><li>Product workflow and backend</li><li>Parts of the UI/UX design</li><li>Evaluation and data collection</li><li>Branding and user interviews</li><li>Facilitating teamwork</li></ul>
+      </div>
+      <div class="mate rise" style="--d:4">
+        <div class="av"><span>D</span><img src="/deck/team/david.jpg" alt="David" onerror="this.remove()" /></div>
+        <b>David</b><em>Industry and story</em>
+        <ul><li>Industry insights and research</li><li>Demo video and storytelling</li><li>Introductions to interviewees from his industry network</li></ul>
+      </div>
+      <div class="mate rise" style="--d:5">
+        <div class="av"><span>H</span><img src="/deck/team/henry.jpg" alt="Henry" onerror="this.remove()" /></div>
+        <b>Henry</b><em>Feedback and delivery</em>
+        <ul><li>Product feedback</li><li>Execution</li><li>Presentation</li></ul>
+      </div>
+    </div>
+  </section>
   <!-- 11 · Feedback -->
   <section class="slide s-end" data-title="Thank you">
     <div class="rings"><i></i></div>
     <div class="in">
       <div class="word rise">Thank you</div>
-      <p class="q rise" style="--d:1">At a festival this complicated, would you use Usher?</p>
     </div>
     <div class="cast rise" style="--d:2" aria-hidden="true">
       <span class="ms" style="left:330px;bottom:0;width:150px;--bd:.5s"><img src="/mascot/relax.webp" alt="" /></span>
@@ -678,7 +723,7 @@
   </section>
 </div>
 
-<div class="nav" data-lve-skip><span id="count">1 / 13</span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+<div class="nav" data-lve-skip><span id="count">1 / 14</span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
 <div class="bar" id="bar"></div>
 
 <script>
@@ -760,6 +805,14 @@
     if (e.key === 'End') show(slides.length - 1);
   };
   addEventListener('keydown', onKey);
+  // Database buttons: open the sheet, or copy its link for onboarding.
+  document.querySelectorAll('.dbbtn [data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const label = b.querySelector('span');
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch { const t = document.createElement('textarea'); t.value = b.dataset.copy; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    b.classList.add('done'); label.textContent = 'Copied';
+    setTimeout(() => { b.classList.remove('done'); label.textContent = 'Copy link'; }, 1600);
+  }));
+
   // Inside the demo apps too (same site): a style that turns every pointer into the hand, put back if the app drops it.
   const HAND_CSS = 'html, html * { cursor: url(/deck/hand.png) 18 3, pointer !important; cursor: image-set(url(/deck/hand.png) 1x, url(/deck/hand@2x.png) 2x) 18 3, pointer !important; }';
   const handIn = f => { try { const d = f.contentDocument; if (d && d.documentElement && !d.getElementById('deck-hand')) { const st = d.createElement('style'); st.id = 'deck-hand'; st.textContent = HAND_CSS; (d.head || d.documentElement).appendChild(st); } } catch {} };

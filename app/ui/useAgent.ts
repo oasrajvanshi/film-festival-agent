@@ -18,7 +18,8 @@ import type { ScanResult } from '../../src/rules/access';
 import { PROFILES, directory, type ProfileKind, type Who } from '../../src/access/profiles';
 import { rebuildFromTabs, type SheetMapping } from '../../src/onboard/workbook';
 
-export const DEFAULT_SHEET = 'https://docs.google.com/spreadsheets/d/18Pp1GAMQz__QzyvKYlddcR-agiG1p7rH5QJq8NV9lNM/edit';
+/** The Sundance 2027 festival database (Google Sheet, nine tabs in the festival's own layout). */
+export const DEFAULT_SHEET = 'https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit';
 
 export interface SheetStatus { source: 'built-in' | 'sheet' | 'onboarding'; sheet?: string; loadedAt?: string; errors: string[]; warnings: string[]; message?: string }
 

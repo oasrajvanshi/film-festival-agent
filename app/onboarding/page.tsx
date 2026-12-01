@@ -14,6 +14,7 @@ import { parseCsv, tablesToFestival } from '../../src/data/sheet';
 import { buildTables, guessKind, KIND_ORDER, KINDS, matchColumns, scheduleDateRange, summarizeNotes, type Kind, type Upload } from '../../src/onboard/mapping';
 import { clock } from '../../src/core/time';
 import { tabsToUploads } from '../../src/onboard/workbook';
+import { DEFAULT_SHEET } from '../ui/useAgent';
 import { guessIdentity, identityDigest, type Identity } from '../../src/onboard/identity';
 import type { GuestClash, VenueClash } from '../../src/agent/conflicts';
 
@@ -100,7 +101,7 @@ export default function Onboarding() {
   const useSamples = async () => {
     setBusy('Loading sample files…');
     const files = await Promise.all(SAMPLES.map(async name => ({ name, text: await (await fetch(`/samples/${name}`)).text() })));
-    setMeta(m => ({ ...m, name: m.name || 'Harbor Lights Film Festival', city: m.city || 'New York' }));
+    setMeta(m => ({ ...m, name: m.name || 'Sundance Film Festival 2027', city: m.city || 'Boulder, Colorado' }));
     await addFiles(files); setBusy('');
   };
   const useSheet = async () => {
@@ -298,9 +299,12 @@ export default function Onboarding() {
             <div className="ob-or"><span>or</span></div>
             <div className="ob-two">
               <button onClick={useSamples} disabled={!!busy}><Icon name="film" size={16} />Use sample festival files</button>
-              <div className="row" style={{ flexWrap: 'nowrap' }}>
-                <input placeholder="Paste a Google Sheet link" value={sheetUrl} onChange={e => setSheetUrl(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
-                <button disabled={!sheetUrl || !!busy} onClick={useSheet}>Connect</button>
+              <div style={{ display: 'grid', gap: 6 }}>
+                <div className="row" style={{ flexWrap: 'nowrap' }}>
+                  <input placeholder="Paste a Google Sheet link" value={sheetUrl} onChange={e => setSheetUrl(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
+                  <button disabled={!sheetUrl || !!busy} onClick={useSheet}>Connect</button>
+                </div>
+                {!sheetUrl && <button className="ob-link" style={{ justifySelf: 'start', padding: 0 }} onClick={() => setSheetUrl(DEFAULT_SHEET)}>Use the Sundance 2027 database</button>}
               </div>
             </div>
             {busy && <p className="muted">{busy}</p>}
