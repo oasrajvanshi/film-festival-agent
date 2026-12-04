@@ -186,7 +186,12 @@ export interface Festival {
   name: string;
   dates: Record<DayNumber, string>; // ISO date per festival day
   venues: Venue[];
+  /** Minutes between venues by the quickest way: what plans and clash checks use. */
   travel: TravelMatrix;
+  /** Walking minutes between venues, when the festival's travel tab has a walk grid. */
+  walk?: TravelMatrix;
+  /** Shuttle minutes (wait and loading included), when the travel tab has a shuttle grid. */
+  shuttle?: TravelMatrix;
   films: Film[];
   events: FestivalEvent[];
   people: Person[];

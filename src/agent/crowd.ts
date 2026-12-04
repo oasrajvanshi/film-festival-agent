@@ -5,6 +5,7 @@
 
 import type { Festival, FestivalEvent } from '../core/types';
 import { clock, toMinutes } from '../core/time';
+import { tripShort } from '../core/travel';
 
 export interface VenueLoad {
   venueId: string;
@@ -53,7 +54,7 @@ export function suggestRedirects(f: Festival, at: string): Redirect[] {
       const seatsFree = cap - f.checkIns.filter(c => c.eventId === to.id && c.allowed).length;
       if (seatsFree < 20) continue;
       out.push({ from, to, seatsFree, travelMin: travel,
-        summary: `"${from.title}" is ${busy.status}. "${to.title}" at ${other.venueName} starts ${clock(to.start)}, ${seatsFree} seats free, ${travel} min away.` });
+        summary: `"${from.title}" is ${busy.status}. "${to.title}" at ${other.venueName} starts ${clock(to.start)}, ${seatsFree} seats free, ${tripShort(f, busy.venueId, other.venueId)} away.` });
     }
   }
   return out;

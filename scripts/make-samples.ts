@@ -28,7 +28,7 @@ write('program.csv', [
     e.restriction ? e.restriction.replace('_only', ' only').replace(/^./, c => c.toUpperCase()) : 'Public', e.status === 'cancelled' ? 'Cancelled' : 'Confirmed']),
 ]);
 write('theatres.csv', [['Theatre', 'Seats', 'Street Address'], ...f.venues.map(v => [v.name, v.capacity, v.address])]);
-write('walking-times.csv', [['From / To', ...f.venues.map(v => v.name)], ...f.venues.map(a => [a.name, ...f.venues.map(b => f.travel[a.id][b.id])])]);
+write('travel-times.csv', [['From / To', ...f.venues.map(v => v.name)], ...f.venues.map(a => [a.name, ...f.venues.map(b => f.travel[a.id][b.id])])]);
 write('film-catalog.csv', [['Film Title', 'Directed By', 'Running Time', 'Program Section'], ...f.films.map(x => [x.title, x.director, `${x.runtimeMin} min`, x.section])]);
 write('registrations.csv', [
   ['First Name', 'Last Name', 'Email Address', 'Mobile', 'Badge Type', 'Department'],

@@ -16,6 +16,7 @@ import {
   MAP_H, project, MAP_RES, MAP_MINOR, MAP_MAJOR, MAP_HWY, MAP_PED, MAP_WATER, MAP_CAMPUS, MAP_PARK, MAP_LABELS,
 } from '../../src/data/boulder-map';
 import { SHUTTLE_LOOP, MAP_NOTES } from '../../src/data/sundance2027';
+import { tripBoth } from '../../src/core/travel';
 import '../venuemap.css';
 
 type Props = {
@@ -376,7 +377,7 @@ function VenueAgenda({ s, v, day, onPick, events, was, notes, back, onClose, cha
   const f = s.agent.f;
   const list = events.filter(e => e.day === day && e.venueId === v.id).sort((a, b) => a.start.localeCompare(b.start));
   const near = Object.entries(f.travel?.[v.id] ?? {}).filter(([id, m]) => id !== v.id && m > 0).sort((a, b) => a[1] - b[1]).slice(0, 2)
-    .map(([id, m]) => `${m} min to ${f.venues.find(x => x.id === id)?.name ?? id}`);
+    .map(([id]) => `${tripBoth(f, v.id, id)} to ${f.venues.find(x => x.id === id)?.name ?? id}`);
   const seats = v.rooms?.length ? v.rooms.map(r => `${r.name} ${r.capacity}`).join(' · ') : `${v.capacity.toLocaleString('en-US')} seats`;
   return (
     <div className="vag">

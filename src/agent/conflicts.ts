@@ -3,6 +3,7 @@
 
 import type { Festival, FestivalEvent } from '../core/types';
 import { clock, toMinutes } from '../core/time';
+import { tripShort } from '../core/travel';
 
 export interface GuestClash {
   guestId: string;
@@ -36,7 +37,7 @@ export function findGuestClashes(f: Festival): GuestClash[] {
             guestId: guest.id, guestName: guest.name, a, b, shortByMin: -gap, travelMin: travel,
             summary: overlap
               ? `${guest.name} is booked for "${a.title}" (${clock(a.start)}–${clock(a.end)}, ${venue(a.venueId)}) and "${b.title}" (${clock(b.start)}, ${venue(b.venueId)}) at the same time.`
-              : `${guest.name} cannot get from "${a.title}" (ends ${clock(a.end)}, ${venue(a.venueId)}) to "${b.title}" (${clock(b.start)}, ${venue(b.venueId)}): ${travel} min travel, ${-gap} min short.`,
+              : `${guest.name} cannot get from "${a.title}" (ends ${clock(a.end)}, ${venue(a.venueId)}) to "${b.title}" (${clock(b.start)}, ${venue(b.venueId)}): ${f.walk || f.shuttle ? tripShort(f, a.venueId, b.venueId, 0) : `${travel} min travel`}, ${-gap} min short.`,
           });
         }
       }

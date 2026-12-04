@@ -9,6 +9,7 @@
 
 import type { PassType, PersonRole } from '../core/types';
 import { parseTime, TABS, type Table, type Tables } from '../data/sheet';
+import { modeOf, splitTravelGrids } from '../core/travel';
 
 // ------------------------------------------------------------ what the agent understands
 export type Kind = 'schedule' | 'venues' | 'rooms' | 'films' | 'people' | 'arrivals' | 'availability' | 'passes' | 'tickets' | 'saved' | 'shifts' | 'docs' | 'travel';
@@ -185,7 +186,7 @@ export function matchColumns(kind: Kind, headers: string[]): ColumnMatch[] {
 /** What a file most likely is, from its name and headers. */
 export function guessKind(fileName: string, headers: string[]): { kind: Kind; confidence: number } {
   const name = norm(fileName);
-  if ((/travel|distance|walk/.test(name) && !/guest|arriv|flight/.test(name)) || /from.*to/.test(norm(headers[0] ?? ''))) return { kind: 'travel', confidence: 0.9 };
+  if ((/travel|distance|walk|shuttle/.test(name) && !/guest|arriv|flight/.test(name)) || /from.*to/.test(norm(headers[0] ?? ''))) return { kind: 'travel', confidence: 0.9 };
   const hints: [Kind, RegExp][] = [
     ['schedule', /schedule|program|grid|screenings|showtimes|sessions|events/], ['venues', /venue|theat|locations/], ['rooms', /rooms|screens|auditoria|auditoriums/],
     ['arrivals', /arriv|flights|hotel|itinerar.*guest|guest.*(travel|itinerar)/], ['availability', /availab|skills|sign ?ups?/],
@@ -530,11 +531,21 @@ export function buildTables(meta: FestivalMeta, uploads: Upload[]): BuildResult 
   // Travel times: from a file, else a sensible default.
   const ids = venues.map(v => v.id);
   let travel: Table = [[TABS['Travel times'].header[0], ...ids], ...ids.map(a => [a, ...ids.map(b => (a === b ? '0' : '15'))])];
-  const tu = of('travel')[0];
-  if (tu) {
-    const cols = tu.table[0].slice(1).map(c => venueKey.get(norm(c)) ?? c);
-    travel = [[TABS['Travel times'].header[0], ...cols], ...body(tu.table).map(r => [venueKey.get(norm(r[0])) ?? r[0], ...r.slice(1)])];
-  } else if (ids.length > 1) notes.push('No travel times between venues, so 15 minutes is assumed between any two. Add a travel file for better recommendations.');
+  // One file or tab can hold a walk grid and a shuttle grid, or each can come as its own file.
+  const grids = of('travel').flatMap(u => {
+    const gs = splitTravelGrids(u.table).filter(g => g.table.length > 1);
+    return gs.map(g => ({ ...g, mode: g.mode ?? (gs.length === 1 ? modeOf(u.name) : null) }));
+  });
+  const toIds = (label: string, t: Table): Table => {
+    const cols = t[0].slice(1).map(c => venueKey.get(norm(c)) ?? c);
+    return [[`${label}${TABS['Travel times'].header[0]}`, ...cols], ...body(t).map(r => [venueKey.get(norm(r[0])) ?? r[0], ...r.slice(1)])];
+  };
+  const walkGrid = grids.find(g => g.mode === 'walk');
+  const shuttleGrid = grids.find(g => g.mode === 'shuttle');
+  if (walkGrid || shuttleGrid) {
+    travel = [...(walkGrid ? toIds('Walk: ', walkGrid.table) : []), ...(walkGrid && shuttleGrid ? [[]] : []), ...(shuttleGrid ? toIds('Shuttle: ', shuttleGrid.table) : [])];
+  } else if (grids.length) travel = toIds('', grids[0].table);
+  else if (ids.length > 1) notes.push('No travel times between venues, so 15 minutes is assumed between any two. Add a travel file for better recommendations.');
 
   if (!of('docs').length) notes.push('No FAQ or policy documents yet, so the Ask feature will answer "I don\'t know" until you add some.');
   for (const p of people) if (!passes.some(x => x[0] === p[0])) {
