@@ -167,7 +167,7 @@ export function sliceFor(s: Snapshot, who: Who): Snapshot {
     // Your own arrivals only; nobody else's whereabouts leave the server.
     arrivals: (f.arrivals ?? []).filter(a => a.personId === who.id),
   };
-  return { f: sliced, queue: [], outbox: vendor ? [] : s.outbox.filter(d => d.personId === who.id), flags: [], sorted: [], changeFeed: s.changeFeed, log: [], runs: s.runs, memory: [] } as Snapshot;
+  return { f: sliced, queue: [], outbox: vendor ? [] : s.outbox.filter(d => d.personId === who.id), flags: [], sorted: [], changeFeed: s.changeFeed, log: [], runs: s.runs, memory: [], announced: null } as Snapshot;
 }
 
 // ------------------------------------------------------------------ merging
@@ -204,13 +204,14 @@ export function mergeSnapshots(stored: Snapshot, incoming: Snapshot): Snapshot {
   out.runs = Math.max(out.runs, stored.runs);
   // Any other list the agent keeps (decision memory, resolved flags...): union.
   for (const [k, v] of Object.entries(stored as Record<string, unknown>)) {
-    if (['f', 'queue', 'outbox', 'flags', 'changeFeed', 'log', 'runs'].includes(k) || !Array.isArray(v)) continue;
+    if (['f', 'queue', 'outbox', 'flags', 'changeFeed', 'log', 'runs', 'announced'].includes(k) || !Array.isArray(v)) continue;
     const cur = Array.isArray(out[k]) ? out[k] as unknown[] : [];
     const seen = new Set(cur.map(x => JSON.stringify(x)));
     out[k] = [...cur, ...v.filter(x => !seen.has(JSON.stringify(x)))];
   }
   // A flag someone sorted out on either device stays sorted.
-  const sorted = new Set(((out.sorted as { id: string }[] | undefined) ?? []).map(x => x.id));
+  // (One Usher settled because the sheet was fixed may be back, if the sheet broke again.)
+  const sorted = new Set(((out.sorted as { id: string; how?: string }[] | undefined) ?? []).filter(x => x.how !== 'Fixed in the sheet').map(x => x.id));
   out.flags = out.flags.filter(x => !sorted.has(x.id));
   return out;
 }

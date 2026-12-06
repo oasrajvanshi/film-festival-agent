@@ -7,7 +7,7 @@ const ALERTS = 'usher-alerts-v3';
 const ORIGINAL = 'usher-original-plan-v1';
 const NOTES = 'usher-plan-notes-v1';
 // The Usher chat's conversation and what it has already announced go with a reset too.
-const PLAN_KEYS = [ALERTS, ORIGINAL, NOTES, 'usher-chat-v1', 'usher-chat-seen-v1'];
+const PLAN_KEYS = [ALERTS, ORIGINAL, NOTES, 'usher-chat-v2', 'usher-chat-seen-v1'];
 
 export interface Board { alerts: unknown[]; original: unknown[] | null; notes: Record<string, string> }
 

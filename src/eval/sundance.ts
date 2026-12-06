@@ -57,6 +57,8 @@ interface Case {
   name: string;
   /** Edits made before this case (already synced), e.g. the problem being fixed. */
   setup?: (t: Tab[]) => void;
+  /** The setup's messages were approved and sent before the edit. */
+  approveSetup?: boolean;
   edit: (t: Tab[]) => void;
   /** Planted problems: each is a test on a flag id. */
   problems: { label: string; matches: RegExp }[];
@@ -104,8 +106,17 @@ const CASES: Case[] = [
   { name: 'Harmless edits: a phone number and a program section',
     edit: t => { setCell(t, 'registrations', 'Tom', 'Mobile', '+1 303 555 9999'); setCell(t, 'film-catalog', 'The Weight of Snow', 'Program Section', 'Premieres'); },
     problems: [], tell: [] },
-  { name: 'The Hum put back to 6:30 pm (fixing case 1 in the sheet)',
+  // Dec 6: sheet syncs now plan messages from what people were last told (Oas: a cell put back
+  // should cancel its message). So the key splits: put back before anyone was told, nobody hears;
+  // put back after the 7:15 message went out, the same 6 hear it's 6:30 again.
+  { name: 'The Hum put back to 6:30 pm before anyone was told',
     setup: t => { setCell(t, 'program', 'S079', 'Showtime', '7:15 PM'); setCell(t, 'program', 'S079', 'Ends', '8:38 PM'); },
+    edit: t => { setCell(t, 'program', 'S079', 'Showtime', '6:30 PM'); setCell(t, 'program', 'S079', 'Ends', '7:53 PM'); },
+    problems: [], tell: [],
+    clears: [/^room-/, /^orphan-S080$/, /^clash-/] },
+  { name: 'The Hum put back to 6:30 pm after the 7:15 message went out',
+    setup: t => { setCell(t, 'program', 'S079', 'Showtime', '7:15 PM'); setCell(t, 'program', 'S079', 'Ends', '8:38 PM'); },
+    approveSetup: true,
     edit: t => { setCell(t, 'program', 'S079', 'Showtime', '6:30 PM'); setCell(t, 'program', 'S079', 'Ends', '7:53 PM'); },
     problems: [], tell: ['S079'],
     clears: [/^room-/, /^orphan-S080$/, /^clash-/] },
@@ -131,6 +142,7 @@ export async function evalSundanceSheet(): Promise<SuiteResult & { score: SheetS
     if (c.setup) {
       const s = clone(start); c.setup(s);
       await agent.onSheetSync(rebuildFromTabs(mapping, s).festival!, 'eval');
+      if (c.approveSetup) for (const q of agent.pendingSync()) agent.approve(q.action.id, 'eval');
       before = s;
     }
     const setupFlags = new Set(agent.flags.map(x => x.id));
