@@ -606,6 +606,24 @@
   .ev-live .tab { position: relative; width: 1000px; }
   .s-eval .ev-head { position: relative; z-index: 5; }
 
+  /* 12 · the four steps come in one at a time, each with an arrow from the one before */
+  .s-eval .ev-steps { margin: auto 0; gap: 46px; }
+  .s-eval .ev-steps li { min-height: 250px; padding: 30px 28px; opacity: 0; transform: translateX(-24px); }
+  .s-eval .ev-steps li.lit { opacity: 1; transform: none; }
+  .s-eval .ev-steps b { font-size: 36px; margin-top: 14px; }
+  .s-eval .ev-steps .n { font-size: 19px; }
+  .s-eval .ev-steps .ev-cell { margin-top: 22px; font-size: 18px; }
+  .s-eval .ev-steps li:not(:last-child)::after { right: -38px; font-size: 44px; opacity: 0; transition: opacity .35s ease .15s; }
+  .s-eval .ev-steps li:has(+ li.lit)::after { opacity: 1; }
+  .s-eval .ev-steps .hint { position: absolute; }
+  /* 13 · the tests, on their own slide */
+  .s-tests h2 { font-size: 52px; }
+  .s-tests .ev-table { margin-top: 44px; }
+  .s-tests .ev-row { padding: 22px 26px; font-size: 22px; }
+  .s-tests .ev-row b { font-size: 24px; }
+  .s-tests .ev-th { font-size: 17px; }
+  .s-tests .ev-foot { font-size: 20px; }
+
   /* 14 · the end mirrors the start */
   .s-end .in { margin-top: 0; }
   .s-end .q { font-size: 44px; max-width: 20ch; }
@@ -831,6 +849,17 @@
       <li data-k="3"><span class="n">3 · Usher reads it</span><b>Who&rsquo;s affected</b></li>
       <li data-k="4"><span class="n">4 · Recommendation</span><b>A fix to approve</b></li>
     </ol>
+    <div class="ev-live" id="evl" data-lve-skip>
+      <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
+        <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
+        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app#today" data-w="1194" title="Usher, signed in to the Sundance festival linked to the sheet, on the Overview"></iframe></div></div>
+      </div></div></div></div>
+    </div>
+  </section>
+
+  <!-- 13 · How we test · Oas: the proposal's tests and pass marks -->
+  <section class="slide s-eval s-tests" data-title="How we test">
+    <h2 class="rise">How we test it</h2>
     <div class="ev-table">
       <div class="ev-row ev-th rise" style="--d:3"><span>Test (from our proposal)</span><span>Pass if</span><span>Pass mark</span></div>
       <div class="ev-row rise" style="--d:4"><b>5 schedule changes</b><span>The right people get each update</span><span class="mark">All 5, no message to the wrong person</span></div>
@@ -839,12 +868,6 @@
       <div class="ev-row rise" style="--d:7"><b>10 questions about the festival</b><span>Answers come from official documents, or the agent says &ldquo;I don&rsquo;t know&rdquo;</span><span class="mark">10 of 10</span></div>
     </div>
     <p class="ev-foot rise" style="--d:8">Someone outside the group writes some of the test problems. Then 3&ndash;5 classmates and one or two real festival staff try the app and tell us where they got stuck.</p>
-    <div class="ev-live" id="evl" data-lve-skip>
-      <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
-        <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
-        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app#today" data-w="1194" title="Usher, signed in to the Sundance festival linked to the sheet, on the Overview"></iframe></div></div>
-      </div></div></div></div>
-    </div>
   </section>
 
   <!-- 13 · The team: put a square photo at public/deck/team/<name>.jpg and it fills the circle -->
@@ -1059,6 +1082,12 @@
     if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key) && step > 0) { step--; stepPaint(); return true; }
     return false;
   };
+
+  // On the steps slide a click (outside the buttons and the tablet) works like the space bar.
+  document.querySelectorAll('.slide[data-steps]').forEach(sl => sl.addEventListener('click', e => {
+    if (e.target.closest('button, a, iframe, .ev-live.on, .ctl')) return;
+    if (!stepKey({ key: 'ArrowRight' })) show(cur + 1);
+  }));
   const onKey = e => {
     const t = e.target;
     if (t && t.closest && t.closest('[contenteditable="true"], input, textarea, select')) return;
