@@ -573,7 +573,7 @@
   .s-eval { padding: 60px 100px 46px; }
   .s-eval .ev-head { align-items: flex-end; }
   .s-eval .ctl { display: flex; align-items: center; gap: 14px; }
-  .ev-steps { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .ev-steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
   .ev-steps li { position: relative; padding: 20px 22px 22px; border-radius: 20px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .55); opacity: .42; transition: opacity .45s ease, border-color .45s ease, background .45s ease, transform .45s ease; }
   .ev-steps li:not(:last-child)::after { content: "›"; position: absolute; right: -19px; top: 50%; transform: translateY(-50%); font: 700 30px/1 var(--f-ui); color: var(--amber-2); }
   .ev-steps li.lit { opacity: 1; border-color: var(--amber); background: rgba(201, 152, 99, .13); transform: translateY(-4px); }
@@ -592,15 +592,15 @@
   li.lit .ev-cell .t em { opacity: 1; transition-delay: .9s; }
   li.lit .ev-cell .t { animation: cellhi 2.4s ease .3s 1 both; }
   @keyframes cellhi { 0% { background: #fff; box-shadow: inset 0 0 0 0 #188038; } 25% { background: #fde9c8; box-shadow: inset 0 0 0 2px #188038; } 100% { background: #fde9c8; box-shadow: inset 0 0 0 2px #188038; } }
-  .s-eval .ev-table { margin-top: 26px; gap: 9px; }
-  .s-eval .ev-row { grid-template-columns: 1.1fr 1.6fr 1fr; padding: 13px 24px; font-size: 19px; }
+  .s-eval .ev-table { margin-top: 48px; gap: 12px; }
+  .s-eval .ev-row { grid-template-columns: 1.1fr 1.6fr 1fr; padding: 18px 24px; font-size: 20px; }
   .s-eval .ev-row b { font-size: 21px; }
   .s-eval .ev-th { padding-top: 0; padding-bottom: 0; font-size: 16px; }
   .s-eval .ev-foot { padding-top: 16px; font-size: 18px; color: var(--text); }
-  .ev-live { position: absolute; left: 0; right: 0; top: 206px; bottom: 16px; display: flex; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; z-index: 4; }
+  .ev-live { position: absolute; left: 0; right: 0; top: 150px; bottom: 30px; display: flex; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; z-index: 4; }
   .ev-live::before { content: ""; position: absolute; inset: -12px 0 -16px; background: var(--bg); }
   .ev-live.on { opacity: 1; visibility: visible; transition: opacity .4s ease; }
-  .ev-live .tab { position: relative; width: 930px; }
+  .ev-live .tab { position: relative; width: 1000px; }
   .s-eval .ev-head { position: relative; z-index: 5; }
 
   /* 14 · the end mirrors the start */
@@ -829,8 +829,7 @@
   <section class="slide s-eval" data-title="Evaluation" data-steps="4">
     <div class="ev-head">
       <div>
-        <p class="label-top rise">Evaluation</p>
-        <h2 class="rise" style="--d:1">When the source of truth changes.</h2>
+        <h2 class="rise">Evaluation</h2>
       </div>
       <div class="ctl rise" style="--d:2" data-lve-skip>
         <div class="seg" data-for="evl"><button type="button" data-pane="" class="on">Steps</button><button type="button" data-pane="db">Database</button><button type="button" data-pane="app">Usher</button></div>
@@ -839,9 +838,9 @@
     </div>
     <ol class="ev-steps rise" style="--d:2">
       <li data-k="1"><span class="n">1 · Live edit</span><b>The sheet changes</b><div class="ev-cell"><span>Row 9</span><span>The Hum</span><span class="t"><s>6:30 PM</s><em>7:15 PM</em></span></div></li>
-      <li data-k="2" class="bad"><span class="n">2 · Anomaly</span><b>3 flags</b><p>The Q&amp;A is left behind, the venue is double-booked, guest Zuri now clashes.</p></li>
-      <li data-k="3"><span class="n">3 · Usher reads it</span><b>Who&rsquo;s affected</b><p>Finds the 6 ticket holders and the guest the change touches.</p></li>
-      <li data-k="4"><span class="n">4 · Recommendation</span><b>A fix to approve</b><p>Notify the 6 people, fix the room and the Q&amp;A. You approve.</p></li>
+      <li data-k="2" class="bad"><span class="n">2 · Anomaly</span><b>3 flags</b></li>
+      <li data-k="3"><span class="n">3 · Usher reads it</span><b>Who&rsquo;s affected</b></li>
+      <li data-k="4"><span class="n">4 · Recommendation</span><b>A fix to approve</b></li>
     </ol>
     <div class="ev-table">
       <div class="ev-row ev-th rise" style="--d:3"><span>Test (from our proposal)</span><span>Pass if</span><span>Pass mark</span></div>
@@ -854,7 +853,7 @@
     <div class="ev-live" id="evl" data-lve-skip>
       <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
         <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
-        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-onboard" data-lazy="/app#today" data-w="1194" title="Usher, for the festival onboarded on the onboarding slide"></iframe></div></div>
+        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app?demoframe=1#today" data-w="1194" title="Usher, signed in, on the Overview"></iframe></div></div>
       </div></div></div></div>
     </div>
   </section>
@@ -1022,11 +1021,23 @@
   };
 
   // ===== Option 2: tablet panes switched in place, and the evaluation steps =====
+  // Evaluation's Usher opens signed in, on the Overview. If a festival was onboarded from the sheet on the
+  // onboarding slide, it uses that one (so a live sheet edit shows up); otherwise the deck's own Sundance
+  // sample signs in by itself. Its space is kept between visits. True when it switched festival.
+  const evalSeed = () => { try {
+    const L = localStorage, on = k => L.getItem('onboard:' + k);
+    const fid = on('ffa-fid-v1');
+    if (!fid || !on('ffa-token-v1') || !on('ffa-who-v1') || L.getItem('eval:ffa-fid-v1') === fid) return false;
+    Object.keys(L).filter(k => k.startsWith('eval:')).forEach(k => L.removeItem(k));
+    Object.keys(L).filter(k => k.startsWith('onboard:')).forEach(k => L.setItem('eval:' + k.slice(8), L.getItem(k)));
+    return true;
+  } catch { return false; } };
   // A pane's page loads the first time the pane is shown (the database or Usher), then stays loaded.
   const paneShow = (box, key) => {
     box.querySelectorAll('.pane').forEach(p => {
       const on = p.dataset.pane === key; p.classList.toggle('on', on);
       const f = p.querySelector('iframe[data-lazy]');
+      if (on && f && f.name === 'usher-space-eval' && evalSeed() && f.getAttribute('src')) { f.src = f.dataset.lazy; }
       if (on && f && !f.getAttribute('src')) { f.dataset.src = f.dataset.lazy; f.src = f.dataset.lazy; }
     });
     const ev = box.closest('.ev-live'); if (ev) ev.classList.toggle('on', !!key);
