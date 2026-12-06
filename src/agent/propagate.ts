@@ -4,7 +4,7 @@
 // bundle of updates for one approval.
 
 import type { Channel, Festival, FestivalEvent, Person } from '../core/types';
-import { clock, overlaps } from '../core/time';
+import { clock, dayLabel, overlaps, startChange } from '../core/time';
 import type { Action, OutboundMessage } from './approvals';
 import { recommendFor, recommendationText, type Recommendation } from './recommend';
 
@@ -101,7 +101,7 @@ export function describeChange(f: Festival, change: ScheduleChange): string {
   if (!a || a.status === 'cancelled') return `${ev.title} (${clock(ev.start)}, ${venue(ev.venueId)}) is cancelled.`;
   if (!b) return `New: ${a.title}, ${clock(a.start)} at ${venue(a.venueId)}.`;
   const parts: string[] = [];
-  if (change.fields.includes('start')) parts.push(`now starts at ${clock(a.start)} (was ${clock(b.start)})`);
+  if (change.fields.includes('start')) parts.push(startChange(a.start, b.start));
   if (change.fields.includes('venueId')) parts.push(`moves to ${venue(a.venueId)} (was ${venue(b.venueId)})`);
   if (change.fields.includes('guestIds')) {
     const name = (id: string) => f.people.find(p => p.id === id)?.name ?? id;
@@ -133,7 +133,7 @@ export function planPropagation(f: Festival, change: ScheduleChange): Action[] {
         channel: preferredChannel(person),
         // One line with what, when and where; the body has the rest.
         subject: change.after && change.before && change.after.status !== 'cancelled' && change.after.start !== change.before.start
-          ? `"${ev.title}" now starts ${clock(change.after.start)} (was ${clock(change.before.start)}) at ${f.venues.find(v => v.id === ev.venueId)?.name ?? 'the venue'}`
+          ? `"${ev.title}" ${startChange(change.after.start, change.before.start)} at ${f.venues.find(v => v.id === ev.venueId)?.name ?? 'the venue'}`
           : change.after?.status === 'cancelled' ? `"${ev.title}" at ${clock(ev.start)} is cancelled` : `Schedule change: ${ev.title}`,
         body: `${what} ${recommendationText(recommendation)}`,
         recommendation,
@@ -183,6 +183,6 @@ function floorAdvice(f: Festival, change: ScheduleChange, person: Person): strin
       ? `Redirect arrivals to ${venue(a.venueId)}; the free shuttle runs every 20 minutes.`
       : `Expect this audience at your venue from ${clock(a.start)}; scan as usual.`;
   }
-  if (b && a.start !== b.start) return `Doors now open for it around ${clock(a.start)}; late entry closes 15 minutes after start.`;
+  if (b && a.start !== b.start) return `Doors now open for it around ${a.start.slice(0, 10) === b.start.slice(0, 10) ? '' : `${dayLabel(a.start)}, `}${clock(a.start)}; late entry closes 15 minutes after start.`;
   return 'No change to door procedure.';
 }

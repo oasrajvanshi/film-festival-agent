@@ -52,6 +52,8 @@ export function findOrphanedQas(f: Festival): FestivalEvent[] {
     // The screening this Q&A follows: the film's showing that day ending closest to the Q&A's start.
     const s = f.events.filter(e => e.kind === 'screening' && e.filmId === q.filmId && !e.restriction && e.day === q.day)
       .sort((a, b) => Math.abs(toMinutes(q.start) - toMinutes(a.end)) - Math.abs(toMinutes(q.start) - toMinutes(b.end)))[0];
+    // Its screening moved to another day: the Q&A is left with no screening that day.
+    if (!s) return f.events.some(e => e.kind === 'screening' && e.filmId === q.filmId && !e.restriction && e.status === 'scheduled');
     return !!s && s.status === 'scheduled' && (s.venueId !== q.venueId || toMinutes(q.start) < toMinutes(s.end));
   });
 }
@@ -69,7 +71,7 @@ export function findVenueClashes(f: Festival): VenueClash[] {
     // Different screens in the same building can run at once.
     if (a.room && b.room && a.room !== b.room) continue;
     if (a.day !== b.day) continue;
-    out.push({ venueId: a.venueId, a, b, summary: `${name(a.venueId)}${a.room ? `, ${a.room},` : ''} is double-booked: "${a.title}" (${clock(a.start)}–${clock(a.end)}) and "${b.title}" (${clock(b.start)}).` });
+    out.push({ venueId: a.venueId, a, b, summary: `${name(a.venueId)}${a.room ? `, ${a.room},` : ''} is double-booked on ${dayLabel(a.start)}: "${a.title}" (${clock(a.start)}–${clock(a.end)}) and "${b.title}" (${clock(b.start)}).` });
   }
   return out;
 }
@@ -147,7 +149,7 @@ export function findShiftGaps(f: Festival): ShiftGap[] {
 /** Everything beyond guest clashes the agent should flag for a person, as flag actions. */
 export function otherFlags(f: Festival): { id: string; title: string; rationale: string; payload: unknown }[] {
   return [
-    ...findVenueClashes(f).map(k => ({ id: `room-${k.a.id}-${k.b.id}`, title: 'Venue double-booked', rationale: k.summary, payload: k })),
+    ...findVenueClashes(f).map(k => ({ id: `room-${k.a.id}-${k.b.id}`, title: `Venue double-booked: ${f.venues.find(v => v.id === k.venueId)?.name ?? 'a venue'}`, rationale: k.summary, payload: k })),
     ...findOversold(f).map(k => ({ id: `seats-${k.event.id}`, title: `Oversold: ${k.event.title}`, rationale: k.summary, payload: k })),
     ...findArrivalClashes(f).map(k => ({ id: `arrival-${k.guestId}-${k.event.id}`, title: k.reason === 'before_arrival' ? `Not in town yet: ${k.guestName}` : `Already gone: ${k.guestName}`, rationale: k.summary, payload: k })),
     ...findShiftGaps(f).map(k => ({ id: `shift-${k.shiftId}`, title: `Shift needs cover: ${k.personName}`, rationale: k.summary, payload: k })),

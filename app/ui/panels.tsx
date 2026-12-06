@@ -139,7 +139,7 @@ export function Overview({ s, user, go }: P) {
       <SheetLive s={s} />
       <KeyNumbers s={s} day={calDay} go={go} />
       {/* Nothing needs a decision: Usher sits in its armchair with a coffee, bottom left. */}
-      {openCount === 0 && (
+      {openCount === 0 && a.flags.length === 0 && !a.queue.some(x => x.status === 'pending') && (
         <div className="ov-calm" aria-label="All calm">
           <span className="ov-calm-bubble">All calm. Coffee time.</span>
           <Mascot pose="relax" />

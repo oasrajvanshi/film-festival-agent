@@ -26,6 +26,9 @@ export interface Delivery { actionId: string; personId: string; channel: string;
 
 export interface SortedFlag { id: string; title: string; by: string; at: string; how: string }
 
+/** How Usher marks a flag it cleared because the sheet no longer has the problem. */
+export const FIXED_IN_SHEET = 'Fixed in the sheet';
+
 export class FestivalAgent {
   log: AuditLog;
   queue: QueueItem[] = [];
@@ -35,6 +38,10 @@ export class FestivalAgent {
   sorted: SortedFlag[] = [];
   changeFeed: string[] = [];
   memory: Decision[] = [];
+  /** The schedule people were last told about, while a sheet change is waiting for approval.
+   *  Sheet syncs plan people-facing messages from this, so a cell put back cancels its message
+   *  and two edits to one event become one net change. null: nothing waiting. */
+  announced: FestivalEvent[] | null = null;
   private runs = 0;
   /** The person signed in on this device or request, so the log can name their profile. Not saved. */
   actor: Actor | null = null;
@@ -74,7 +81,8 @@ export class FestivalAgent {
   private execute(a: Action) {
     if (a.kind === 'flag') {
       // A flag someone already sorted out, or one already showing, is not raised again.
-      if (!this.sorted.some(x => x.id === a.id) && !this.flags.some(x => x.id === a.id)) this.flags.push(a);
+      // One Usher settled because the sheet was fixed can come back if the sheet breaks again.
+      if (!this.sorted.some(x => x.id === a.id && x.how !== FIXED_IN_SHEET) && !this.flags.some(x => x.id === a.id)) this.flags.push(a);
       return;
     }
     if (a.kind === 'update_website') {
@@ -90,7 +98,7 @@ export class FestivalAgent {
   // --- Triggers ---------------------------------------------------------
 
   /** A schedule-grid edit: staff saved a new version of the grid. */
-  async onGridEdit(newEvents: FestivalEvent[], editedBy = 'staff') {
+  async onGridEdit(newEvents: FestivalEvent[], editedBy = 'staff', opts: { peopleFacing?: boolean } = {}) {
     const runId = this.run('grid');
     const changes = diffSchedules(this.f.events, newEvents);
     this.log.add(runId, 'trigger', `Grid edited by ${editedBy}: ${changes.length} change(s)`, { changes: changes.map(c => ({ id: c.eventId, fields: c.fields })) }, this.who(editedBy));
@@ -116,30 +124,8 @@ export class FestivalAgent {
     for (const q of findOrphanedQas(this.f)) {
       planned.push({ id: `orphan-${q.id}`, kind: 'flag', title: `Q&A left behind: ${q.title}`, rationale: 'Its screening moved but the Q&A did not.', payload: { eventId: q.id } });
     }
-    // One step: merge every outbound notice from this edit into one bundle,
-    // one message per person, for a single approval.
-    const notices = planned.filter(a => a.kind === 'notify_people');
-    if (notices.length > 1) {
-      const byPerson = new Map<string, NonNullable<Action['messages']>[number]>();
-      for (const m of notices.flatMap(a => a.messages ?? [])) {
-        const prev = byPerson.get(m.personId);
-        // Keep the first change's one-line subject; say how many more are in the message.
-        const more = prev ? Number(/ \+ (\d+) more$/.exec(prev.subject)?.[1] ?? 0) + 1 : 0;
-        byPerson.set(m.personId, prev ? { ...prev, subject: `${prev.subject.replace(/ \+ \d+ more$/, '')} + ${more} more`, body: `${prev.body}\n\n${m.body}` } : m);
-      }
-      const merged: Action = { id: `notify-${runId}`, kind: 'notify_people', title: `Notify ${byPerson.size} affected people`,
-        rationale: notices.map(a => a.rationale).join(' '), messages: [...byPerson.values()] };
-      planned.splice(0, planned.length, merged, ...planned.filter(a => a.kind !== 'notify_people'));
-    }
-    const listings = planned.filter(a => a.kind === 'update_website');
-    if (listings.length > 1) {
-      const merged: Action = { id: `web-${runId}`, kind: 'update_website', title: `Update ${listings.length} public listings`,
-        rationale: listings.map(a => a.rationale).join(' '), payload: listings.map(a => a.payload) };
-      const at = planned.indexOf(listings[0]);
-      const rest = planned.filter(a => a.kind !== 'update_website');
-      rest.splice(at, 0, merged);
-      planned.splice(0, planned.length, ...rest);
-    }
+    if (opts.peopleFacing === false) planned.splice(0, planned.length, ...planned.filter(a => a.kind !== 'notify_people' && a.kind !== 'update_website'));
+    this.mergeOutbound(runId, planned);
     for (const a of planned) if (a.messages && this.llm) a.messages = await polishMessages(this.llm, a.messages);
     this.log.add(runId, 'decide', `${planned.length} action(s) planned`, { actions: planned.map(a => ({ id: a.id, kind: a.kind, gate: gateFor(a) })) });
     this.dispatch(runId, planned);
@@ -171,15 +157,82 @@ export class FestivalAgent {
       }
     }
     Object.assign(this.f, rest);
-    const out = await this.onGridEdit(events, by);
+    // People-facing messages are planned from what people were last told, not from the last read:
+    // the team-only steps (briefs, staff heads-ups) run on each real edit as before.
+    const baseline = this.announced ?? structuredClone(this.f.events);
+    const out = await this.onGridEdit(events, by, { peopleFacing: false });
+    if (out.changes.length) this.replanOutbound(runId, baseline);
     const now = otherFlags(this.f);
-    const fresh = now.filter(k => !before.has(k.id) && !this.flags.some(x => x.id === k.id) && !this.sorted.some(x => x.id === k.id));
+    const fresh = now.filter(k => !before.has(k.id) && !this.flags.some(x => x.id === k.id) && !this.sorted.some(x => x.id === k.id && x.how !== FIXED_IN_SHEET));
     if (fresh.length) this.dispatch(runId, fresh.map(k => ({ ...k, kind: 'flag' as const })));
     // A problem the sheet no longer has is settled by Usher on its own (it only clears a warning).
-    const still = new Set(now.map(k => k.id));
-    const settled = this.flags.filter(x => /^(arrival|room|seats|shift)-/.test(x.id) && !still.has(x.id));
-    for (const fl of settled) this.resolveFlag(fl.id, 'Usher', 'Fixed in the sheet');
+    const still = new Set([
+      ...now.map(k => k.id),
+      ...findGuestClashes(this.f).map(k => `clash-${k.guestId}-${k.a.id}-${k.b.id}`),
+      ...findOrphanedQas(this.f).map(q => `orphan-${q.id}`),
+    ]);
+    const settled = this.flags.filter(x => /^(arrival|room|seats|shift|clash|orphan)-/.test(x.id) && !still.has(x.id));
+    for (const fl of settled) this.resolveFlag(fl.id, 'Usher', FIXED_IN_SHEET);
     return { ...out, people, newFlags: fresh.map(k => k.title), settled: settled.map(x => x.title) };
+  }
+
+  /** Sheet-sync messages still waiting for approval (ids start with "sync-"). */
+  pendingSync() { return this.queue.filter(q => q.status === 'pending' && q.action.id.startsWith('sync-')); }
+
+  /**
+   * Replace the waiting sheet-sync messages with one plan for the net change from what
+   * people were last told. An edit put back leaves nothing to send.
+   */
+  private replanOutbound(runId: string, baseline: FestivalEvent[]) {
+    const net = diffSchedules(baseline, this.f.events);
+    const fBase = { ...this.f, events: baseline } as Festival;
+    const lineOf = new Map(net.map(c => [c.eventId, describeChange(fBase, c)]));
+    // A waiting message whose event still has the same net change stays as it is; the rest are withdrawn.
+    const keep = new Set<string>();
+    for (const q of this.pendingSync()) {
+      const p = q.action.payload as { eventId?: string; change?: string } | undefined;
+      if (p?.eventId && lineOf.get(p.eventId) === p.change) { keep.add(p.eventId); continue; }
+      q.status = 'rejected'; q.decidedBy = 'Usher'; q.decidedAt = this.now(); q.note = 'Replaced: the sheet changed again';
+      this.log.add(q.runId, 'approval', `Withdrawn by Usher: ${q.action.title} (the sheet changed again)`, { actionId: q.action.id });
+    }
+    if (!net.length) { this.announced = null; this.log.add(runId, 'decide', 'The sheet is back to what people were told: nothing to send'); return; }
+    this.announced = baseline;
+    // One message set per changed event, so the organizer can take them one at a time.
+    const planned = net.filter(c => !keep.has(c.eventId)).flatMap(c => {
+      const change = lineOf.get(c.eventId)!;
+      return planPropagation(fBase, c).filter(a => a.kind === 'notify_people' || a.kind === 'update_website')
+        .map(a => ({ ...a, id: `sync-${a.id}`, payload: { ...(a.payload as object ?? {}), eventId: c.eventId, change } }));
+    });
+    this.dispatch(runId, planned);
+  }
+
+
+  /** One step: every outbound notice in a run becomes one bundle (one message per person), and listings one update. */
+  private mergeOutbound(runId: string, planned: Action[], prefix = '') {
+    // One step: merge every outbound notice from this edit into one bundle,
+    // one message per person, for a single approval.
+    const notices = planned.filter(a => a.kind === 'notify_people');
+    if (notices.length > 1) {
+      const byPerson = new Map<string, NonNullable<Action['messages']>[number]>();
+      for (const m of notices.flatMap(a => a.messages ?? [])) {
+        const prev = byPerson.get(m.personId);
+        // Keep the first change's one-line subject; say how many more are in the message.
+        const more = prev ? Number(/ \+ (\d+) more$/.exec(prev.subject)?.[1] ?? 0) + 1 : 0;
+        byPerson.set(m.personId, prev ? { ...prev, subject: `${prev.subject.replace(/ \+ \d+ more$/, '')} + ${more} more`, body: `${prev.body}\n\n${m.body}` } : m);
+      }
+      const merged: Action = { id: `${prefix}notify-${runId}`, kind: 'notify_people', title: `Notify ${byPerson.size} affected people`,
+        rationale: notices.map(a => a.rationale).join(' '), messages: [...byPerson.values()] };
+      planned.splice(0, planned.length, merged, ...planned.filter(a => a.kind !== 'notify_people'));
+    }
+    const listings = planned.filter(a => a.kind === 'update_website');
+    if (listings.length > 1) {
+      const merged: Action = { id: `${prefix}web-${runId}`, kind: 'update_website', title: `Update ${listings.length} public listings`,
+        rationale: listings.map(a => a.rationale).join(' '), payload: listings.map(a => a.payload) };
+      const at = planned.indexOf(listings[0]);
+      const rest = planned.filter(a => a.kind !== 'update_website');
+      rest.splice(at, 0, merged);
+      planned.splice(0, planned.length, ...rest);
+    }
   }
 
   /** Full clash sweep, e.g. on load. */
@@ -335,14 +388,15 @@ export class FestivalAgent {
   // --- Persistence (the dashboard keeps state in the browser) -----------
 
   snapshot() {
-    return { f: this.f, queue: this.queue, outbox: this.outbox, flags: this.flags, sorted: this.sorted, changeFeed: this.changeFeed, log: this.log.entries, runs: this.runs, memory: this.memory };
+    return { f: this.f, queue: this.queue, outbox: this.outbox, flags: this.flags, sorted: this.sorted, changeFeed: this.changeFeed, log: this.log.entries, runs: this.runs, memory: this.memory, announced: this.announced };
   }
 
-  static restore(s: Omit<ReturnType<FestivalAgent['snapshot']>, 'memory' | 'sorted'> & { memory?: Decision[]; sorted?: SortedFlag[] }, llm: LlmClient | null, now: () => string) {
+  static restore(s: Omit<ReturnType<FestivalAgent['snapshot']>, 'memory' | 'sorted' | 'announced'> & { memory?: Decision[]; sorted?: SortedFlag[]; announced?: FestivalEvent[] | null }, llm: LlmClient | null, now: () => string) {
     const a = new FestivalAgent(s.f, llm, now);
     a.queue = s.queue; a.outbox = s.outbox; a.flags = s.flags; a.changeFeed = s.changeFeed; a.runs = s.runs;
     a.sorted = s.sorted ?? [];
     a.memory = s.memory ?? [];
+    a.announced = s.announced ?? null;
     a.log.restore(s.log);
     return a;
   }
@@ -386,6 +440,17 @@ export class FestivalAgent {
     this.memory.push({ actionId, kind: item.action.kind, title: item.action.title, status, by, at: this.now(), note, recipients: item.action.messages?.length ?? 0 });
     if (this.memory.length > 200) this.memory = this.memory.slice(-200);
     if (status === 'approved') { this.execute(item.action); item.status = 'done'; }
+    // Everyone has been told (or the organizer chose not to): the next sheet change starts from here.
+    if (actionId.startsWith('sync-') && this.announced) {
+      // This event's people now know its current version: it is the new starting point for it.
+      const id = (item.action.payload as { eventId?: string } | undefined)?.eventId;
+      if (id && !this.pendingSync().some(q => (q.action.payload as { eventId?: string } | undefined)?.eventId === id)) {
+        const cur = this.f.events.find(e => e.id === id);
+        const rest = this.announced.filter(e => e.id !== id);
+        this.announced = cur ? [...rest, structuredClone(cur)] : rest;
+      }
+      if (!this.pendingSync().length) this.announced = null;
+    }
     return item;
   }
 
