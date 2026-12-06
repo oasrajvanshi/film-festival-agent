@@ -28,8 +28,8 @@ type Turn =
 const eventOf = (x: QueueItem) => (x.action.payload as { eventId?: string } | undefined)?.eventId;
 
 const PEOPLE_FACING = new Set(['notify_people', 'update_website', 'send_vote_form', 'vendor_contingency']);
-const SEEN_KEY = 'usher-chat-seen-v1';
-const CHAT_KEY = 'usher-chat-v2';
+const SEEN_KEY = 'usher-chat-seen-v2';
+const CHAT_KEY = 'usher-chat-v3';
 /** A flag in a few words, for the chat: "Zuri Bellweather double-booked", "The Hum's Q&A left behind". */
 const shortFlag = (title: string) => title
   .replace(/^Guest clash: (.+)$/, '$1 double-booked')
@@ -38,12 +38,17 @@ const shortFlag = (title: string) => title
   .replace(/^Q&A left behind: (?:Q&A: )?(.+)$/, "$1's Q&A left behind");
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-function readSeen(fid: string | null): { q: string[]; f: string[]; feed: number } | null {
-  try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null'); return v && v.fid === (fid ?? '') ? v : null; } catch { return null; }
+/** What the "Needs attention" card last showed: one key per line (what changed, worded). */
+type Seen = { keys: string[]; events: string[] };
+function readSeen(fid: string | null): Seen | null {
+  try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null'); return v && v.fid === (fid ?? '') && Array.isArray(v.keys) ? v : null; } catch { return null; }
 }
-function writeSeen(fid: string | null, q: string[], f: string[], feed: number) {
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ fid: fid ?? '', q, f, feed })); } catch { /* private mode */ }
+function writeSeen(fid: string | null, seen: Seen) {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ fid: fid ?? '', ...seen })); } catch { /* private mode */ }
 }
+const sigOf = (it: Item) => `${it.key}|${it.label}`;
+/** Only one "Needs attention" card in a conversation: keep the latest, drop repeats saved earlier. */
+const oneList = (c: Turn[]) => { const last = c.map(t => t.kind).lastIndexOf('list'); return c.filter((t, i) => t.kind !== 'list' || i === last); };
 
 // SpeechRecognition is not in TypeScript's DOM types everywhere.
 type Rec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
@@ -63,7 +68,7 @@ export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?:
   useEffect(() => {
     if (loaded.current || s.mode === 'loading') return;
     loaded.current = true;
-    try { const v = JSON.parse(localStorage.getItem(CHAT_KEY) ?? 'null'); if (v?.fid === (s.fid ?? '') && Array.isArray(v.chat)) setChat(c => [...v.chat, ...c]); } catch { /* ignore */ }
+    try { const v = JSON.parse(localStorage.getItem(CHAT_KEY) ?? 'null'); if (v?.fid === (s.fid ?? '') && Array.isArray(v.chat)) setChat(c => oneList([...v.chat, ...c])); } catch { /* ignore */ }
   }, [s.mode, s.fid]);
   useEffect(() => { if (loaded.current) try { localStorage.setItem(CHAT_KEY, JSON.stringify({ fid: s.fid ?? '', chat: chat.slice(-30) })); } catch { /* full */ } }, [chat, s.fid]);
   const [unread, setUnread] = useState(false);
@@ -82,30 +87,39 @@ export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?:
     return () => window.removeEventListener('keydown', esc);
   }, []);
 
-  // ---- Usher speaks first: after every change, list what needs the organizer, one short line each.
+  // ---- Usher speaks first. One "Needs attention" card that updates in place: it moves to the
+  // bottom and opens only when something new needs the organizer. Syncs that change nothing
+  // (or only re-save the same messages) post nothing.
   useEffect(() => {
     if (s.mode === 'loading') return;
-    const pending = a.queue.filter(x => x.status === 'pending');
-    const qIds = pending.map(x => x.action.id), fIds = a.flags.map(x => x.id), feed = a.changeFeed.length;
+    const pending = a.queue.filter(x => x.status === 'pending' && PEOPLE_FACING.has(x.action.kind));
+    const cur = buildItems(pending, a.flags);
+    const keys = cur.map(sigOf);
+    const events = cur.map(i => i.eventId).filter(Boolean) as string[];
     const seen = readSeen(s.fid);
-    writeSeen(s.fid, qIds, fIds, feed);
-    if (!seen) return; // first look at this festival: start quiet
-    const newQ = pending.filter(x => !seen.q.includes(x.action.id) && PEOPLE_FACING.has(x.action.kind));
-    const newF = a.flags.filter(x => !seen.f.includes(x.id));
-    // Messages Usher withdrew because the sheet went back to what people were told.
-    const newEvents = new Set(newQ.map(x => eventOf(x)).filter(Boolean));
-    const back = [...new Set(a.queue.filter(x => seen.q.includes(x.action.id) && x.status === 'rejected' && x.decidedBy === 'Usher')
-      .map(x => eventOf(x)).filter(id => id && !newEvents.has(id)))]
-      .map(id => `${a.f.events.find(e => e.id === id)?.title ?? 'That change'} is back as it was. Nothing to send.`);
-    if (!newQ.length && !newF.length) {
-      if (back.length) { setChat(c => [...settle(c), { kind: 'usher', text: back.join(' ') }]); setUnread(true); }
-      return;
-    }
-    const items = buildItems(newQ, newF);
-    setChat(c => [...settle(c), { kind: 'list', items, back }]);
-    setUnread(true);
+    writeSeen(s.fid, { keys, events });
+    const added = seen ? keys.filter(k => !seen.keys.includes(k)) : [];
+    // Changes that went away because the sheet went back to what people were told.
+    const lastWord = (id: string) => a.queue.filter(x => eventOf(x) === id && x.status !== 'pending').sort((x, y) => (x.decidedAt ?? '').localeCompare(y.decidedAt ?? '')).pop();
+    const back = seen ? seen.events.filter(id => !events.includes(id) && lastWord(id)?.status === 'rejected' && lastWord(id)?.decidedBy === 'Usher')
+      .map(id => `${a.f.events.find(e => e.id === id)?.title ?? 'That change'} is back as it was. Nothing to send.`) : [];
+    setChat(c => {
+      const at = c.map(t => t.kind).lastIndexOf('list');
+      const prev = at >= 0 ? (c[at] as Extract<Turn, { kind: 'list' }>) : null;
+      // Lines already shown stay (ticked once done); open ones get fresh approval ids.
+      const merged = [...cur, ...(prev?.items ?? []).filter(i => !cur.some(x => x.key === i.key)).map(i => ({ ...i, ids: [], flagIds: [] }))];
+      if (added.length || (!seen && cur.length && !prev)) {
+        // Something new: start a fresh card at the bottom with only what is open now.
+        return [...settle(c).filter(t => t.kind !== 'list'), { kind: 'list', items: cur, back: back.length ? back : undefined }];
+      }
+      if (back.length) return [...settle(c), { kind: 'usher', text: back.join(' ') }];
+      if (!prev) return c;
+      const same = JSON.stringify(prev.items) === JSON.stringify(merged);
+      return same ? c : c.map((t, i) => (i === at ? { ...prev, items: merged } : t));
+    });
+    if (added.length || back.length) setUnread(true);
     // In the deck's scripted live demo frame, just show the badge; anywhere else, open and say it.
-    if (!/[?&]demoframe=1/.test(location.search)) setOpen(true);
+    if (added.length && !/[?&]demoframe=1/.test(location.search)) setOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.version, s.mode]);
 
