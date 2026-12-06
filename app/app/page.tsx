@@ -80,6 +80,16 @@ function AppInner({ demo }: { demo: Demo | null }) {
   }, [ready, who, demo?.framed, autoIn]); // eslint-disable-line react-hooks/exhaustive-deps
   // Signed in: if the session is ever lost later, the frame signs in again rather than staying blank.
   useEffect(() => { if (who && autoIn === 'trying') setAutoIn('idle'); }, [who, autoIn]);
+  // No profile picker for now (Oas, Dec 6): opening the app without a sign-in goes straight in as the
+  // festival's organizer. (Shared festivals only; the picker stays as a fallback if that fails.)
+  const [orgIn, setOrgIn] = useState<'idle' | 'trying' | 'failed'>('idle');
+  useEffect(() => {
+    if (!ready || who || demo?.framed || orgIn !== 'idle') return;
+    if (!s.shared || !s.fid) { if (!s.shared) setOrgIn('failed'); return; }
+    setOrgIn('trying');
+    s.verifyCode('organizer', 'ORGANIZER').then(r => { if (!r.ok) setOrgIn('failed'); }).catch(() => setOrgIn('failed'));
+  }, [ready, who, demo?.framed, orgIn, s.shared, s.fid]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (who && orgIn === 'trying') setOrgIn('idle'); }, [who, orgIn]);
   // The sample festival is a demo: every reload of the organizer's screen starts it over,
   // untouched and with nothing solved yet. Phone frames (?demoframe, ?inframe, ?viewas) only follow.
   const startedOver = useRef(false);
@@ -201,6 +211,7 @@ function AppInner({ demo }: { demo: Demo | null }) {
   function signOut() { s.signOut(); setViewAs(null); setSheet(null); window.scrollTo({ top: 0 }); }
   if (!ready) return null;
   if (!who && demo?.framed && autoIn !== 'failed') return null; // signing in to the sample, a moment
+  if (!who && !demo?.framed && orgIn !== 'failed') return null; // going in as the organizer, a moment
   if (!who) return <SignIn s={s} onIn={w => { if (w.kind === 'organizer') setUser(w.name); }} />;
   if (who.kind !== 'organizer') {
     if (!framed && wide) return <PhoneFrame src="/app?inframe=1" title={`Usher for ${who.name}`} onMessage={m => { if (m.signedOut) location.reload(); }} />;
