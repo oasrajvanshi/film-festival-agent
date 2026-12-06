@@ -4,7 +4,7 @@
 // decides them.
 
 import type { Festival, FestivalEvent, Person } from '../core/types';
-import { addMinutes, clock, toMinutes } from '../core/time';
+import { addMinutes, clock, dayLabel, toMinutes } from '../core/time';
 import { ACCESS_RULES } from '../rules/access';
 import type { AffectedReason, ScheduleChange } from './propagate';
 import { seatsLeft } from './conflicts';
@@ -149,7 +149,7 @@ export function recommendFor(f: Festival, change: ScheduleChange, person: Person
     return { action: `Head to ${venueName(f, after.venueId)} instead and arrive by ${clock(addMinutes(after.start, -10))}.`, options: [], basis };
   }
   if (change.fields.includes('start')) {
-    return { action: `Plan to arrive by ${clock(addMinutes(after.start, -10))}. Doors close 15 minutes after start.`, options: [], basis };
+    return { action: `Plan to arrive by ${clock(addMinutes(after.start, -10))}${before && before.start.slice(0, 10) !== after.start.slice(0, 10) ? ` on ${dayLabel(after.start)}` : ''}. Doors close 15 minutes after start.`, options: [], basis };
   }
   return { action: 'No action needed.', options: [], basis };
 }

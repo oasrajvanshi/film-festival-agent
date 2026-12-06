@@ -94,6 +94,13 @@ const CASES: Case[] = [
       { label: "It also runs into The Hum's Q&A (7:53 pm)", matches: /^room-(S023-S080|S080-S023)$/ },
     ],
     tell: ['S023'] },
+  { name: 'Night Shift at the Diner moved to the next day (row 2, date only)',
+    edit: t => setCell(t, 'program', 'S140', 'Date', 'Fri, Jan 22'),
+    problems: [
+      { label: 'Its Q&A stays on Thursday with no screening', matches: /^orphan-S141$/ },
+      { label: 'Casey already has Thin Ice at 12:30 pm Friday', matches: /^room-(S140-S088|S088-S140)$/ },
+    ],
+    tell: ['S140'] },
   { name: 'Harmless edits: a phone number and a program section',
     edit: t => { setCell(t, 'registrations', 'Tom', 'Mobile', '+1 303 555 9999'); setCell(t, 'film-catalog', 'The Weight of Snow', 'Program Section', 'Premieres'); },
     problems: [], tell: [] },

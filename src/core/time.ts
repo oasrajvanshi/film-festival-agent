@@ -27,6 +27,21 @@ export function overlaps(aStart: string, aEnd: string, bStart: string, bEnd: str
   return toMinutes(aStart) < toMinutes(bEnd) && toMinutes(bStart) < toMinutes(aEnd);
 }
 
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "Fri Jan 22" for an ISO date or date-time. */
+export function dayLabel(iso: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : `${WD[d.getUTCDay()]} ${MO[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+/** A start time change in words, naming the day when the day changed too. */
+export function startChange(after: string, before: string): string {
+  if (after.slice(0, 10) === before.slice(0, 10)) return `now starts at ${clock(after)} (was ${clock(before)})`;
+  if (after.slice(11, 16) === before.slice(11, 16)) return `moves from ${dayLabel(before)} to ${dayLabel(after)} (same time, ${clock(after)})`;
+  return `moves to ${dayLabel(after)} at ${clock(after)} (was ${dayLabel(before)} at ${clock(before)})`;
+}
+
 export function clock(iso: string): string {
   const [hh, mm] = iso.split('T')[1].split(':').map(Number);
   const suffix = hh >= 12 ? 'pm' : 'am';
