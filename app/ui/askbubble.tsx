@@ -124,7 +124,8 @@ export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?:
   }, [s.version, s.mode]);
 
   const nameOf = (pid: string) => a.f.people.find(p => p.id === pid)?.name ?? pid;
-  const itemsFor = (ids: string[] = []) => ids.map(id => a.queue.find(x => x.action.id === id)).filter(Boolean) as QueueItem[];
+  // Approval ids can repeat after a sheet change is put back and made again, so prefer the waiting one.
+  const itemsFor = (ids: string[] = []) => ids.map(id => a.queue.find(x => x.action.id === id && x.status === 'pending') ?? a.queue.find(x => x.action.id === id)).filter(Boolean) as QueueItem[];
   const markDone = (i: number) => setChat(c => c.map((t, k) => (k === i && t.kind === 'usher' ? { ...t, done: true } : t)));
   /** Old questions whose approvals were decided or withdrawn lose their buttons. */
   const settle = (c: Turn[]) => c.map(t => (t.kind === 'usher' && t.ids?.length && !itemsFor(t.ids).some(x => x.status === 'pending') ? { ...t, done: true } : t));
