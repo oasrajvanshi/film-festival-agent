@@ -635,12 +635,12 @@
   .s-end .q { font-size: 44px; max-width: 20ch; }
   .s-end .who { margin-top: 40px; font: 600 26px/1 var(--f-ui); color: var(--cream); letter-spacing: .02em; }
   /* scoreboard: real results from npm run eval */
-  .s-tests .sb { margin-top: 34px; display: grid; grid-template-columns: 1fr 380px; gap: 34px; align-items: start; }
+  .s-tests .sb { margin-top: 40px; }
   .s-tests .ev-table { margin-top: 0; gap: 10px; }
-  .s-tests .ev-row { grid-template-columns: 1.05fr 1.35fr 150px; padding: 15px 22px; font-size: 19px; }
-  .s-tests .ev-row b { font-size: 21px; }
+  .s-tests .ev-row { grid-template-columns: 1fr 1.5fr 180px; padding: 18px 28px; font-size: 21px; }
+  .s-tests .ev-row b { font-size: 24px; }
   .s-tests .ev-row.hl { border-color: var(--amber); background: rgba(201, 152, 99, .13); }
-  .s-tests .ev-row .res { font-size: 22px; justify-self: end; }
+  .s-tests .ev-row .res { font-size: 24px; justify-self: end; }
   .s-tests .ev-row .res.warn { color: #ffcf8a; }
   .s-tests .ev-row .res.warn i { background: rgba(255, 190, 90, .18) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 4.2v4.6M8 11.4v.4' fill='none' stroke='%23ffcf8a' stroke-width='2.2' stroke-linecap='round'/></svg>") center / 15px no-repeat; }
   .sb-side { display: grid; gap: 14px; }
@@ -896,11 +896,6 @@
         <div class="ev-row rise" style="--d:6"><b>10 questions</b><span>From the documents, or &ldquo;I don&rsquo;t know&rdquo;</span><span class="res"><i></i>10 / 10</span></div>
         <div class="ev-row rise" style="--d:7"><b>50 random festivals</b><span>150 planted problems found, no false alarms</span><span class="res"><i></i>150 / 150</span></div>
         <div class="ev-row hl rise" style="--d:8"><b>7 live edits to the Sundance sheet</b><span>All 6 problems found. 34 people told, 0 wrong.</span><span class="res warn"><i></i>6 / 7</span></div>
-      </div>
-      <div class="sb-side">
-        <div class="sb-card bad rise" style="--d:9"><span class="n">Missed</span><b>Fixing the sheet clears 1 of 3 flags</b><p>The other 2 wait for a person to mark them sorted.</p></div>
-        <div class="sb-card rise" style="--d:10"><span class="n">Noise</span><b>One problem, 3 flags</b><p>Moving The Hum raised three flags for the same problem.</p></div>
-        <div class="sb-card rise" style="--d:11"><span class="n">Not measured yet</span><b>Answers with the AI model on, and outside testers</b></div>
       </div>
     </div>
   </section>
