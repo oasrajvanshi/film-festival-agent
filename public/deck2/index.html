@@ -634,6 +634,22 @@
   .s-end .in { margin-top: 0; }
   .s-end .q { font-size: 44px; max-width: 20ch; }
   .s-end .who { margin-top: 40px; font: 600 26px/1 var(--f-ui); color: var(--cream); letter-spacing: .02em; }
+  /* scoreboard: real results from npm run eval */
+  .s-tests .sb { margin-top: 34px; display: grid; grid-template-columns: 1fr 380px; gap: 34px; align-items: start; }
+  .s-tests .ev-table { margin-top: 0; gap: 10px; }
+  .s-tests .ev-row { grid-template-columns: 1.05fr 1.35fr 150px; padding: 15px 22px; font-size: 19px; }
+  .s-tests .ev-row b { font-size: 21px; }
+  .s-tests .ev-row.hl { border-color: var(--amber); background: rgba(201, 152, 99, .13); }
+  .s-tests .ev-row .res { font-size: 22px; justify-self: end; }
+  .s-tests .ev-row .res.warn { color: #ffcf8a; }
+  .s-tests .ev-row .res.warn i { background: rgba(255, 190, 90, .18) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 4.2v4.6M8 11.4v.4' fill='none' stroke='%23ffcf8a' stroke-width='2.2' stroke-linecap='round'/></svg>") center / 15px no-repeat; }
+  .sb-side { display: grid; gap: 14px; }
+  .sb-card { padding: 20px 22px; border-radius: 18px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .55); }
+  .sb-card.bad { border-color: var(--red); background: rgba(163, 34, 29, .3); }
+  .sb-card .n { font-family: var(--f-mono); font-size: 16px; color: var(--amber-2); }
+  .sb-card.bad .n { color: #ffb4ab; }
+  .sb-card b { display: block; margin-top: 8px; font-family: var(--f-display); font-weight: 800; font-size: 23px; line-height: 1.15; color: var(--cream); }
+  .sb-card p { margin: 8px 0 0; font-size: 18px; line-height: 1.4; color: var(--text); }
 </style>
 </head>
 <body>
@@ -856,8 +872,8 @@
     <ol class="ev-steps rise" style="--d:2">
       <li data-k="1"><span class="n">1 · Live edit</span><b>The sheet changes</b><div class="ev-cell"><span>Row 9</span><span>The Hum</span><span class="t"><s>6:30 PM</s><em>7:15 PM</em></span></div></li>
       <li data-k="2" class="bad"><span class="n">2 · Anomaly</span><b>3 flags</b></li>
-      <li data-k="3"><span class="n">3 · Usher reads it</span><b>Who&rsquo;s affected</b></li>
-      <li data-k="4"><span class="n">4 · Recommendation</span><b>A fix to approve</b></li>
+      <li data-k="3"><span class="n">3 · Usher reads it</span><b>6 people affected</b></li>
+      <li data-k="4"><span class="n">4 · Recommendation</span><b>A message to approve</b></li>
     </ol>
     <div class="ev-live" id="evl" data-lve-skip>
       <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
@@ -868,16 +884,25 @@
   </section>
 
   <!-- 13 · How we test · Oas: the proposal's tests and pass marks -->
-  <section class="slide s-eval s-tests" data-title="How we test">
-    <h2 class="rise">How we test it</h2>
-    <div class="ev-table">
-      <div class="ev-row ev-th rise" style="--d:3"><span>Test (from our proposal)</span><span>Pass if</span><span>Pass mark</span></div>
-      <div class="ev-row rise" style="--d:4"><b>5 schedule changes</b><span>The right people get each update</span><span class="mark">All 5, no message to the wrong person</span></div>
-      <div class="ev-row rise" style="--d:5"><b>3 planted guest clashes</b><span>Each clash is flagged</span><span class="mark">3 of 3</span></div>
-      <div class="ev-row rise" style="--d:6"><b>20 QR scans across pass types</b><span>Each allow or deny is correct</span><span class="mark">20 of 20</span></div>
-      <div class="ev-row rise" style="--d:7"><b>10 questions about the festival</b><span>Answers come from official documents, or the agent says &ldquo;I don&rsquo;t know&rdquo;</span><span class="mark">10 of 10</span></div>
+  <section class="slide s-eval s-tests" data-title="Scoreboard">
+    <p class="kicker rise">Answer key first, then we ran Usher</p>
+    <h2 class="rise" style="--d:1">The scoreboard</h2>
+    <div class="sb">
+      <div class="ev-table">
+        <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>What counts</span><span>Result</span></div>
+        <div class="ev-row rise" style="--d:3"><b>5 schedule changes</b><span>Right people told, nobody else</span><span class="res"><i></i>5 / 5</span></div>
+        <div class="ev-row rise" style="--d:4"><b>3 guest clashes</b><span>Each one flagged</span><span class="res"><i></i>3 / 3</span></div>
+        <div class="ev-row rise" style="--d:5"><b>20 QR scans</b><span>Allow or deny is correct</span><span class="res"><i></i>20 / 20</span></div>
+        <div class="ev-row rise" style="--d:6"><b>10 questions</b><span>From the documents, or &ldquo;I don&rsquo;t know&rdquo;</span><span class="res"><i></i>10 / 10</span></div>
+        <div class="ev-row rise" style="--d:7"><b>50 random festivals</b><span>150 planted problems found, no false alarms</span><span class="res"><i></i>150 / 150</span></div>
+        <div class="ev-row hl rise" style="--d:8"><b>7 live edits to the Sundance sheet</b><span>All 6 problems found. 34 people told, 0 wrong.</span><span class="res warn"><i></i>6 / 7</span></div>
+      </div>
+      <div class="sb-side">
+        <div class="sb-card bad rise" style="--d:9"><span class="n">Missed</span><b>Fixing the sheet clears 1 of 3 flags</b><p>The other 2 wait for a person to mark them sorted.</p></div>
+        <div class="sb-card rise" style="--d:10"><span class="n">Noise</span><b>One problem, 3 flags</b><p>Moving The Hum raised three flags for the same problem.</p></div>
+        <div class="sb-card rise" style="--d:11"><span class="n">Not measured yet</span><b>Answers with the AI model on, and outside testers</b></div>
+      </div>
     </div>
-    <p class="ev-foot rise" style="--d:8">Someone outside the group writes some of the test problems. Then 3&ndash;5 classmates and one or two real festival staff try the app and tell us where they got stuck.</p>
   </section>
 
   <!-- 13 · The team: put a square photo at public/deck/team/<name>.jpg and it fills the circle -->
