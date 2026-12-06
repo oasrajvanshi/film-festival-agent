@@ -842,7 +842,7 @@
     <div class="ev-live" id="evl" data-lve-skip>
       <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
         <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
-        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app?demoframe=1#today" data-w="1194" title="Usher, signed in, on the Overview"></iframe></div></div>
+        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app#today" data-w="1194" title="Usher, signed in to the Sundance festival linked to the sheet, on the Overview"></iframe></div></div>
       </div></div></div></div>
     </div>
   </section>
@@ -1010,24 +1010,30 @@
   };
 
   // ===== Option 2: tablet panes switched in place, and the evaluation steps =====
-  // Evaluation's Usher opens signed in, on the Overview. If a festival was onboarded from the sheet on the
-  // onboarding slide, it uses that one (so a live sheet edit shows up); otherwise the deck's own Sundance
-  // sample signs in by itself. Its space is kept between visits. True when it switched festival.
-  const evalSeed = () => { try {
-    const L = localStorage, on = k => L.getItem('onboard:' + k);
-    const fid = on('ffa-fid-v1');
-    if (!fid || !on('ffa-token-v1') || !on('ffa-who-v1') || L.getItem('eval:ffa-fid-v1') === fid) return false;
+  // Evaluation's Usher is the real app, signed in as the organizer of one Sundance festival on the live site
+  // that was set up from the Google Sheet (festival id below), so "Check now" re-reads the sheet live.
+  // Each time the deck opens, the frame gets a fresh organizer session for it; nothing to onboard.
+  const EVAL_FID = 'bgckzlmu';
+  const EVAL_SHEET = 'https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit';
+  let evalReady = null;
+  const evalSignIn = () => evalReady || (evalReady = (async () => { try {
+    const r = await fetch('/api/usher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'signin-verify', f: EVAL_FID, kind: 'organizer', code: 'DECK' }) });
+    const b = await r.json();
+    if (!b.ok || !b.token) return;
+    const L = localStorage, put = (k, v) => L.setItem('eval:' + k, JSON.stringify(v));
     Object.keys(L).filter(k => k.startsWith('eval:')).forEach(k => L.removeItem(k));
-    Object.keys(L).filter(k => k.startsWith('onboard:')).forEach(k => L.setItem('eval:' + k.slice(8), L.getItem(k)));
-    return true;
-  } catch { return false; } };
+    put('ffa-fid-v1', EVAL_FID); put('ffa-token-v1', b.token); put('ffa-who-v1', b.who);
+    put('ffa-setup-v1', { festivalName: 'Sundance Film Festival 2027', city: 'Boulder', approver: 'Operations lead', channels: ['push', 'email'], onboardedAt: '2026-12-06T22:07:37.581Z', sheetUrl: EVAL_SHEET });
+  } catch {} })());
   // A pane's page loads the first time the pane is shown (the database or Usher), then stays loaded.
   const paneShow = (box, key) => {
     box.querySelectorAll('.pane').forEach(p => {
       const on = p.dataset.pane === key; p.classList.toggle('on', on);
       const f = p.querySelector('iframe[data-lazy]');
-      if (on && f && f.name === 'usher-space-eval' && evalSeed() && f.getAttribute('src')) { f.src = f.dataset.lazy; }
-      if (on && f && !f.getAttribute('src')) { f.dataset.src = f.dataset.lazy; f.src = f.dataset.lazy; }
+      if (on && f && !f.getAttribute('src') && !f.dataset.wait) {
+        const go = () => { f.dataset.src = f.dataset.lazy; f.src = f.dataset.lazy; requestAnimationFrame(scaleFrames); };
+        if (f.name === 'usher-space-eval') { f.dataset.wait = '1'; evalSignIn().then(() => { delete f.dataset.wait; go(); }); } else go();
+      }
     });
     const ev = box.closest('.ev-live'); if (ev) ev.classList.toggle('on', !!key);
     requestAnimationFrame(scaleFrames);
