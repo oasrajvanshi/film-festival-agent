@@ -284,7 +284,7 @@ function AppInner({ demo }: { demo: Demo | null }) {
         </main>
       </div>
 
-      <AskBubble s={s} />
+      <AskBubble s={s} user={user} go={() => setPage('approvals')} />
 
       <nav className="bottom-nav" aria-label="Main">
         {BOTTOM.map(id => {

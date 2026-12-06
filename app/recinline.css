@@ -120,6 +120,17 @@
 .askb-in { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
 .askb-in input { flex: 1; min-width: 0; }
 .askb-in button { width: 42px; padding: 0; justify-content: center; }
+.askb-usher p { margin: 0 0 6px; }
+.askb-usher p:last-of-type { margin-bottom: 0; }
+.askb-usher blockquote { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; font-size: 12.5px; white-space: pre-line; }
+.askb-usher blockquote small { margin: 0 0 4px; }
+.askb-usher blockquote b { display: block; margin-bottom: 4px; }
+.askb-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.askb-choices button { border-radius: 999px; }
+.askb-mic { touch-action: none; user-select: none; -webkit-user-select: none; }
+.askb-mic.on { background: var(--accent); color: var(--accent-ink); animation: askb-dot 1s infinite ease-in-out; }
+.askb-fab.unread { position: relative; }
+.askb-fab.unread::after { content: ""; position: absolute; top: 6px; right: 8px; width: 11px; height: 11px; border-radius: 50%; background: #e5484d; border: 2px solid var(--panel); }
 @media (max-width: 860px) {
   .askb { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); }
   .askb-fab { min-height: 46px; padding: 0 16px 0 13px; }
