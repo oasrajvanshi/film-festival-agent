@@ -424,6 +424,15 @@
   .ev-th { background: none; border-color: transparent; padding-top: 0; padding-bottom: 4px; font-family: var(--f-mono); font-size: 17px; color: var(--amber-2); }
   .ev-foot { margin: auto 0 0; padding-top: 26px; font-size: 19px; line-height: 1.5; color: var(--muted); max-width: 92ch; }
   /* animatic: full-screen frames with a slow push-in; the presenter steps through them */
+  /* 2 · problem (Oas, Dec 7): opens on a big "The Problem"; then one column per press */
+  .s-prob .pintro { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 150px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; color: var(--cream); opacity: 0; transform: scale(.96); transition: opacity .6s ease, transform .6s ease; pointer-events: none; z-index: 2; }
+  .s-prob.on:not(.open) .pintro { opacity: 1; transform: none; }
+  .s-prob .rise[data-k]:not(.lit) { opacity: 0; transform: translateY(24px); } /* each press brings in the next column */
+  /* video slides (Oas, Dec 7): the film plays inside a big tablet frame, shaped to the film so nothing is cropped */
+  .s-vid { padding: 0; background: var(--bg); display: grid; place-items: center; }
+  .s-vid .vid-pad { width: 1320px; margin: 0 0 30px; }
+  .s-vid .vid-pad .screen { aspect-ratio: 16 / 9; background: #000; }
+  .s-vid .vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
   .s-anim { padding: 0; background: #fff; }
   .anim-stage, .anim-video { position: absolute; inset: 0; width: 100%; height: 100%; }
   .anim-video { object-fit: cover; background: #000; display: none; }
@@ -468,7 +477,7 @@
   .view { position: fixed; inset: 0; overflow: hidden; }
 
   /* ===== Live demo: one shared set of devices over both live slides =====
-     .solo: Michelle beside a large iPad. .duo: the iPad, smaller, on the left with Russell's phone beside it.
+     .solo: Michelle beside a MacBook. .duo: the MacBook has become an iPad on the left, Russell's phone beside it.
      The manager app is one page in one frame, so nothing reloads and every change carries over. */
   .live { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
   .live.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s cubic-bezier(.2, .8, .2, 1) .15s; }
@@ -481,7 +490,7 @@
   .live.duo .mich { left: 146px; bottom: 64px; } .live.duo .mich img { height: 290px; } .live.duo .mich .label { font-size: 17px; }
   .live .russ { left: 1428px; bottom: 65px; } .live .russ img { height: 290px; }
   .live.solo .russ { left: 1760px; opacity: 0; }
-  /* the device: one iPad, large on slide 1 and smaller on slide 2 */
+  /* the device: a MacBook lid that becomes an iPad */
   .live .dev { position: absolute; margin: 0; left: 217px; top: 193px; width: 800px; transition: left var(--t) var(--e), top var(--t) var(--e), width var(--t) var(--e), border-radius var(--t) var(--e), padding var(--t) var(--e); }
   .live .dev .bezel { transition: padding var(--t) var(--e), border-radius var(--t) var(--e); }
   .live .dev .screen { aspect-ratio: auto; height: 527px; transition: height var(--t) var(--e), border-radius var(--t) var(--e); }
@@ -494,11 +503,13 @@
   .live .dev .kb .base { position: relative; width: 100%; height: 22px; margin-top: -1px; clip-path: polygon(3.5% 0, 96.5% 0, 100% 55%, 99.4% 100%, .6% 100%, 0 55%); background: linear-gradient(180deg, #f1f2f4 0%, #c9cbd0 38%, #9fa1a7 62%, #6e7076 100%); }
   .live .dev .kb .lip { position: absolute; left: 50%; top: 0; width: 170px; height: 8px; transform: translateX(-50%); border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #7f8187, #b9bbc0); }
   .live.duo .dev .kb { opacity: 0; transform: scaleX(.86) scaleY(0); }
-  /* slide 1: the same iPad, large, beside Michelle; it shrinks and slides left as Russell's phone comes in */
-  .live.solo .dev { left: 502px; top: 182px; width: 900px; }
-  .live.solo .dev .screen { height: 597px; }
-  .live .dev .notch, .live .dev .kb { display: none; }
-  /* the phone comes in from the right once the iPad has started to move */
+  .live.solo .dev { left: 545px; top: 210px; width: 900px; border-radius: 24px 24px 8px 8px; }
+  .live.solo .dev .bezel { padding: 16px 15px 22px; border-radius: 20px 20px 5px 5px; }
+  .live.solo .dev .screen { height: 537px; border-radius: 8px 8px 2px 2px; }
+  .live.solo .dev .screen .dev-view { top: 0; }
+  .live.solo .dev .sbar, .live.solo .dev::before, .live.solo .dev::after, .live.solo .dev .bezel::before { opacity: 0; }
+  .live.solo .dev .notch { opacity: 1; }
+  /* the phone comes in from the right once the MacBook has started to move */
   /* zoom scales left/top too: these land at 1079, 187 */
   .live .phone { position: absolute; left: 1226px; top: 212.5px; zoom: .88; transition: transform var(--t) var(--e) .3s, opacity .7s var(--e) .3s; }
   .live.solo .phone { transform: translateX(560px); opacity: 0; transition-delay: 0s; }
@@ -507,6 +518,172 @@
   /* clicks always reach the apps: nothing drawn around the screens takes the pointer */
   .live .who-fig, .live .sbar, .live .notch, .live .kb, .live .phone .body::before { pointer-events: none; }
   .live.on iframe { pointer-events: auto; }
+
+  /* ===================== Option 2 (class feedback, Dec 4) =====================
+     One style (amber is the only accent, velvet red only for problems), higher contrast,
+     no mascot, every product screen in the same tablet frame. */
+  :root { --muted: #cfbea8; --text: #efe5d3; }
+  .bgimg { opacity: .1; }
+  .ms { display: none !important; }
+  .lead { color: var(--cream); }
+  .fl-node.agent rect { fill: rgba(201, 152, 99, .14); stroke: var(--amber); }
+  .fl-line { stroke: var(--amber); }
+  .fl-node .sub { fill: #dccbb4; }
+  .fl-src .sot rect { stroke: var(--amber-2); stroke-width: 2.5; fill: rgba(201, 152, 99, .16); }
+  .fl-src .sot text { fill: var(--cream); font-weight: 700; }
+  .fl-tag { font-family: var(--f-mono); font-size: 17px; letter-spacing: .08em; fill: var(--amber-2); }
+  .fl-note { font-family: var(--f-ui); font-weight: 600; font-size: 24px; fill: var(--cream); }
+  .net-line { stroke: rgba(201, 152, 99, .55); }
+  .net-hub circle { stroke: var(--amber); }
+  .net-hub .ring { stroke: rgba(201, 152, 99, .35); }
+  .api-band li.applied em { background: var(--amber-2); }
+  .bar { background: var(--amber); }
+  .s-sun .move em { color: var(--amber-2); }
+  .s-api .dream { margin: 26px 0 0; font-size: 24px; line-height: 1.4; color: var(--cream); max-width: 30ch; }
+  .s-api .dream b { color: var(--amber-2); font-weight: 600; }
+  .s-api { padding-bottom: 200px; }
+  .s-api .api-band { gap: 18px; } .s-api .api-band ul { gap: 10px; }
+  .s-api .api-band .lbl { white-space: normal; width: 240px; flex: none; font-size: 17px; line-height: 1.35; }
+  .s-api .dream-top { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 66px; line-height: 1.05; color: var(--amber-2); max-width: 20ch; }
+  .s-api .dream-top span { display: block; margin-bottom: 18px; font-family: var(--f-mono); font-weight: 400; font-size: 24px; color: var(--amber-2); }
+
+  /* 1 · title card: bold, still, clear */
+  .s-title { padding: 0 140px; justify-content: center; background: radial-gradient(70% 80% at 30% 40%, #2a1d17, var(--bg) 70%); }
+  .s-title .rings { width: 980px; height: 980px; right: -260px; top: -40px; }
+  .s-title .word { font-size: 230px; }
+  .s-title .big { margin: 34px 0 0; font-family: var(--f-display); font-weight: 800; font-size: 58px; line-height: 1.04; color: var(--cream); max-width: 17ch; text-wrap: balance; }
+  .s-title .small { margin: 26px 0 0; font-size: 27px; line-height: 1.4; color: var(--text); max-width: 42ch; }
+  .s-title .who { position: absolute; left: 140px; bottom: 84px; font: 600 28px/1 var(--f-ui); letter-spacing: .02em; color: var(--cream); }
+
+  /* the one tablet frame, reused on every product slide */
+  .tab .ipad { width: 100%; margin: 0; }
+  .tab .ipad .screen .dev-view { top: 0; }
+  .pane { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+  .pane.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .slide:not(.on) .pane.on { visibility: hidden; } /* a shown pane on another slide must not catch clicks */
+  .pane .dev-view { position: absolute; inset: 0; background: #fff; }
+  .pane .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; font: 500 22px/1.4 var(--f-ui); color: #5b4636; background: #f6f1ea; }
+  .seg { display: inline-flex; padding: 5px; gap: 4px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .7); }
+  .seg button { font: 600 19px/1 var(--f-ui); color: var(--text); background: none; border: 0; padding: 12px 22px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--amber-2); color: #1a120d; }
+
+  /* 7 · onboarding: text left, the big tablet right */
+  .s-onb { flex-direction: row; align-items: center; gap: 46px; padding: 50px 60px 50px 90px; }
+  .s-onb .left { width: 410px; flex: none; display: flex; flex-direction: column; }
+  .s-onb h2 { font-size: 50px; }
+  .s-onb .sub { margin: 24px 0 0; font-size: 22px; line-height: 1.45; color: var(--text); }
+  .s-onb .ctl { margin-top: 40px; display: grid; gap: 16px; justify-items: start; }
+  .s-onb .tab { flex: 1; }
+
+  /* 10 · live demo: Michelle's screen is a tablet from the start */
+  .live .dev .kb { display: none; }
+  .live.solo .dev { left: 560px; top: 150px; width: 960px; border-radius: 36px; padding: 5px; }
+  .live.solo .dev .bezel { padding: 18px; border-radius: 31px; }
+  .live.solo .dev .screen { height: 638px; border-radius: 14px; }
+  .live.solo .dev .screen .dev-view { top: 24px; }
+  .live.solo .dev .sbar, .live.solo .dev::before, .live.solo .dev::after, .live.solo .dev .bezel::before { opacity: 1; }
+  .live.solo .dev .notch { opacity: 0; }
+
+  /* 12 · evaluation: the live change, step by step, then the proposal's tests */
+  .s-eval { padding: 60px 100px 46px; }
+  .s-eval .ev-head { align-items: flex-end; }
+  .s-eval .ctl { display: flex; align-items: center; gap: 14px; }
+  .ev-steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .ev-steps li { position: relative; padding: 20px 22px 22px; border-radius: 20px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .55); opacity: .42; transition: opacity .45s ease, border-color .45s ease, background .45s ease, transform .45s ease; }
+  .ev-steps li:not(:last-child)::after { content: "›"; position: absolute; right: -19px; top: 50%; transform: translateY(-50%); font: 700 30px/1 var(--f-ui); color: var(--amber-2); }
+  .ev-steps li.lit { opacity: 1; border-color: var(--amber); background: rgba(201, 152, 99, .13); transform: translateY(-4px); }
+  .ev-steps li.bad.lit { border-color: var(--red); background: rgba(163, 34, 29, .38); }
+  .ev-steps .n { font-family: var(--f-mono); font-size: 17px; color: var(--amber-2); }
+  .ev-steps li.bad .n { color: #ffb4ab; }
+  .ev-steps b { display: block; margin-top: 8px; font-family: var(--f-display); font-weight: 800; font-size: 27px; line-height: 1.1; color: var(--cream); }
+  .ev-steps p { margin: 10px 0 0; font-size: 19px; line-height: 1.4; color: var(--text); }
+  .ev-cell { margin-top: 12px; display: grid; grid-template-columns: auto 1fr auto; border: 1px solid #cfd3d8; border-radius: 6px; overflow: hidden; background: #fff; color: #202124; font: 500 16px/1 'Archivo', Arial, sans-serif; }
+  .ev-cell span { padding: 9px 10px; border-right: 1px solid #e3e5e8; white-space: nowrap; }
+  .ev-cell span:first-child { background: #f1f3f4; color: #5f6368; font-family: var(--f-mono); font-size: 14px; }
+  .ev-cell .t { position: relative; border-right: 0; min-width: 92px; font-family: var(--f-mono); font-size: 15px; }
+  .ev-cell .t s, .ev-cell .t em { transition: opacity .5s ease; }
+  .ev-cell .t em { position: absolute; left: 10px; top: 9px; font-style: normal; color: #1a120d; opacity: 0; }
+  li.lit .ev-cell .t s { opacity: 0; transition-delay: .5s; }
+  li.lit .ev-cell .t em { opacity: 1; transition-delay: .9s; }
+  li.lit .ev-cell .t { animation: cellhi 2.4s ease .3s 1 both; }
+  @keyframes cellhi { 0% { background: #fff; box-shadow: inset 0 0 0 0 #188038; } 25% { background: #fde9c8; box-shadow: inset 0 0 0 2px #188038; } 100% { background: #fde9c8; box-shadow: inset 0 0 0 2px #188038; } }
+  .s-eval .ev-table { margin-top: 48px; gap: 12px; }
+  .s-eval .ev-row { grid-template-columns: 1.1fr 1.6fr 1fr; padding: 18px 24px; font-size: 20px; }
+  .s-eval .ev-row b { font-size: 21px; }
+  .s-eval .ev-th { padding-top: 0; padding-bottom: 0; font-size: 16px; }
+  .s-eval .ev-foot { padding-top: 16px; font-size: 18px; color: var(--text); }
+  .ev-live { position: absolute; left: 0; right: 0; top: 150px; bottom: 30px; display: flex; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; z-index: 4; }
+  .ev-live::before { content: ""; position: absolute; inset: -12px 0 -16px; background: var(--bg); }
+  .ev-live.on { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+  .ev-live .tab { position: relative; width: 1000px; }
+  .s-eval .ev-head { position: relative; z-index: 5; }
+
+  /* 12 · the four steps come in one at a time, each with an arrow from the one before */
+  .s-eval .ev-steps { margin: auto 0; gap: 46px; }
+  .s-eval .ev-steps li { min-height: 250px; padding: 30px 28px; opacity: 0; transform: translateX(-24px); }
+  .s-eval .ev-steps li.lit { opacity: 1; transform: none; }
+  .s-eval .ev-steps b { font-size: 36px; margin-top: 14px; }
+  .s-eval .ev-steps .n { font-size: 19px; }
+  .s-eval .ev-steps .ev-cell { margin-top: 22px; font-size: 18px; }
+  .s-eval .ev-steps li:not(:last-child)::after { right: -38px; font-size: 44px; opacity: 0; transition: opacity .35s ease .15s; }
+  .s-eval .ev-steps li:has(+ li.lit)::after { opacity: 1; }
+  .s-eval .ev-steps .hint { position: absolute; }
+  /* 13 · the tests, on their own slide */
+  .s-tests h2 { font-size: 52px; }
+  .s-tests .ev-table { margin-top: 44px; }
+  .s-tests .ev-row { padding: 22px 26px; font-size: 22px; }
+  .s-tests .ev-row b { font-size: 24px; }
+  .s-tests .ev-th { font-size: 17px; }
+  .s-tests .ev-foot { font-size: 20px; }
+
+  /* 5 · three problems side by side */
+  .emerg.three { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .emerg.three .ecard { min-height: 0; padding: 34px; }
+  .emerg.three .ecard b { font-size: 32px; }
+  .emerg.three .ecard p { font-size: 20px; }
+  .emerg.three .ecard .when { font-size: 18px; }
+  /* 14 · the end mirrors the start */
+  .s-end .in { margin-top: 0; }
+  .s-end .q { font-size: 44px; max-width: 20ch; }
+  .s-end .who { margin-top: 40px; font: 600 26px/1 var(--f-ui); color: var(--cream); letter-spacing: .02em; }
+  /* scoreboard: real results from npm run eval */
+  .s-tests .sb { margin-top: 40px; }
+  .s-tests .ev-table { margin-top: 0; gap: 10px; }
+  .s-tests .ev-row { grid-template-columns: 1fr 1.5fr 180px; padding: 18px 28px; font-size: 21px; }
+  .s-tests .ev-row b { font-size: 24px; }
+  .s-tests .ev-row.hl { border-color: var(--amber); background: rgba(201, 152, 99, .13); }
+  .s-tests .ev-row .res { font-size: 24px; justify-self: end; }
+  .s-tests .ev-row .res.warn { color: #ffcf8a; }
+  .s-tests .ev-row .res.warn i { background: rgba(255, 190, 90, .18) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 4.2v4.6M8 11.4v.4' fill='none' stroke='%23ffcf8a' stroke-width='2.2' stroke-linecap='round'/></svg>") center / 15px no-repeat; }
+  .sb-side { display: grid; gap: 14px; }
+  .sb-card { padding: 20px 22px; border-radius: 18px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .55); }
+  .sb-card.bad { border-color: var(--red); background: rgba(163, 34, 29, .3); }
+  .sb-card .n { font-family: var(--f-mono); font-size: 16px; color: var(--amber-2); }
+  .sb-card.bad .n { color: #ffb4ab; }
+  .sb-card b { display: block; margin-top: 8px; font-family: var(--f-display); font-weight: 800; font-size: 23px; line-height: 1.15; color: var(--cream); }
+  .sb-card p { margin: 8px 0 0; font-size: 18px; line-height: 1.4; color: var(--text); }
+  /* 4 · Sundance (Oas, Dec 7): title on top, four big numbers in a row, one per press; the venues box opens the map */
+  .s-sun { flex-direction: column; align-items: stretch; gap: 0; padding: 80px 110px 70px; }
+  .s-sun .top { display: flex; align-items: flex-end; gap: 48px; }
+  .s-sun .top .sd-logo { width: 330px; }
+  .s-sun .move { font-size: 46px; max-width: 17ch; margin: 0 0 6px; }
+  .s-sun .tiles { grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: auto; }
+  .s-sun .tile { min-height: 300px; padding: 28px 30px 30px; border-radius: 22px; border: 0; text-align: left; font: inherit; color: #fff; }
+  .s-sun .tile b { font-size: 104px; }
+  .s-sun .tile span { font-size: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .s-sun .rise[data-k]:not(.lit) { opacity: 0; transform: translateY(40px); }
+  .s-sun .rise[data-k] { transition-delay: 0s; }
+  .s-sun button.tile { cursor: pointer; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
+  .s-sun button.tile.lit:hover { box-shadow: 0 0 0 4px rgba(255, 255, 255, .55); }
+  .s-sun .peek { font: 500 17px/1 var(--f-mono); font-style: normal; opacity: .85; display: inline-flex; align-items: center; gap: 6px; }
+  .s-sun .peek svg { width: 15px; height: 15px; }
+  .s-sun .src { margin: 18px 0 0; }
+  .sun-pop { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(10, 6, 5, .72); backdrop-filter: blur(4px); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+  .sun-pop.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .sun-pop .mac { width: 1300px; height: 780px; transform: scale(.94); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .sun-pop.on .mac { transform: none; }
+  .slide:not(.on) .sun-pop { visibility: hidden; }
+  .pop-x { position: absolute; top: 7px; right: 12px; z-index: 3; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #3a393a; color: #eee; font: 600 22px/32px var(--f-ui); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -520,27 +697,28 @@
   </section>
 
   <!-- 2 · Problem · David -->
-  <section class="slide" data-title="Problem">
+  <section class="slide s-prob" data-title="Problem" data-steps="3">
     <div class="bgimg" style="background-image:url(/hl/ev/f-24.jpg)"></div>
-    <p class="kicker rise">The problem</p>
-    <h2 class="rise" style="--d:1">A bad festival day starts backstage.</h2>
+    <h2 class="pintro" aria-hidden="true">The Problem</h2>
+    <p class="kicker rise" data-k="1">The problem</p>
+    <h2 class="rise" style="--d:1" data-k="1">A bad festival day starts backstage.</h2>
     <div class="prob">
-      <div class="pcol rise" style="--d:2">
+      <div class="pcol rise" style="--d:2" data-k="1">
         <span class="lbl">What attendees feel</span>
         <div class="stk"><div class="fig"><img src="/deck/sticker-confused.png" alt="An attendee confused by her phone" /><i class="bub q" style="left:72%;top:6%">?</i><i class="bub q sm" style="left:84%;top:24%">?</i></div></div>
         <div class="card"><b>A messy festival</b><p>Late, wrong or missing updates.</p></div>
       </div>
-      <div class="pby rise" style="--d:3"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
-      <div class="pcol mid rise" style="--d:4">
+      <div class="pby rise" style="--d:0" data-k="2"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
+      <div class="pcol mid rise" style="--d:1" data-k="2">
         <span class="lbl">What organizers do</span>
         <div class="stk"><div class="fig"><img src="/deck/sticker-team.png" alt="An organizer team out of step" /><i class="bub" style="left:9%;top:-4%">3:00</i><i class="bub" style="left:33%;top:-10%">3:15</i><i class="bub" style="left:56%;top:-14%">3:30</i><i class="bub" style="left:80%;top:-8%">?</i></div></div>
         <div class="card"><b>Out of step</b><p>Every team hears about a change at a different time.</p></div>
       </div>
-      <div class="pby rise" style="--d:5"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
-      <div class="pcol root rise" style="--d:6">
+      <div class="pby rise" style="--d:0" data-k="3"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
+      <div class="pcol root rise" style="--d:1" data-k="3">
         <span class="lbl">The root cause</span>
         <div class="stk"><div class="apps">
-          <div class="app sheets"><div class="hd"><i class="ic">▦</i>Google Sheets</div><div class="grid"><span>3:00</span><span>Low Sun</span><span>4:00</span><span class="bad">Dana Whitfield</span></div></div>
+          <div class="app sheets"><div class="hd"><i class="ic">▦</i>Google Sheets</div><div class="grid"><span>3:00</span><span>Low Sun</span><span>4:00</span><span class="bad">Pedro Pascal</span></div></div>
           <div class="app gmail"><div class="hd"><i class="ic">M</i>Gmail</div>Re: Fwd: schedule v7 FINAL</div>
           <div class="app word"><div class="hd"><i class="ic">W</i>Word</div>Doors <s>2:45</s> 3:00</div>
           <div class="app wa"><div class="hd"><i class="ic">✆</i>WhatsApp</div><div class="wa-msg">Sheet says 3:00, email says 3:15?</div></div>
@@ -567,22 +745,26 @@
   </section>
 
   <!-- 4 · Sundance · David -->
-  <section class="slide s-sun" data-title="Sundance">
-    <div class="left">
+  <!-- 4 · Sundance (Oas, Dec 7): the four numbers come in one per press; the venues box opens the map -->
+  <section class="slide s-sun" data-title="Sundance" data-steps="4">
+    <div class="top">
       <div class="rise" style="--d:1"><img class="sd-logo" src="/deck/sundance-logo.svg" alt="Sundance Film Festival 2027" /></div>
       <p class="move rise" style="--d:2">The biggest independent film festival, <em>now in Boulder.</em></p>
-      <div class="tiles">
-        <div class="tile r rise" style="--d:3"><b>11</b><span>days · Jan 21–31</span></div>
-        <div class="tile p rise" style="--d:4"><b>13</b><span>venues</span></div>
-        <div class="tile b rise" style="--d:5"><b>100+</b><span>films</span></div>
-        <div class="tile g rise" style="--d:6"><b>85k</b><span>visitors</span></div>
-      </div>
-      <p class="src rise" style="--d:7">Source: to be confirmed</p>
     </div>
-    <div class="mac rise" style="--d:2" data-lve-skip>
-      <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">festival.sundance.org/media/maps</span></div>
-      <div class="mac-view"><iframe data-src="https://sunins.mcbmap.com/27map" data-w="1280" title="Sundance Film Festival 2027 map"></iframe></div>
-      <div class="scrawl">This is so complicated.</div>
+    <div class="tiles">
+      <div class="tile r rise" data-k="1"><b>11</b><span>days · Jan 21–31</span></div>
+      <button type="button" class="tile p rise" data-k="2" data-pop="sunmap" title="Show the venue map"><b>13</b><span>venues <i class="peek">See the map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></button>
+      <div class="tile b rise" data-k="3"><b>100+</b><span>films</span></div>
+      <div class="tile g rise" data-k="4"><b>85k</b><span>visitors</span></div>
+    </div>
+    <p class="src rise" style="--d:3">Source: to be confirmed</p>
+    <div class="sun-pop" id="sunmap" data-lve-skip>
+      <div class="mac">
+        <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">festival.sundance.org/media/maps</span></div>
+        <div class="mac-view"><iframe data-src="https://sunins.mcbmap.com/27map" data-w="1280" title="Sundance Film Festival 2027 map"></iframe></div>
+        <div class="scrawl">This is so complicated.</div>
+        <button type="button" class="pop-x" aria-label="Close the map">×</button>
+      </div>
     </div>
   </section>
 
@@ -591,30 +773,38 @@
     <span class="ms rise" style="--d:2"><img src="/mascot/headsup.webp" alt="" /></span>
     <p class="kicker rise">Then</p>
     <h2 class="rise" style="--d:1">Something goes wrong.</h2>
-    <div class="emerg one">
-      <div class="ecard rise" style="--d:2"><div class="ph" style="background-image:url(/deck/scene-blackout.jpg);background-position:50% 78%"></div><span class="pulse"></span>
+    <div class="emerg three">
+      <div class="ecard rise" style="--d:2"><div class="ph" style="background-image:url(/deck/scene-snow.jpg)"></div><span class="pulse"></span>
+        <span class="when">Saturday · 1:00 to 7:00 pm</span><b>Snow</b><p>6 to 9 inches on the busiest day. 28 screenings, 70 plans.</p></div>
+      <div class="ecard rise" style="--d:3"><div class="ph" style="background-image:url(/deck/scene-flight.jpg);background-position:40% 50%"></div><span class="pulse"></span>
+        <span class="when">Friday · 2:00 pm</span><b>A key producer can&rsquo;t make it</b><p>Her flight is cancelled. A talk and a premiere are waiting.</p></div>
+      <div class="ecard rise" style="--d:4"><div class="ph" style="background-image:url(/deck/scene-blackout.jpg);background-position:50% 78%"></div><span class="pulse"></span>
         <span class="when">Saturday, January 23</span><b>A localized blackout</b><p>A blown fuse takes two festival venues offline, and every screening there has to move.</p></div>
     </div>
   </section>
   <!-- 6 · Animatic · David: the recorded video if /deck/animatic.mp4 exists, otherwise the staged frames (V switches) -->
-  <section class="slide s-anim" data-title="Animatic">
-    <div class="anim-stage" data-lve-skip><figure class="af" data-step="0"><img src="/deck/animatic/frame-1.webp" alt="" /></figure><figure class="af" data-step="1"><img src="/deck/animatic/frame-2.webp" alt="" /></figure><figure class="af" data-step="2"><img src="/deck/animatic/frame-3.webp" alt="" /></figure><figure class="af" data-step="3"><img src="/deck/animatic/frame-4.webp" alt="" /></figure><figure class="af" data-step="4"><img src="/deck/animatic/frame-5.webp" alt="" /></figure><figure class="af" data-step="5"><img src="/deck/animatic/frame-6.webp" alt="" /></figure><figure class="af" data-step="6"><img src="/deck/animatic/frame-7.webp" alt="" /></figure>
-      <p class="anim-tag" data-step="7">Usher focuses on the details.<br />You direct the decisions.</p>
-    </div>
-    <video class="anim-video" data-video="/deck/animatic.mp4" playsinline preload="none"></video>
-    <div class="anim-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <!-- 6 · Video 1 (Oas, Dec 7): replaces the animatic comics; plays when the slide opens -->
+  <section class="slide s-vid" data-title="Video 1">
+    <div class="ipad vid-pad"><div class="bezel"><div class="screen"><video class="vid" src="/deck2/video-1.mp4" playsinline preload="auto"></video></div></div></div>
   </section>
 
-  <!-- 6 · Product · Oas -->
-  <section class="slide s-prod" data-title="Usher">
-    <div class="row">
-      <h2 class="rise">Usher takes care of everything.</h2>
-      <span class="dbbtn rise" style="--d:1" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
-      <span class="ms rise" style="--d:1"><img src="/mascot/done.webp" alt="" /></span>
+  <!-- 7 · Onboarding · Oas: the landing page, the database and the onboarding in one tablet, switched in place -->
+  <section class="slide s-onb" data-title="Onboarding">
+    <div class="left">
+      <p class="kicker rise">Onboarding</p>
+      <h2 class="rise" style="--d:1">Festivals already run on spreadsheets.</h2>
+      <p class="sub rise" style="--d:2">One shared sheet holds the program, venues, guests, passes and volunteers. That&rsquo;s the typical way festival teams organize today, and it&rsquo;s where Usher starts.</p>
+      <div class="ctl rise" style="--d:3" data-lve-skip>
+        <div class="seg" data-for="onb"><button type="button" data-pane="home" class="on">Landing</button><button type="button" data-pane="db">Database</button><button type="button" data-pane="app">Onboarding</button></div>
+        <span class="dbbtn" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
+      </div>
     </div>
-    <div class="mac rise" style="--d:2" data-lve-skip>
-      <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">film-festival-agent.vercel.app</span></div>
-      <div class="mac-view"><iframe name="usher-space-onboard" data-src="/" data-w="1440" title="Usher landing page"></iframe></div>
+    <div class="tab rise" style="--d:2" data-lve-skip id="onb">
+      <div class="ipad"><div class="bezel"><div class="screen">
+        <div class="pane on" data-pane="home"><div class="dev-view"><iframe name="usher-space-onboard" data-lazy="/" data-w="1440" title="Usher landing page"></iframe></div></div>
+        <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
+        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-onboard" data-lazy="/onboarding" data-w="1194" title="Usher onboarding"></iframe></div></div>
+      </div></div></div>
     </div>
   </section>
 
@@ -632,38 +822,45 @@
     </div>
   </section>
 
+  <!-- 10 · Video 2 (Oas, Dec 7): right after the live demo -->
+  <section class="slide s-vid" data-title="Video 2">
+    <div class="ipad vid-pad"><div class="bezel"><div class="screen"><video class="vid" src="/deck2/video-2.mp4" playsinline preload="auto"></video></div></div></div>
+  </section>
+
   <!-- 8 · Flow · Oas -->
   <section class="slide s-flow" data-title="How it works">
     <span class="ms rise" style="--d:2"><img src="/mascot/working.webp" alt="" /></span>
     <div class="bgimg" style="background-image:url(/hl/ev/f-19.jpg)"></div>
     <p class="label-top rise">How the agent works</p>
     <div class="flow rise" style="--d:1">
-      <svg viewBox="0 0 1460 540" role="img" aria-label="Usher reads every feed, spots the change, flags it, recommends ways to fix it, you choose and approve, and only then it acts on your behalf, then keeps watching.">
-        <!-- what it reads -->
+      <svg viewBox="0 0 1460 570" role="img" aria-label="Usher reads the festival's source of truth, the schedule sheet, plus email, flights, weather, door scans and questions people ask it. It flags what a change touches, recommends ways to fix it, you choose, and it acts. Every step is logged.">
+        <text class="fl-tag" x="120" y="30" text-anchor="middle">SOURCE OF TRUTH</text>
         <g class="fl-src">
-          <rect x="0" y="40" width="200" height="62" rx="31"/><text x="100" y="80" text-anchor="middle">Email</text>
-          <rect x="0" y="122" width="200" height="62" rx="31"/><text x="100" y="162" text-anchor="middle">Flights</text>
-          <rect x="0" y="204" width="200" height="62" rx="31"/><text x="100" y="244" text-anchor="middle">Weather</text>
-          <rect x="0" y="286" width="200" height="62" rx="31"/><text x="100" y="326" text-anchor="middle">Schedule</text>
-          <rect x="0" y="368" width="200" height="62" rx="31"/><text x="100" y="408" text-anchor="middle">Door scans</text>
+          <g class="sot"><rect x="0" y="44" width="240" height="62" rx="31"/><text x="120" y="84" text-anchor="middle">Schedule sheet</text></g>
+          <rect x="0" y="122" width="240" height="62" rx="31"/><text x="120" y="162" text-anchor="middle">Email</text>
+          <rect x="0" y="200" width="240" height="62" rx="31"/><text x="120" y="240" text-anchor="middle">Flights</text>
+          <rect x="0" y="278" width="240" height="62" rx="31"/><text x="120" y="318" text-anchor="middle">Weather</text>
+          <rect x="0" y="356" width="240" height="62" rx="31"/><text x="120" y="396" text-anchor="middle">Door scans</text>
+          <rect x="0" y="434" width="240" height="62" rx="31"/><text x="120" y="474" text-anchor="middle">Questions to Usher</text>
         </g>
-        <path class="fl-line" d="M200 71 C 250 71, 250 235, 290 235"/>
-        <path class="fl-line" d="M200 153 C 250 153, 250 235, 290 235"/>
-        <path class="fl-line" d="M200 235 L 290 235"/>
-        <path class="fl-line" d="M200 317 C 250 317, 250 235, 290 235"/>
-        <path class="fl-line" d="M200 399 C 250 399, 250 235, 290 235"/>
-        <g class="fl-node agent"><rect x="290" y="175" width="230" height="120" rx="22"/><text x="405" y="230" text-anchor="middle">Reads it all</text><text class="sub" x="405" y="264" text-anchor="middle">every change</text></g>
-        <path class="fl-line" d="M520 235 L 556 235"/>
-        <g class="fl-node agent"><rect x="556" y="175" width="200" height="120" rx="22"/><text x="656" y="230" text-anchor="middle">Flags</text><text class="sub" x="656" y="264" text-anchor="middle">what it touches</text></g>
-        <path class="fl-line" d="M756 235 L 792 235"/>
-        <g class="fl-node agent"><rect x="792" y="175" width="260" height="120" rx="22"/><text x="922" y="230" text-anchor="middle">Recommends</text><text class="sub" x="922" y="264" text-anchor="middle">ways to fix it</text></g>
-        <path class="fl-line" d="M1052 235 L 1088 235"/>
-        <g class="fl-node human"><rect x="1088" y="175" width="170" height="120" rx="22"/><text x="1173" y="230" text-anchor="middle">You</text><text class="sub" x="1173" y="264" text-anchor="middle">choose, approve</text></g>
-        <path class="fl-line" d="M1258 235 L 1294 235"/>
-        <g class="fl-node agent"><rect x="1294" y="175" width="160" height="120" rx="22"/><text x="1374" y="230" text-anchor="middle">Acts</text><text class="sub" x="1374" y="264" text-anchor="middle">for you</text></g>
-        <!-- and keeps watching -->
-        <path class="fl-line back" d="M1374 295 C 1374 470, 405 470, 405 295"/>
-        <text class="fl-cap" x="872" y="138" text-anchor="middle">Usher keeps watching all the changes</text>
+        <path class="fl-line" d="M240 75 C 268 75, 262 270, 290 270"/>
+        <path class="fl-line" d="M240 153 C 268 153, 262 270, 290 270"/>
+        <path class="fl-line" d="M240 231 C 268 231, 262 270, 290 270"/>
+        <path class="fl-line" d="M240 309 C 268 309, 262 270, 290 270"/>
+        <path class="fl-line" d="M240 387 C 268 387, 262 270, 290 270"/>
+        <path class="fl-line" d="M240 465 C 268 465, 262 270, 290 270"/>
+        <g class="fl-node agent"><rect x="290" y="210" width="230" height="120" rx="22"/><text x="405" y="265" text-anchor="middle">Reads it all</text><text class="sub" x="405" y="299" text-anchor="middle">every change</text></g>
+        <path class="fl-line" d="M520 270 L 556 270"/>
+        <g class="fl-node agent"><rect x="556" y="210" width="200" height="120" rx="22"/><text x="656" y="265" text-anchor="middle">Flags</text><text class="sub" x="656" y="299" text-anchor="middle">what it touches</text></g>
+        <path class="fl-line" d="M756 270 L 792 270"/>
+        <g class="fl-node agent"><rect x="792" y="210" width="260" height="120" rx="22"/><text x="922" y="265" text-anchor="middle">Recommends</text><text class="sub" x="922" y="299" text-anchor="middle">ways to fix it</text></g>
+        <path class="fl-line" d="M1052 270 L 1088 270"/>
+        <g class="fl-node human"><rect x="1088" y="210" width="170" height="120" rx="22"/><text x="1173" y="265" text-anchor="middle">You</text><text class="sub" x="1173" y="299" text-anchor="middle">choose, approve</text></g>
+        <path class="fl-line" d="M1258 270 L 1294 270"/>
+        <g class="fl-node agent"><rect x="1294" y="210" width="160" height="120" rx="22"/><text x="1374" y="265" text-anchor="middle">Acts</text><text class="sub" x="1374" y="299" text-anchor="middle">for you</text></g>
+        <path class="fl-line back" d="M1374 330 C 1374 500, 405 500, 405 330"/>
+        <text class="fl-cap" x="872" y="170" text-anchor="middle">Usher keeps watching all the changes</text>
+        <text class="fl-note" x="872" y="548" text-anchor="middle">Every step is logged, and you can go back through it.</text>
       </svg>
     </div>
   </section>
@@ -672,8 +869,7 @@
   <section class="slide s-api" data-title="Fits in">
     <div class="bgimg" style="background-image:url(/hl/ev/talk-stage.jpg)"></div>
     <div class="left">
-      <p class="kicker rise">A standing agent</p>
-      <h2 class="rise" style="--d:1;font-size:46px">Plugs into any API-friendly software festivals already use.</h2>
+      <p class="dream-top rise"><span>Our dream</span>One open API for festival organizers.</p>
     </div>
     <div class="net rise" style="--d:2">
       <svg viewBox="0 0 760 640" role="img" aria-label="Usher in the middle, connected to the schedule, door scanning, email, text and push, flights, weather, transit and volunteer software.">
@@ -693,13 +889,13 @@
           <rect x="0" y="292" width="140" height="56" rx="28"/><text x="70" y="328" text-anchor="middle">Transit</text>
           <rect x="40" y="102" width="200" height="56" rx="28"/><text x="140" y="138" text-anchor="middle">Volunteer rota</text>
         </g>
-        <g class="net-hub"><circle class="ring" cx="380" cy="320" r="110"/><circle cx="380" cy="320" r="110"/><image href="/mascot/options.webp" x="295" y="222" width="170" height="187" /><text x="380" y="466" text-anchor="middle" style="font-size:30px">Usher</text></g>
+        <g class="net-hub"><circle class="ring" cx="380" cy="320" r="110"/><circle cx="380" cy="320" r="110"/><text x="380" y="338" text-anchor="middle">Usher</text></g>
       </svg>
     </div>
     <div class="api-band rise" style="--d:3">
-      <span class="lbl">Built to connect with</span>
+      <span class="lbl">Our product will serve these companies.</span>
       <ul>
-        <li class="applied"><img src="/deck/logos/eventive.png" alt="Eventive" style="height:38px" /><em>Applied for</em></li>
+        <li><img src="/deck/logos/eventive.png" alt="Eventive" style="height:38px" /></li>
         <li><img src="/deck/logos/elevent.png" alt="Elevent" style="height:42px" /></li>
         <li><img src="/deck/logos/eventival.png" alt="Eventival" style="height:62px" /></li>
         <li><img src="/deck/logos/filmfreeway.png" alt="FilmFreeway" style="height:40px" /></li>
@@ -712,20 +908,46 @@
     </div>
   </section>
 
-  <!-- 10 · Evaluation · Henry -->
-  <section class="slide s-eval" data-title="Evaluation">
+  <!-- 12 · Evaluation · Oas: the live sheet edit, step by step (→ lights the next step), then the proposal's tests -->
+  <section class="slide s-eval" data-title="Evaluation" data-steps="4">
     <div class="ev-head">
       <div>
-        <p class="label-top rise">Evaluation</p>
-        <h2 class="rise" style="--d:1">We test the MVP on a scripted festival day.</h2>
+        <h2 class="rise">Evaluation</h2>
       </div>
-      <span class="dbbtn rise" style="--d:2" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
+      <div class="ctl rise" style="--d:2" data-lve-skip>
+        <div class="seg" data-for="evl"><button type="button" data-pane="" class="on">Steps</button><button type="button" data-pane="db">Database</button><button type="button" data-pane="app">Usher</button></div>
+        <span class="dbbtn" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
+      </div>
     </div>
-    <div class="ev-table">
-      <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>Pass if</span><span>Pass mark</span><span>Result</span></div>
-      <div class="ev-row rise" style="--d:3"><b>5 schedule changes</b><span>The right people get each update</span><span class="mark">All 5, with no message to the wrong person</span><span class="res"><i></i>5 of 5</span></div><div class="ev-row rise" style="--d:4"><b>3 planted guest clashes</b><span>Each clash is flagged</span><span class="mark">3 of 3</span><span class="res"><i></i>3 of 3</span></div><div class="ev-row rise" style="--d:5"><b>20 QR scans across pass types</b><span>Each allow or deny is correct</span><span class="mark">20 of 20</span><span class="res"><i></i>20 of 20</span></div><div class="ev-row rise" style="--d:6"><b>10 questions about the festival</b><span>Answers come from official documents, or the agent says &ldquo;I don&rsquo;t know&rdquo;</span><span class="mark">10 of 10</span><span class="res"><i></i>10 of 10</span></div>
+    <ol class="ev-steps rise" style="--d:2">
+      <li data-k="1"><span class="n">1 · Live edit</span><b>The sheet changes</b><div class="ev-cell"><span>Row 9</span><span>The Hum</span><span class="t"><s>6:30 PM</s><em>7:15 PM</em></span></div></li>
+      <li data-k="2" class="bad"><span class="n">2 · Anomaly</span><b>3 flags</b></li>
+      <li data-k="3"><span class="n">3 · Usher reads it</span><b>6 people affected</b></li>
+      <li data-k="4"><span class="n">4 · Recommendation</span><b>A message to approve</b></li>
+    </ol>
+    <div class="ev-live" id="evl" data-lve-skip>
+      <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
+        <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
+        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app#today" data-w="1194" title="Usher, signed in to the Sundance festival linked to the sheet, on the Overview"></iframe></div></div>
+      </div></div></div></div>
     </div>
-    <p class="ev-foot rise" style="--d:8">Someone outside the group writes some of the test problems. Then 3&ndash;5 classmates and at least one or two real festival staff try the app and tell us where they got stuck. We report what worked and what didn&rsquo;t, and update the tests after interviews.</p>
+  </section>
+
+  <!-- 13 · How we test · Oas: the proposal's tests and pass marks -->
+  <section class="slide s-eval s-tests" data-title="Scoreboard">
+    <p class="kicker rise">Answer key first, then we ran Usher</p>
+    <h2 class="rise" style="--d:1">The scoreboard</h2>
+    <div class="sb">
+      <div class="ev-table">
+        <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>What counts</span><span>Result</span></div>
+        <div class="ev-row rise" style="--d:3"><b>5 schedule changes</b><span>Right people told, nobody else</span><span class="res"><i></i>5 / 5</span></div>
+        <div class="ev-row rise" style="--d:4"><b>3 guest clashes</b><span>Each one flagged</span><span class="res"><i></i>3 / 3</span></div>
+        <div class="ev-row rise" style="--d:5"><b>20 QR scans</b><span>Allow or deny is correct</span><span class="res"><i></i>20 / 20</span></div>
+        <div class="ev-row rise" style="--d:6"><b>10 questions</b><span>From the documents, or &ldquo;I don&rsquo;t know&rdquo;</span><span class="res"><i></i>10 / 10</span></div>
+        <div class="ev-row rise" style="--d:7"><b>50 random festivals</b><span>150 planted problems found, no false alarms</span><span class="res"><i></i>150 / 150</span></div>
+        <div class="ev-row hl rise" style="--d:8"><b>8 live edits to the Sundance sheet</b><span>All 8 problems found. 37 people told, 0 wrong.</span><span class="res warn"><i></i>7 / 8</span></div>
+      </div>
+    </div>
   </section>
 
   <!-- 13 · The team: put a square photo at public/deck/team/<name>.jpg and it fills the circle -->
@@ -760,17 +982,12 @@
     <div class="rings"><i></i></div>
     <div class="in">
       <div class="word rise">Thank you</div>
-    </div>
-    <div class="cast rise" style="--d:2" aria-hidden="true">
-      <span class="ms" style="left:330px;bottom:0;width:150px;--bd:.5s"><img src="/mascot/relax.webp" alt="" /></span>
-      <span class="ms" style="left:560px;bottom:0;width:120px;--bd:.1s"><img src="/mascot/working.webp" alt="" /></span>
-      <span class="ms" style="left:740px;bottom:0;width:190px;--bd:.8s"><img src="/mascot/done.webp" alt="" /></span>
-      <span class="ms" style="left:1000px;bottom:0;width:180px;--bd:.3s"><img src="/mascot/ask.webp" alt="" /></span>
+      <div class="who rise" style="--d:2">David · Sienna · Oas · Henry</div>
     </div>
   </section>
 
   <!-- Live demo devices, shared by both live-demo slides: one manager app (the same page on both), so every change carries over.
-       Slide 1: a large iPad. After Approve, it shrinks and slides left, and Russell's phone comes in. -->
+       Slide 1: a MacBook. After Approve, it turns into an iPad, slides left, and Russell's phone comes in. -->
   <div class="live solo" id="live" data-lve-skip>
     <div class="who-fig mich"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
     <div class="ipad dev"><div class="bezel"><span class="notch" aria-hidden="true"></span><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div><div class="kb" aria-hidden="true"><div class="hinge"></div><div class="base"><span class="lip"></span></div></div></div>
@@ -823,6 +1040,10 @@
     document.documentElement.classList.toggle('hand', slides[cur].classList.contains('s-live'));
     liveSet(prev);
     if (anim) { if (slides[cur] === anim) animEnter(prev > cur); else if (animVideo) animVideo.pause(); }
+    v2Enter(prev);
+    document.getElementById('sunmap')?.classList.remove('on');
+    // Video slides: play from the start when opened, stop when left. Click the video to pause or play.
+    document.querySelectorAll('.s-vid .vid').forEach(v => { if (v.closest('.slide') === slides[cur]) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
     document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
     document.getElementById('bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
     try { history.replaceState(null, '', `#${cur + 1}`); } catch {}
@@ -830,7 +1051,7 @@
   addEventListener('resize', scaleFrames);
 
   // Live demo: the devices are one shared layer over both live slides (see .live). Moving between the two
-  // shrinks the iPad to the left and brings in Russell's phone; arriving from any other slide just fades it in.
+  // turns the MacBook into an iPad and brings in Russell's phone; arriving from any other slide just fades it in.
   const live = document.getElementById('live');
   const liveSlides = slides.filter(s => s.classList.contains('s-live'));
   const liveFrames = [...live.querySelectorAll('iframe[data-src]')];
@@ -846,7 +1067,7 @@
     void live.offsetWidth; live.classList.remove('snap');
     const t0 = performance.now(); const loop = () => { scaleFrames(); if (performance.now() - t0 < 1700) requestAnimationFrame(loop); }; loop();
   };
-  // Once Michelle presses Approve on the iPad, the deck moves on by itself while Usher keeps working.
+  // Once Michelle presses Approve on the MacBook, the deck moves on by itself while Usher keeps working.
   let approveTimer = null;
   const hookApprove = () => { try {
     const d = liveFrames[0].contentDocument; if (!d || d.__deckApprove) return; d.__deckApprove = true;
@@ -892,10 +1113,67 @@
     if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key) && animStep > 0) { animStep--; animPaint(); return true; }
     return false;
   };
+
+  // ===== Option 2: tablet panes switched in place, and the evaluation steps =====
+  // Evaluation's Usher is the real app, signed in as the organizer of one Sundance festival on the live site
+  // that was set up from the Google Sheet (festival id below), so "Check now" re-reads the sheet live.
+  // Each time the deck opens, the frame gets a fresh organizer session for it; nothing to onboard.
+  const EVAL_FID = 'bgckzlmu';
+  const EVAL_SHEET = 'https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit';
+  let evalReady = null;
+  const evalSignIn = () => evalReady || (evalReady = (async () => { try {
+    const r = await fetch('/api/usher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'signin-verify', f: EVAL_FID, kind: 'organizer', code: 'DECK' }) });
+    const b = await r.json();
+    if (!b.ok || !b.token) return;
+    const L = localStorage, put = (k, v) => L.setItem('eval:' + k, JSON.stringify(v));
+    Object.keys(L).filter(k => k.startsWith('eval:')).forEach(k => L.removeItem(k));
+    put('ffa-fid-v1', EVAL_FID); put('ffa-token-v1', b.token); put('ffa-who-v1', b.who);
+    put('ffa-setup-v1', { festivalName: 'Sundance Film Festival 2027', city: 'Boulder', approver: 'Operations lead', channels: ['push', 'email'], onboardedAt: '2026-12-06T22:07:37.581Z', sheetUrl: EVAL_SHEET });
+  } catch {} })());
+  // A pane's page loads the first time the pane is shown (the database or Usher), then stays loaded.
+  const paneShow = (box, key) => {
+    box.querySelectorAll('.pane').forEach(p => {
+      const on = p.dataset.pane === key; p.classList.toggle('on', on);
+      const f = p.querySelector('iframe[data-lazy]');
+      if (on && f && !f.getAttribute('src') && !f.dataset.wait) {
+        const go = () => { f.dataset.src = f.dataset.lazy; f.src = f.dataset.lazy; requestAnimationFrame(scaleFrames); };
+        if (f.name === 'usher-space-eval') { f.dataset.wait = '1'; evalSignIn().then(() => { delete f.dataset.wait; go(); }); } else go();
+      }
+    });
+    const ev = box.closest('.ev-live'); if (ev) ev.classList.toggle('on', !!key);
+    requestAnimationFrame(scaleFrames);
+  };
+  document.querySelectorAll('.seg[data-for]').forEach(seg => {
+    const box = document.getElementById(seg.dataset.for);
+    seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      paneShow(box, b.dataset.pane);
+    }));
+  });
+  // Step slides: → lights the next step before moving on; ← goes back a step.
+  let step = 0;
+  const stepPaint = () => { const sl = slides[cur]; sl.classList.toggle('open', step > 0); sl.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('lit', Number(el.dataset.k) <= step)); };
+  function v2Enter(prev) {
+    const sl = slides[cur];
+    const onb = sl.querySelector('#onb'); if (onb) { const k = sl.querySelector('.seg button.on'); paneShow(onb, k ? k.dataset.pane : 'home'); }
+    if (sl.dataset.steps && prev !== cur) { step = prev > cur ? Number(sl.dataset.steps) : 0; stepPaint(); }
+  }
+  const stepKey = e => {
+    const sl = slides[cur]; const n = Number(sl.dataset.steps || 0); if (!n) return false;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && step < n) { step++; stepPaint(); return true; }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key) && step > 0) { step--; stepPaint(); return true; }
+    return false;
+  };
+
+  // On the steps slide a click (outside the buttons and the tablet) works like the space bar.
+  document.querySelectorAll('.slide[data-steps]').forEach(sl => sl.addEventListener('click', e => {
+    if (e.target.closest('button, a, iframe, .ev-live.on, .ctl')) return;
+    if (!stepKey({ key: 'ArrowRight' })) show(cur + 1);
+  }));
   const onKey = e => {
     const t = e.target;
     if (t && t.closest && t.closest('[contenteditable="true"], input, textarea, select')) return;
-    if (animKey(e)) { e.preventDefault(); return; }
+    if (animKey(e) || stepKey(e)) { e.preventDefault(); return; }
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
     if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
     if (e.key === 'Home') show(0);
@@ -909,7 +1187,7 @@
     if (tx === null) return; const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     const k = dx < 0 ? 'ArrowRight' : 'ArrowLeft';
-    if (animKey({ key: k })) return;
+    if (animKey({ key: k }) || stepKey({ key: k })) return;
     show(cur + (dx < 0 ? 1 : -1));
   }, { passive: true });
 
@@ -929,8 +1207,15 @@
   setInterval(() => demoFrames.forEach(handIn), 1000);
   // The embedded app and landing page are on the same site: a clicker or arrow key works even when they have focus.
   document.querySelectorAll('iframe[data-src]').forEach(f => f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', onKey); } catch {} }));
-  document.getElementById('prev').onclick = () => { if (!animKey({ key: 'ArrowLeft' })) show(cur - 1); };
-  document.getElementById('next').onclick = () => { if (!animKey({ key: 'ArrowRight' })) show(cur + 1); };
+  document.querySelectorAll('.s-vid .vid').forEach(v => v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); }));
+  // Sundance slide: the venues box opens the map; a click outside it, the ×, or Esc closes it.
+  const sunPop = document.getElementById('sunmap');
+  const sunShow = on => { if (!sunPop) return; sunPop.classList.toggle('on', on); if (on) requestAnimationFrame(scaleFrames); };
+  document.querySelectorAll('[data-pop="sunmap"]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sunShow(true); }));
+  if (sunPop) sunPop.addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.mac') || e.target.closest('.pop-x')) sunShow(false); });
+  addEventListener('keydown', e => { if (sunPop && sunPop.classList.contains('on')) { e.stopImmediatePropagation(); e.preventDefault(); if (['Escape', ' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'Backspace', 'PageUp', 'PageDown'].includes(e.key)) sunShow(false); } }, true);
+  document.getElementById('prev').onclick = () => { if (!animKey({ key: 'ArrowLeft' }) && !stepKey({ key: 'ArrowLeft' })) show(cur - 1); };
+  document.getElementById('next').onclick = () => { if (!animKey({ key: 'ArrowRight' }) && !stepKey({ key: 'ArrowRight' })) show(cur + 1); };
   show((Number(location.hash.slice(1)) || 1) - 1);
   addEventListener('hashchange', () => { const n = Number(location.hash.slice(1)); if (n && n - 1 !== cur) show(n - 1); });
 </script>
