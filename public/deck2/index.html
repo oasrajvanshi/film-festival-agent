@@ -424,6 +424,10 @@
   .ev-th { background: none; border-color: transparent; padding-top: 0; padding-bottom: 4px; font-family: var(--f-mono); font-size: 17px; color: var(--amber-2); }
   .ev-foot { margin: auto 0 0; padding-top: 26px; font-size: 19px; line-height: 1.5; color: var(--muted); max-width: 92ch; }
   /* animatic: full-screen frames with a slow push-in; the presenter steps through them */
+  /* 2 · problem (Oas, Dec 7): opens on a big "The Problem"; then one column per press */
+  .s-prob .pintro { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 150px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; color: var(--cream); opacity: 0; transform: scale(.96); transition: opacity .6s ease, transform .6s ease; pointer-events: none; z-index: 2; }
+  .s-prob.on:not(.open) .pintro { opacity: 1; transform: none; }
+  .s-prob .rise[data-k]:not(.lit) { opacity: 0; transform: translateY(24px); } /* each press brings in the next column */
   .s-vid { padding: 0; background: #000; }
   .s-vid .vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
   .s-anim { padding: 0; background: #fff; }
@@ -551,6 +555,7 @@
   .tab .ipad .screen .dev-view { top: 0; }
   .pane { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
   .pane.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .slide:not(.on) .pane.on { visibility: hidden; } /* a shown pane on another slide must not catch clicks */
   .pane .dev-view { position: absolute; inset: 0; background: #fff; }
   .pane .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; font: 500 22px/1.4 var(--f-ui); color: #5b4636; background: #f6f1ea; }
   .seg { display: inline-flex; padding: 5px; gap: 4px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(40, 27, 21, .7); }
@@ -668,24 +673,25 @@
   </section>
 
   <!-- 2 · Problem · David -->
-  <section class="slide" data-title="Problem">
+  <section class="slide s-prob" data-title="Problem" data-steps="3">
     <div class="bgimg" style="background-image:url(/hl/ev/f-24.jpg)"></div>
-    <p class="kicker rise">The problem</p>
-    <h2 class="rise" style="--d:1">A bad festival day starts backstage.</h2>
+    <h2 class="pintro" aria-hidden="true">The Problem</h2>
+    <p class="kicker rise" data-k="1">The problem</p>
+    <h2 class="rise" style="--d:1" data-k="1">A bad festival day starts backstage.</h2>
     <div class="prob">
-      <div class="pcol rise" style="--d:2">
+      <div class="pcol rise" style="--d:2" data-k="1">
         <span class="lbl">What attendees feel</span>
         <div class="stk"><div class="fig"><img src="/deck/sticker-confused.png" alt="An attendee confused by her phone" /><i class="bub q" style="left:72%;top:6%">?</i><i class="bub q sm" style="left:84%;top:24%">?</i></div></div>
         <div class="card"><b>A messy festival</b><p>Late, wrong or missing updates.</p></div>
       </div>
-      <div class="pby rise" style="--d:3"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
-      <div class="pcol mid rise" style="--d:4">
+      <div class="pby rise" style="--d:0" data-k="2"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
+      <div class="pcol mid rise" style="--d:1" data-k="2">
         <span class="lbl">What organizers do</span>
         <div class="stk"><div class="fig"><img src="/deck/sticker-team.png" alt="An organizer team out of step" /><i class="bub" style="left:9%;top:-4%">3:00</i><i class="bub" style="left:33%;top:-10%">3:15</i><i class="bub" style="left:56%;top:-14%">3:30</i><i class="bub" style="left:80%;top:-8%">?</i></div></div>
         <div class="card"><b>Out of step</b><p>Every team hears about a change at a different time.</p></div>
       </div>
-      <div class="pby rise" style="--d:5"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
-      <div class="pcol root rise" style="--d:6">
+      <div class="pby rise" style="--d:0" data-k="3"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12h48M42 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>caused by</div>
+      <div class="pcol root rise" style="--d:1" data-k="3">
         <span class="lbl">The root cause</span>
         <div class="stk"><div class="apps">
           <div class="app sheets"><div class="hd"><i class="ic">▦</i>Google Sheets</div><div class="grid"><span>3:00</span><span>Low Sun</span><span>4:00</span><span class="bad">Pedro Pascal</span></div></div>
@@ -1106,7 +1112,7 @@
   });
   // Step slides: → lights the next step before moving on; ← goes back a step.
   let step = 0;
-  const stepPaint = () => { const sl = slides[cur]; sl.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('lit', Number(el.dataset.k) <= step)); };
+  const stepPaint = () => { const sl = slides[cur]; sl.classList.toggle('open', step > 0); sl.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('lit', Number(el.dataset.k) <= step)); };
   function v2Enter(prev) {
     const sl = slides[cur];
     const onb = sl.querySelector('#onb'); if (onb) { const k = sl.querySelector('.seg button.on'); paneShow(onb, k ? k.dataset.pane : 'home'); }
