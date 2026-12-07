@@ -657,6 +657,28 @@
   .sb-card.bad .n { color: #ffb4ab; }
   .sb-card b { display: block; margin-top: 8px; font-family: var(--f-display); font-weight: 800; font-size: 23px; line-height: 1.15; color: var(--cream); }
   .sb-card p { margin: 8px 0 0; font-size: 18px; line-height: 1.4; color: var(--text); }
+  /* 4 · Sundance (Oas, Dec 7): title on top, four big numbers in a row, one per press; the venues box opens the map */
+  .s-sun { flex-direction: column; align-items: stretch; gap: 0; padding: 80px 110px 70px; }
+  .s-sun .top { display: flex; align-items: flex-end; gap: 48px; }
+  .s-sun .top .sd-logo { width: 330px; }
+  .s-sun .move { font-size: 46px; max-width: 17ch; margin: 0 0 6px; }
+  .s-sun .tiles { grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: auto; }
+  .s-sun .tile { min-height: 300px; padding: 28px 30px 30px; border-radius: 22px; border: 0; text-align: left; font: inherit; color: #fff; }
+  .s-sun .tile b { font-size: 104px; }
+  .s-sun .tile span { font-size: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .s-sun .rise[data-k]:not(.lit) { opacity: 0; transform: translateY(40px); }
+  .s-sun .rise[data-k] { transition-delay: 0s; }
+  .s-sun button.tile { cursor: pointer; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
+  .s-sun button.tile.lit:hover { box-shadow: 0 0 0 4px rgba(255, 255, 255, .55); }
+  .s-sun .peek { font: 500 17px/1 var(--f-mono); font-style: normal; opacity: .85; display: inline-flex; align-items: center; gap: 6px; }
+  .s-sun .peek svg { width: 15px; height: 15px; }
+  .s-sun .src { margin: 18px 0 0; }
+  .sun-pop { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(10, 6, 5, .72); backdrop-filter: blur(4px); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+  .sun-pop.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .sun-pop .mac { width: 1300px; height: 780px; transform: scale(.94); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .sun-pop.on .mac { transform: none; }
+  .slide:not(.on) .sun-pop { visibility: hidden; }
+  .pop-x { position: absolute; top: 7px; right: 12px; z-index: 3; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #3a393a; color: #eee; font: 600 22px/32px var(--f-ui); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -721,22 +743,26 @@
   </section>
 
   <!-- 4 · Sundance · David -->
-  <section class="slide s-sun" data-title="Sundance">
-    <div class="left">
+  <!-- 4 · Sundance (Oas, Dec 7): the four numbers come in one per press; the venues box opens the map -->
+  <section class="slide s-sun" data-title="Sundance" data-steps="4">
+    <div class="top">
       <div class="rise" style="--d:1"><img class="sd-logo" src="/deck/sundance-logo.svg" alt="Sundance Film Festival 2027" /></div>
       <p class="move rise" style="--d:2">The biggest independent film festival, <em>now in Boulder.</em></p>
-      <div class="tiles">
-        <div class="tile r rise" style="--d:3"><b>11</b><span>days · Jan 21–31</span></div>
-        <div class="tile p rise" style="--d:4"><b>13</b><span>venues</span></div>
-        <div class="tile b rise" style="--d:5"><b>100+</b><span>films</span></div>
-        <div class="tile g rise" style="--d:6"><b>85k</b><span>visitors</span></div>
-      </div>
-      <p class="src rise" style="--d:7">Source: to be confirmed</p>
     </div>
-    <div class="mac rise" style="--d:2" data-lve-skip>
-      <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">festival.sundance.org/media/maps</span></div>
-      <div class="mac-view"><iframe data-src="https://sunins.mcbmap.com/27map" data-w="1280" title="Sundance Film Festival 2027 map"></iframe></div>
-      <div class="scrawl">This is so complicated.</div>
+    <div class="tiles">
+      <div class="tile r rise" data-k="1"><b>11</b><span>days · Jan 21–31</span></div>
+      <button type="button" class="tile p rise" data-k="2" data-pop="sunmap" title="Show the venue map"><b>13</b><span>venues <i class="peek">See the map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></button>
+      <div class="tile b rise" data-k="3"><b>100+</b><span>films</span></div>
+      <div class="tile g rise" data-k="4"><b>85k</b><span>visitors</span></div>
+    </div>
+    <p class="src rise" style="--d:3">Source: to be confirmed</p>
+    <div class="sun-pop" id="sunmap" data-lve-skip>
+      <div class="mac">
+        <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">festival.sundance.org/media/maps</span></div>
+        <div class="mac-view"><iframe data-src="https://sunins.mcbmap.com/27map" data-w="1280" title="Sundance Film Festival 2027 map"></iframe></div>
+        <div class="scrawl">This is so complicated.</div>
+        <button type="button" class="pop-x" aria-label="Close the map">×</button>
+      </div>
     </div>
   </section>
 
@@ -1002,6 +1028,7 @@
     liveSet(prev);
     if (anim) { if (slides[cur] === anim) animEnter(prev > cur); else if (animVideo) animVideo.pause(); }
     v2Enter(prev);
+    document.getElementById('sunmap')?.classList.remove('on');
     // Video slides: play from the start when opened, stop when left. Click the video to pause or play.
     document.querySelectorAll('.s-vid .vid').forEach(v => { if (v.closest('.slide') === slides[cur]) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
     document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
@@ -1168,6 +1195,12 @@
   // The embedded app and landing page are on the same site: a clicker or arrow key works even when they have focus.
   document.querySelectorAll('iframe[data-src]').forEach(f => f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', onKey); } catch {} }));
   document.querySelectorAll('.s-vid .vid').forEach(v => v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); }));
+  // Sundance slide: the venues box opens the map; a click outside it, the ×, or Esc closes it.
+  const sunPop = document.getElementById('sunmap');
+  const sunShow = on => { if (!sunPop) return; sunPop.classList.toggle('on', on); if (on) requestAnimationFrame(scaleFrames); };
+  document.querySelectorAll('[data-pop="sunmap"]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sunShow(true); }));
+  if (sunPop) sunPop.addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.mac') || e.target.closest('.pop-x')) sunShow(false); });
+  addEventListener('keydown', e => { if (sunPop && sunPop.classList.contains('on')) { e.stopImmediatePropagation(); e.preventDefault(); if (['Escape', ' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'Backspace', 'PageUp', 'PageDown'].includes(e.key)) sunShow(false); } }, true);
   document.getElementById('prev').onclick = () => { if (!animKey({ key: 'ArrowLeft' }) && !stepKey({ key: 'ArrowLeft' })) show(cur - 1); };
   document.getElementById('next').onclick = () => { if (!animKey({ key: 'ArrowRight' }) && !stepKey({ key: 'ArrowRight' })) show(cur + 1); };
   show((Number(location.hash.slice(1)) || 1) - 1);
