@@ -138,13 +138,52 @@ export function raiseAlert(kind: AlertKind, day: DayNumber) {
 let broughtOn = false;
 export const problemsBroughtOn = () => broughtOn;
 export function resetAlerts() { broughtOn = false; writeAlerts([]); }
-export function bringProblems() { broughtOn = true; writeAlerts(DEMO_ALERTS.map(a => ({ ...a }))); }
+/** "Bring on the problems" brings the snow only; the producer comes in when the organizer tells Usher (voice or typed). */
+const BROUGHT_ON = DEMO_ALERTS.filter(a => a.kind !== 'guest');
+export function bringProblems() { broughtOn = true; writeAlerts(BROUGHT_ON.map(a => ({ ...a }))); }
+/** Words that tell Usher the producer can't come: her name, or "can't make it" / "emergency" while she is still on the program. */
+export const saysProducerOut = (text: string) => {
+  const first = SCENARIOS.producer.name.split(' ')[0].toLowerCase();
+  const t = text.toLowerCase().replace(/[’']/g, "'");
+  return new RegExp(`\\b${first}\\b`).test(t) || /(can'?t|cannot|can not|won'?t|not) (make|come|be there|attend)|emergency|cancel/.test(t);
+};
+/**
+ * The organizer tells Usher what happened: if it is the producer who can't come, her problem joins the list
+ * (next to the snow) with Usher's recommendation, and Usher answers in the chat. Null: not about her.
+ */
+export function reportProblem(s: AgentStore, text: string): string | null {
+  if (!hasDemoProblems(s) || !saysProducerOut(text)) return null;
+  const al = DEMO_ALERTS.find(a => a.kind === 'guest')!;
+  const name = SCENARIOS.producer.name;
+  if (readAlerts().some(a => a.id === al.id && a.status === 'open')) return `I already have it: ${name} can't make it. Tap "Usher recommends" on it to see what I'd do.`;
+  broughtOn = true;
+  writeAlerts([...readAlerts().filter(a => a.id !== al.id), { ...al }]);
+  logProblems(s, [al], text);
+  return `Got it. ${name} can't make it on Day ${al.day}. I checked who is in town and what she is on, and put it next to the snow with my recommendation. Tap "Usher recommends" to see it.`;
+}
+
+/** The Voice button: Usher's chat listens (the chat opens if it is closed). */
+export const VOICE_EVENT = 'usher-voice';
+export const VOICE_STATE = 'usher-voice-state';
+export function VoiceButton() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const f = (e: Event) => setOn(!!(e as CustomEvent<boolean>).detail);
+    window.addEventListener(VOICE_STATE, f);
+    return () => window.removeEventListener(VOICE_STATE, f);
+  }, []);
+  return (
+    <button className={`voice-btn${on ? ' on' : ''}`} aria-pressed={on} title="Tell Usher what happened" onClick={() => window.dispatchEvent(new Event(VOICE_EVENT))}>
+      <Icon name="mic" size={14} /> {on ? 'Listening… tap to send' : 'Voice'}
+    </button>
+  );
+}
 
 /**
  * Demo control: the "Bring on the problems" button, always in the bottom-left corner of Overview.
  * It brings the three problems in, or calms things down. The P key does the same.
  */
-export function ProblemTrigger({ s }: { s: AgentStore }) {
+export function ProblemTrigger({ s, demo = true }: { s: AgentStore; demo?: boolean }) {
   const [alerts] = useAlerts();
   const live = alerts.some(a => a.status === 'open');
   const [busy, setBusy] = useState(false);
@@ -155,7 +194,7 @@ export function ProblemTrigger({ s }: { s: AgentStore }) {
     // Every run starts from the untouched schedule, so a rehearsal never leaves the real demo half-applied.
     busyRef.current = true; setBusy(true);
     try { await s.reset(); } catch { /* still bring the problems on */ } finally { busyRef.current = false; setBusy(false); }
-    bringProblems(); logProblems(s); s.commit();
+    bringProblems(); logProblems(s, BROUGHT_ON); s.commit();
   }, [live, s]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -170,9 +209,12 @@ export function ProblemTrigger({ s }: { s: AgentStore }) {
   }, [toggle]);
   return (
     <div className="problem-trigger" data-lve-skip>
-      <button disabled={busy} onClick={() => void toggle()}>
-        <Icon name={live ? 'check' : 'bolt'} size={14} /> {live ? 'Calm things down' : 'Bring on the problems'}
-      </button>
+      {demo && (
+        <button disabled={busy} onClick={() => void toggle()}>
+          <Icon name={live ? 'check' : 'bolt'} size={14} /> {live ? 'Calm things down' : 'Bring on the problems'}
+        </button>
+      )}
+      <VoiceButton />
     </div>
   );
 }
@@ -728,14 +770,14 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
 }
 
 /** What the agent saw and worked out for the scripted problems, in its log (the Log page shows it live). */
-function logProblems(s: AgentStore) {
+function logProblems(s: AgentStore, list: WxAlert[] = DEMO_ALERTS, said?: string) {
   const log = s.agent.log;
-  for (const al of DEMO_ALERTS) {
+  for (const al of list) {
     const rec = recFor(s, al);
     if (!rec) continue;
     const run = `scripted-${al.id}-${Date.now()}`;
     if (al.kind === 'guest') {
-      log.add(run, 'trigger', `Flight feed: ${SCENARIOS.producer.flight.replace(/ \(.*\)$/, '')} is cancelled. On board: ${SCENARIOS.producer.name}, producer`);
+      log.add(run, 'trigger', said ? `The organizer told Usher: "${said}"` : `Flight feed: ${SCENARIOS.producer.flight.replace(/ \(.*\)$/, '')} is cancelled. On board: ${SCENARIOS.producer.name}, producer`);
       log.add(run, 'understand', `${rec.title}. ${SCENARIOS.producer.why}`);
     } else {
       const plan = planFor(s, al.kind as WxKind, al.day);

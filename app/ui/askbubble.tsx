@@ -15,6 +15,7 @@ import { citeLabel, type Answer } from '../../src/agent/answer';
 import type { QueueItem } from '../../src/agent/approvals';
 import { Icon } from './icons';
 import { clock, dayLabel } from '../../src/core/time';
+import { VOICE_EVENT, VOICE_STATE } from './weatherplan';
 
 type Choice = 'yes' | 'later';
 /** One line in Usher's "needs attention" list: a changed event (with its flags) or a lone flag. */
@@ -51,7 +52,7 @@ const sigOf = (it: Item) => `${it.key}|${it.label}`;
 const oneList = (c: Turn[]) => { const last = c.map(t => t.kind).lastIndexOf('list'); return c.filter((t, i) => t.kind !== 'list' || i === last); };
 
 // SpeechRecognition is not in TypeScript's DOM types everywhere.
-type Rec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null };
 const speechCtor = (): (new () => Rec) | null => {
   if (typeof window === 'undefined') return null;
   const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
@@ -60,7 +61,11 @@ const speechCtor = (): (new () => Rec) | null => {
 
 /** Inside another window (Overview's mascot chat): no button of its own; `lead` (Usher's own
  *  messages, the problems) comes first, then the conversation and the box to type in. */
-export interface ChatEmbed { open: boolean; lead?: ReactNode; onAttention?: () => void; onClose?: () => void; epoch?: unknown }
+export interface ChatEmbed {
+  open: boolean; lead?: ReactNode; onAttention?: () => void; onClose?: () => void; epoch?: unknown;
+  /** The organizer tells Usher what happened: a reply means Usher took it as news (not a question). */
+  onSay?: (text: string) => string | null;
+}
 
 export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore; user?: string; go?: (page: 'approvals') => void; embed?: ChatEmbed }) {
   const [openState, setOpenState] = useState(false);
@@ -96,6 +101,15 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     if (!listening) input.current?.focus();
     end.current?.scrollIntoView({ block: 'end' });
   }, [open, chat, busy, listening]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The Voice button (beside "Bring on the problems"): open the chat and listen; tap again to send.
+  const talkRef = useRef<{ start: (tap?: boolean) => void; stop: () => void; on: boolean }>({ start: () => {}, stop: () => {}, on: false });
+  useEffect(() => {
+    if (!embed) return;
+    const go = () => { embed.onAttention?.(); if (talkRef.current.on) talkRef.current.stop(); else talkRef.current.start(true); };
+    window.addEventListener(VOICE_EVENT, go);
+    return () => window.removeEventListener(VOICE_EVENT, go);
+  }, [embed?.onAttention]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (embed) window.dispatchEvent(new CustomEvent(VOICE_STATE, { detail: listening })); }, [listening]); // eslint-disable-line react-hooks/exhaustive-deps
   // Embedded: a fresh start (the problems brought on again) clears the old conversation.
   const epoch = useRef(embed?.epoch);
   useEffect(() => { if (embed && embed.epoch !== epoch.current) { epoch.current = embed.epoch; if (embed.epoch) setChat([]); } }, [embed?.epoch]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -273,6 +287,8 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     const question = text.trim();
     if (!question || busy) return;
     setQ(''); setChat(c => [...c, { kind: 'q', text: question }]);
+    const news = embed?.onSay?.(question);
+    if (news) { setChat(c => [...c, { kind: 'usher', text: '', lines: [news] }]); return; }
     const own = fromState(question);
     if (own) { setChat(c => [...c, own]); return; }
     setBusy(true);
@@ -283,20 +299,26 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     } finally { setBusy(false); }
   };
 
-  // ---- Hold the mic to speak; let go to send.
-  const startTalk = () => {
+  // ---- Hold the mic to speak; let go to send. (The Voice button: tap, speak, and it sends when you stop.)
+  const askRef = useRef(ask); askRef.current = ask;
+  const startTalk = (tap = false) => {
     const C = speechCtor();
-    if (!C || listening) return;
+    if (!C) { setChat(c => [...c, { kind: 'usher', text: '', lines: ["This browser can't listen. Type it here instead."] }]); input.current?.focus(); return; }
+    if (listening) return;
     const r = new C();
-    r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
+    r.lang = 'en-US'; r.interimResults = true; r.continuous = !tap;
     heard.current = '';
     r.onresult = e => { heard.current = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); setQ(heard.current); };
-    r.onend = () => { setListening(false); rec.current = null; if (heard.current) void ask(heard.current); };
-    r.onerror = () => { setListening(false); rec.current = null; };
+    r.onend = () => { setListening(false); rec.current = null; if (heard.current) void askRef.current(heard.current); };
+    r.onerror = e => {
+      setListening(false); rec.current = null;
+      if (e?.error === 'not-allowed' || e?.error === 'service-not-allowed') setChat(c => [...c, { kind: 'usher', text: '', lines: ["I can't use the microphone here. Allow it in the browser, or type it instead."] }]);
+    };
     rec.current = r; setListening(true);
     try { r.start(); } catch { setListening(false); rec.current = null; }
   };
   const stopTalk = () => { try { rec.current?.stop(); } catch { /* already stopped */ } };
+  talkRef.current = { start: startTalk, stop: stopTalk, on: listening };
 
   const model = s.useModel && s.llmInfo.available;
   const f = a.f;
@@ -345,7 +367,7 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
             {m.head && <p><b>{m.head}</b></p>}
             {m.lines?.map((l, k) => <p key={k}>{l}</p>)}
             {m.quote && <blockquote><small>What {m.quote.who} gets</small><b>{m.quote.subject}</b>{m.quote.body}</blockquote>}
-            <p><b>{m.text}</b></p>
+            {m.text && <p><b>{m.text}</b></p>}
             {!m.done && !!m.choices?.length && (
               <div className="askb-choices">
                 {m.choices.map(c => <button key={c} className={`small${c === 'yes' ? ' human-btn' : ''}`} onClick={() => choose(i, m, c)}>{c === 'yes' ? m.yes ?? LABEL.yes : LABEL[c]}</button>)}
@@ -360,7 +382,7 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
   );
   const form = (
     <form className="askb-in" onSubmit={e => { e.preventDefault(); void ask(); }}>
-      <input ref={input} aria-label="Message Usher" placeholder={listening ? 'Listening… let go to send' : 'Ask Usher…'} value={q} onChange={e => setQ(e.target.value)} />
+      <input ref={input} aria-label="Message Usher" placeholder={listening ? 'Listening…' : 'Ask Usher, or tell me what happened…'} value={q} onChange={e => setQ(e.target.value)} />
       {canSpeak && (
         <button type="button" className={`icon-only askb-mic${listening ? ' on' : ''}`} aria-label="Hold to speak" title="Hold to speak"
           onPointerDown={e => { e.preventDefault(); startTalk(); }} onPointerUp={stopTalk} onPointerLeave={() => listening && stopTalk()}>

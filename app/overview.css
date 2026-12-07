@@ -456,3 +456,11 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 }
 .shell .today .ov-chat .ov-dock .wx-group-row { order: 9; }
 .ov-chat.live .askb-empty { display: none; }
+
+/* Voice: beside "Bring on the problems". Tap, say what happened, and Usher hears it in the chat. */
+.problem-trigger { display: flex; align-items: center; gap: 8px; }
+.problem-trigger .voice-btn, .shell .problem-trigger .voice-btn, .shell.light .problem-trigger .voice-btn {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.problem-trigger .voice-btn.on, .shell.light .problem-trigger .voice-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; animation: voice-pulse 1.2s ease-in-out infinite; }
+@keyframes voice-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+.ov-chat .askb-body > * { flex-shrink: 0; }

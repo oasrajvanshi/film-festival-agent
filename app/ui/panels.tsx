@@ -4,7 +4,7 @@ import { DayCalendar } from './daycal';
 import { DayStrip, VenueMap } from './venuemap';
 import { EventDetail } from './eventdetail';
 import { boardChanged } from './localkeys';
-import { ProblemTrigger, WeatherAlerts, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
+import { ProblemTrigger, WeatherAlerts, reportProblem, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
 import { roster } from '../../src/agent/presence';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -128,7 +128,7 @@ export function Overview({ s, user, go }: P) {
   return (
     <div className="today ov-grid">
       {/* The demo's scripted problems belong to the sample festival only. */}
-      {hasDemoProblems(s) && <ProblemTrigger s={s} />}
+      <ProblemTrigger s={s} demo={hasDemoProblems(s)} />
       <SheetLive s={s} />
       <KeyNumbers s={s} day={calDay} go={go} />
       {/* Usher lives in the bottom-left corner: the mascot (in its armchair when all is calm) opens a chat.
@@ -143,6 +143,7 @@ export function Overview({ s, user, go }: P) {
           </header>
           <AskBubble s={s} user={user} go={go} embed={{
             open: chatOpen, epoch: live, onAttention: () => setChatOpen(true), onClose: () => setChatOpen(false),
+            onSay: text => { const r = reportProblem(s, text); if (r) s.commit(); return r; },
             lead: (
               <>
                 <div className="askb-a ov-chat-hello">
