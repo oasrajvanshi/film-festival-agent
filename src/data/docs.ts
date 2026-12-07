@@ -20,7 +20,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       { heading: 'Volunteer badge', body: 'A Volunteer Badge admits the holder to the venue of their assigned shift, from 30 minutes before the shift starts until it ends. It is not an audience pass.' },
       { heading: 'Festival staff badge', body: 'A Festival Staff Badge admits the holder to every venue and event.' },
       { heading: 'Extra tickets', body: 'Any pass holder may hold extra Single-Screening Tickets. All tickets and passes for one person share one QR code in the festival app.' },
-      { heading: 'Late entry', body: 'Doors close 15 minutes after a screening starts. Late entry is not permitted after that, regardless of pass type.' },
+      { heading: 'Late entry', body: 'Ticket holders must be in line 15 minutes before showtime. After that, unclaimed seats are released to the waitlist. Once the film starts, nobody gets in, regardless of pass type.' },
       { heading: 'Capacity', body: 'Pass holders are admitted while seats remain. A pass does not guarantee a seat. Ticket holders are guaranteed a seat until 10 minutes before start time.' },
     ],
   },

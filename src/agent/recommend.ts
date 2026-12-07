@@ -146,13 +146,16 @@ export function recommendFor(f: Festival, change: ScheduleChange, person: Person
   }
   if (issues.length) return { action: issues.join(' '), options: [], basis };
   if (change.fields.includes('venueId')) {
-    return { action: `Head to ${venueName(f, after.venueId)} instead and arrive by ${clock(addMinutes(after.start, -10))}.`, options: [], basis };
+    return { action: `Head to ${venueName(f, after.venueId)} instead. ${LINE_RULE(after.start)}`, options: [], basis };
   }
   if (change.fields.includes('start')) {
-    return { action: `Plan to arrive by ${clock(addMinutes(after.start, -10))}${before && before.start.slice(0, 10) !== after.start.slice(0, 10) ? ` on ${dayLabel(after.start)}` : ''}. Doors close 15 minutes after start.`, options: [], basis };
+    return { action: `I recommend you plan to arrive by ${clock(addMinutes(after.start, -45))}${before && before.start.slice(0, 10) !== after.start.slice(0, 10) ? ` on ${dayLabel(after.start)}` : ''}. ${LINE_RULE(after.start)}`, options: [], basis };
   }
   return { action: 'No action needed.', options: [], basis };
 }
+
+/** Festival rule: ticket holders in line 15 minutes before; then seats go to the waitlist. Nobody gets in once the film starts. */
+const LINE_RULE = (start: string) => `Ticket holders must be in line by ${clock(addMinutes(start, -15))}; unclaimed seats are released to the waitlist after that.`;
 
 export function recommendationText(r: Recommendation): string {
   return r.options.length ? `${r.action} Options: ${r.options.join('; ')}.` : r.action;

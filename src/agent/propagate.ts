@@ -4,7 +4,7 @@
 // bundle of updates for one approval.
 
 import type { Channel, Festival, FestivalEvent, Person } from '../core/types';
-import { clock, dayLabel, overlaps, startChange } from '../core/time';
+import { addMinutes, clock, dayLabel, overlaps, startChange } from '../core/time';
 import type { Action, OutboundMessage } from './approvals';
 import { recommendFor, recommendationText, type Recommendation } from './recommend';
 
@@ -183,6 +183,6 @@ function floorAdvice(f: Festival, change: ScheduleChange, person: Person): strin
       ? `Redirect arrivals to ${venue(a.venueId)}; the free shuttle runs every 20 minutes.`
       : `Expect this audience at your venue from ${clock(a.start)}; scan as usual.`;
   }
-  if (b && a.start !== b.start) return `Doors now open for it around ${a.start.slice(0, 10) === b.start.slice(0, 10) ? '' : `${dayLabel(a.start)}, `}${clock(a.start)}; late entry closes 15 minutes after start.`;
+  if (b && a.start !== b.start) return `Doors now open for it around ${a.start.slice(0, 10) === b.start.slice(0, 10) ? '' : `${dayLabel(a.start)}, `}${clock(a.start)}; ticket holders must be in line by ${clock(addMinutes(a.start, -15))}, then release unclaimed seats to the waitlist. No entry once the film starts.`;
   return 'No change to door procedure.';
 }

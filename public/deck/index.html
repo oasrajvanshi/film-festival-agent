@@ -645,10 +645,15 @@
   /* 14 · the end mirrors the start */
   .s-end .in { margin-top: 0; }
   .s-end .q { font-size: 44px; max-width: 20ch; }
+  .s-end .qrs { margin-top: 44px; display: flex; justify-content: center; gap: 40px; }
+  .s-end .qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-decoration: none; }
+  .s-end .qr img { width: 150px; height: 150px; border-radius: 14px; box-shadow: 0 0 0 2px rgba(227, 183, 132, .55); }
+  .s-end .qr span { font: 500 18px/1 var(--f-mono); color: var(--amber-2); letter-spacing: .04em; }
   .s-end .who { margin-top: 40px; font: 600 26px/1 var(--f-ui); color: var(--cream); letter-spacing: .02em; }
   /* scoreboard: real results from npm run eval */
   .s-tests .sb { margin-top: 40px; }
   .s-tests .ev-table { margin-top: 0; gap: 10px; }
+  .s-tests .sb.ev-res { margin-top: 120px; }
   .s-tests .ev-row { grid-template-columns: 1fr 1.5fr 180px; padding: 18px 28px; font-size: 21px; }
   .s-tests .ev-row b { font-size: 24px; }
   .s-tests .ev-row.hl { border-color: var(--amber); background: rgba(201, 152, 99, .13); }
@@ -753,11 +758,10 @@
     </div>
     <div class="tiles">
       <div class="tile r rise" data-k="1"><b>11</b><span>days · Jan 21–31</span></div>
-      <button type="button" class="tile p rise" data-k="2" data-pop="sunmap" title="Show the venue map"><b>13</b><span>venues <i class="peek">See the map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></button>
-      <div class="tile b rise" data-k="3"><b>100+</b><span>films</span></div>
-      <div class="tile g rise" data-k="4"><b>85k</b><span>visitors</span></div>
+      <div class="tile g rise" data-k="2"><b>85k</b><span>visitors</span></div>
+      <button type="button" class="tile p rise" data-k="3" data-pop="sunmap" title="Show the venue map"><b>13</b><span>venues <i class="peek">See the map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></button>
+      <div class="tile b rise" data-k="4"><b>100+</b><span>films</span></div>
     </div>
-    <p class="src rise" style="--d:3">Source: to be confirmed</p>
     <div class="sun-pop" id="sunmap" data-lve-skip>
       <div class="mac">
         <div class="mac-bar"><i></i><i></i><i></i><span class="mac-url">festival.sundance.org/media/maps</span></div>
@@ -793,17 +797,15 @@
     <div class="left">
       <p class="kicker rise">Onboarding</p>
       <h2 class="rise" style="--d:1">Festivals already run on spreadsheets.</h2>
-      <p class="sub rise" style="--d:2">One shared sheet holds the program, venues, guests, passes and volunteers. That&rsquo;s the typical way festival teams organize today, and it&rsquo;s where Usher starts.</p>
       <div class="ctl rise" style="--d:3" data-lve-skip>
-        <div class="seg" data-for="onb"><button type="button" data-pane="home" class="on">Landing</button><button type="button" data-pane="db">Database</button><button type="button" data-pane="app">Onboarding</button></div>
+        <div class="seg" data-for="onb"><button type="button" data-pane="home" class="on">Landing</button><button type="button" data-pane="db">Database</button></div>
         <span class="dbbtn" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
       </div>
     </div>
     <div class="tab rise" style="--d:2" data-lve-skip id="onb">
       <div class="ipad"><div class="bezel"><div class="screen">
-        <div class="pane on" data-pane="home"><div class="dev-view"><iframe name="usher-space-onboard" data-lazy="/" data-w="1440" title="Usher landing page"></iframe></div></div>
+        <div class="pane on" data-pane="home"><div class="dev-view"><iframe name="usher-space-onboard" data-lazy="/" data-w="1194" title="Usher landing page"></iframe></div></div>
         <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
-        <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-onboard" data-lazy="/onboarding" data-w="1194" title="Usher onboarding"></iframe></div></div>
       </div></div></div>
     </div>
   </section>
@@ -833,8 +835,7 @@
     <div class="bgimg" style="background-image:url(/hl/ev/f-19.jpg)"></div>
     <p class="label-top rise">How the agent works</p>
     <div class="flow rise" style="--d:1">
-      <svg viewBox="0 0 1460 570" role="img" aria-label="Usher reads the festival's source of truth, the schedule sheet, plus email, flights, weather, door scans and questions people ask it. It flags what a change touches, recommends ways to fix it, you choose, and it acts. Every step is logged.">
-        <text class="fl-tag" x="120" y="30" text-anchor="middle">SOURCE OF TRUTH</text>
+      <svg viewBox="0 0 1460 570" role="img" aria-label="Usher reads the festival's schedule sheet, plus email, flights, weather, door scans and questions people ask it. It flags what a change touches, recommends ways to fix it, you choose, and it acts. Every step is logged.">
         <g class="fl-src">
           <g class="sot"><rect x="0" y="44" width="240" height="62" rx="31"/><text x="120" y="84" text-anchor="middle">Schedule sheet</text></g>
           <rect x="0" y="122" width="240" height="62" rx="31"/><text x="120" y="162" text-anchor="middle">Email</text>
@@ -909,44 +910,30 @@
   </section>
 
   <!-- 12 · Evaluation · Oas: the live sheet edit, step by step (→ lights the next step), then the proposal's tests -->
-  <section class="slide s-eval" data-title="Evaluation" data-steps="4">
+  <section class="slide s-eval s-tests" data-title="Evaluation">
     <div class="ev-head">
       <div>
         <h2 class="rise">Evaluation</h2>
       </div>
       <div class="ctl rise" style="--d:2" data-lve-skip>
-        <div class="seg" data-for="evl"><button type="button" data-pane="" class="on">Steps</button><button type="button" data-pane="db">Database</button><button type="button" data-pane="app">Usher</button></div>
+        <div class="seg" data-for="evl"><button type="button" data-pane="" class="on">Results</button><button type="button" data-pane="db">Database</button><button type="button" data-pane="app">Usher</button></div>
         <span class="dbbtn" data-lve-skip><a href="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit" target="_blank" rel="noopener">Sundance database <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" data-copy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Copy link</span></button></span>
       </div>
     </div>
-    <ol class="ev-steps rise" style="--d:2">
-      <li data-k="1"><span class="n">1 · Live edit</span><b>The sheet changes</b><div class="ev-cell"><span>Row 9</span><span>The Hum</span><span class="t"><s>6:30 PM</s><em>7:15 PM</em></span></div></li>
-      <li data-k="2" class="bad"><span class="n">2 · Anomaly</span><b>3 flags</b></li>
-      <li data-k="3"><span class="n">3 · Usher reads it</span><b>6 people affected</b></li>
-      <li data-k="4"><span class="n">4 · Recommendation</span><b>A message to approve</b></li>
-    </ol>
+    <div class="sb ev-res">
+      <div class="ev-table">
+        <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>What counts</span><span>Result</span></div>
+        <div class="ev-row rise" style="--d:3"><b>5 schedule changes</b><span>Right people told, nobody else</span><span class="res"><i></i>5 / 5</span></div>
+        <div class="ev-row rise" style="--d:4"><b>3 guest clashes</b><span>Each one flagged</span><span class="res"><i></i>3 / 3</span></div>
+        <div class="ev-row rise" style="--d:5"><b>20 QR scans</b><span>Allow or deny is correct</span><span class="res warn"><i></i>Yet to test</span></div>
+        <div class="ev-row rise" style="--d:6"><b>10 questions</b><span>From the documents, or &ldquo;I don&rsquo;t know&rdquo;</span><span class="res"><i></i>10 / 10</span></div>
+      </div>
+    </div>
     <div class="ev-live" id="evl" data-lve-skip>
       <div class="tab"><div class="ipad"><div class="bezel"><div class="screen">
         <div class="pane" data-pane="db"><div class="dev-view"><iframe data-lazy="https://docs.google.com/spreadsheets/d/1qekystTtClgFB4MgvJJG1ttxS2mPfq0R3PkhHnPERzo/edit?rm=minimal" data-w="1280" title="The Sundance 2027 database"></iframe></div></div>
         <div class="pane" data-pane="app"><div class="dev-view"><iframe name="usher-space-eval" data-lazy="/app#today" data-w="1194" title="Usher, signed in to the Sundance festival linked to the sheet, on the Overview"></iframe></div></div>
       </div></div></div></div>
-    </div>
-  </section>
-
-  <!-- 13 · How we test · Oas: the proposal's tests and pass marks -->
-  <section class="slide s-eval s-tests" data-title="Scoreboard">
-    <p class="kicker rise">Answer key first, then we ran Usher</p>
-    <h2 class="rise" style="--d:1">The scoreboard</h2>
-    <div class="sb">
-      <div class="ev-table">
-        <div class="ev-row ev-th rise" style="--d:2"><span>Test</span><span>What counts</span><span>Result</span></div>
-        <div class="ev-row rise" style="--d:3"><b>5 schedule changes</b><span>Right people told, nobody else</span><span class="res"><i></i>5 / 5</span></div>
-        <div class="ev-row rise" style="--d:4"><b>3 guest clashes</b><span>Each one flagged</span><span class="res"><i></i>3 / 3</span></div>
-        <div class="ev-row rise" style="--d:5"><b>20 QR scans</b><span>Allow or deny is correct</span><span class="res"><i></i>20 / 20</span></div>
-        <div class="ev-row rise" style="--d:6"><b>10 questions</b><span>From the documents, or &ldquo;I don&rsquo;t know&rdquo;</span><span class="res"><i></i>10 / 10</span></div>
-        <div class="ev-row rise" style="--d:7"><b>50 random festivals</b><span>150 planted problems found, no false alarms</span><span class="res"><i></i>150 / 150</span></div>
-        <div class="ev-row hl rise" style="--d:8"><b>8 live edits to the Sundance sheet</b><span>All 8 problems found. 37 people told, 0 wrong.</span><span class="res warn"><i></i>7 / 8</span></div>
-      </div>
     </div>
   </section>
 
@@ -961,14 +948,14 @@
         <ul><li>Product workflow and user flow</li><li>Agent architecture</li><li>UX and frontend design</li><li>Branding and the presentation deck</li><li>User interviews</li></ul>
       </div>
       <div class="mate rise" style="--d:3">
-        <div class="av"><span>O</span><img src="/deck/team/oas.jpg" alt="Oas" onerror="this.remove()" /></div>
+        <div class="av"><span>O</span><img src="/deck/team/oas-2.jpg" alt="Oas" onerror="this.remove()" /></div>
         <b>Oas</b><em>Workflow, backend and evaluation</em>
         <ul><li>Product workflow and backend</li><li>Parts of the UI/UX design</li><li>Evaluation and data collection</li><li>Branding and user interviews</li><li>Facilitating teamwork</li></ul>
       </div>
       <div class="mate rise" style="--d:4">
         <div class="av"><span>D</span><img src="/deck/team/david.jpg" alt="David" onerror="this.remove()" /></div>
-        <b>David</b><em>Industry and story</em>
-        <ul><li>Industry insights and research</li><li>Demo video and storytelling</li><li>Introductions to interviewees from his industry network</li></ul>
+        <b>David</b><em>Product concept and story</em>
+        <ul><li>Pitched the original festival-operations idea</li><li>Product direction, scenario crafting</li><li>Industry research and introductions</li><li>Story, script and newsreel</li></ul>
       </div>
       <div class="mate rise" style="--d:5">
         <div class="av"><span>H</span><img src="/deck/team/henry.jpg" alt="Henry" onerror="this.remove()" /></div>
@@ -983,6 +970,7 @@
     <div class="in">
       <div class="word rise">Thank you</div>
       <div class="who rise" style="--d:2">David · Sienna · Oas · Henry</div>
+      <div class="qrs rise" style="--d:3"><a class="qr" href="https://www.linkedin.com/in/davidflorin/" target="_blank" rel="noopener"><img src="/deck/team/qr-david.png" alt="David on LinkedIn" /><span>David</span></a><a class="qr" href="https://www.linkedin.com/in/sienna-chen-286aaa29b/" target="_blank" rel="noopener"><img src="/deck/team/qr-sienna.png" alt="Sienna on LinkedIn" /><span>Sienna</span></a><a class="qr" href="https://www.linkedin.com/in/oas-rajvanshi-028190179/" target="_blank" rel="noopener"><img src="/deck/team/qr-oas.png" alt="Oas on LinkedIn" /><span>Oas</span></a></div>
     </div>
   </section>
 

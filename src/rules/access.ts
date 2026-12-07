@@ -36,7 +36,7 @@ export const PASS_LABELS: Record<PassType, string> = {
   festival_staff: 'Festival staff badge',
 };
 
-export const LATE_ENTRY_MIN = 15;
+export const LATE_ENTRY_MIN = 0;
 export const TICKET_HOLD_MIN = 10;
 
 // --- QR codes: one per person, covering their pass and every extra ticket.
@@ -99,7 +99,7 @@ export function checkScan(f: Festival, qr: string, eventId: string, at: string):
     return deny('Already checked in to this event.');
   }
   if (event.kind === 'screening' && toMinutes(at) > toMinutes(addMinutes(event.start, LATE_ENTRY_MIN))) {
-    return deny(`Doors closed ${LATE_ENTRY_MIN} minutes after start.`);
+    return deny(`The film has started. No entry after start.`);
   }
 
   const hasTicket = ticketCovers(f, personId, event);
