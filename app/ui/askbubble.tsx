@@ -9,7 +9,7 @@
 //   (with the model when it is connected), with the source named, or "I don't know".
 // Approvals and Log stay the full record.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AgentStore } from './useAgent';
 import { citeLabel, type Answer } from '../../src/agent/answer';
 import type { QueueItem } from '../../src/agent/approvals';
@@ -58,8 +58,17 @@ const speechCtor = (): (new () => Rec) | null => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
 
-export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?: string; go?: (page: 'approvals') => void }) {
-  const [open, setOpen] = useState(false);
+/** Inside another window (Overview's mascot chat): no button of its own; `lead` (Usher's own
+ *  messages, the problems) comes first, then the conversation and the box to type in. */
+export interface ChatEmbed { open: boolean; lead?: ReactNode; onAttention?: () => void; onClose?: () => void; epoch?: unknown }
+
+export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore; user?: string; go?: (page: 'approvals') => void; embed?: ChatEmbed }) {
+  const [openState, setOpenState] = useState(false);
+  const open = embed ? embed.open : openState;
+  const setOpen = (v: boolean | ((o: boolean) => boolean)) => {
+    const next = typeof v === 'function' ? v(open) : v;
+    if (embed) { if (next) embed.onAttention?.(); else embed.onClose?.(); } else setOpenState(next);
+  };
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   const [chat, setChat] = useState<Turn[]>([]);
@@ -80,7 +89,16 @@ export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?:
   const a = s.agent;
   const canSpeak = typeof window !== 'undefined' && !!speechCtor();
 
-  useEffect(() => { if (open) { setUnread(false); if (!listening) input.current?.focus(); end.current?.scrollIntoView({ block: 'end' }); } }, [open, chat, busy, listening]);
+  useEffect(() => {
+    if (!open) return;
+    setUnread(false);
+    if (embed) { const b = end.current?.parentElement; if (b && chat.length) b.scrollTop = b.scrollHeight; return; }
+    if (!listening) input.current?.focus();
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [open, chat, busy, listening]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Embedded: a fresh start (the problems brought on again) clears the old conversation.
+  const epoch = useRef(embed?.epoch);
+  useEffect(() => { if (embed && embed.epoch !== epoch.current) { epoch.current = embed.epoch; if (embed.epoch) setChat([]); } }, [embed?.epoch]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', esc);
@@ -292,6 +310,68 @@ export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?:
   const LABEL: Record<Choice, string> = { yes: 'Yes, send', later: 'Not now' };
   const live = (it: Item) => itemsFor(it.ids).some(x => x.status === 'pending') || a.flags.some(f => it.flagIds.includes(f.id));
 
+  const body = (
+    <div className="askb-body">
+      {embed?.lead}
+      {chat.length === 0 && (
+        <div className="askb-empty">
+          {!embed && <p>I watch the sheet and tell you when something needs you. Ask me anything about the festival.</p>}
+          <div className="askb-ideas">{IDEAS.map(t => <button key={t} className="small" onClick={() => ask(t)}>{t}</button>)}</div>
+        </div>
+      )}
+      {chat.map((m, i) => m.kind === 'q' ? <p key={i} className="askb-q">{m.text}</p>
+        : m.kind === 'a' ? (
+          <div key={i} className={`askb-a${m.a.known ? '' : ' idk'}`}>
+            {m.a.text}
+            {m.a.known && <small>Source: {[...new Set(m.a.citations.map(c => citeLabel(a.f, c)))].join(' · ')}</small>}
+          </div>
+        ) : m.kind === 'list' ? (
+          <div key={i} className="askb-a askb-list">
+            <b className="askb-list-h">Needs attention ({m.items.length})</b>
+            {m.items.map(it => {
+              const on = live(it);
+              return (
+                <button key={it.key} className={`askb-item${on ? '' : ' done'}`} disabled={!on} onClick={() => openItem(it)}>
+                  <span className="ic"><Icon name={on ? 'alert' : 'check'} size={15} /></span>
+                  <span className="t"><b>{it.label}</b><small>{on ? it.sub : 'Done'}</small></span>
+                </button>
+              );
+            })}
+            {m.back?.map((l, k) => <p key={k} className="askb-back">{l}</p>)}
+            {m.items.length > 1 && <small>Tap one to start.</small>}
+          </div>
+        ) : (
+          <div key={i} className="askb-a askb-usher">
+            {m.head && <p><b>{m.head}</b></p>}
+            {m.lines?.map((l, k) => <p key={k}>{l}</p>)}
+            {m.quote && <blockquote><small>What {m.quote.who} gets</small><b>{m.quote.subject}</b>{m.quote.body}</blockquote>}
+            <p><b>{m.text}</b></p>
+            {!m.done && !!m.choices?.length && (
+              <div className="askb-choices">
+                {m.choices.map(c => <button key={c} className={`small${c === 'yes' ? ' human-btn' : ''}`} onClick={() => choose(i, m, c)}>{c === 'yes' ? m.yes ?? LABEL.yes : LABEL[c]}</button>)}
+                {go && <button className="small ghost" onClick={() => { setOpen(false); go('approvals'); }}>Open Approvals</button>}
+              </div>
+            )}
+          </div>
+        ))}
+      {busy && <div className="askb-a askb-typing"><i /><i /><i /></div>}
+      <div ref={end} />
+    </div>
+  );
+  const form = (
+    <form className="askb-in" onSubmit={e => { e.preventDefault(); void ask(); }}>
+      <input ref={input} aria-label="Message Usher" placeholder={listening ? 'Listening… let go to send' : 'Ask Usher…'} value={q} onChange={e => setQ(e.target.value)} />
+      {canSpeak && (
+        <button type="button" className={`icon-only askb-mic${listening ? ' on' : ''}`} aria-label="Hold to speak" title="Hold to speak"
+          onPointerDown={e => { e.preventDefault(); startTalk(); }} onPointerUp={stopTalk} onPointerLeave={() => listening && stopTalk()}>
+          <Icon name="mic" size={16} />
+        </button>
+      )}
+      <button className="primary icon-only" disabled={busy || !q.trim()} aria-label="Send"><Icon name="send" size={16} /></button>
+    </form>
+  );
+  if (embed) return <div className="askb-embed">{body}{form}</div>;
+
   return (
     <div className={`askb${open ? ' open' : ''}`}>
       {open && (
@@ -303,61 +383,8 @@ export function AskBubble({ s, user = 'Organizer', go }: { s: AgentStore; user?:
             </span>
             <button className="ghost small icon-only" aria-label="Close" onClick={() => setOpen(false)}><Icon name="x" size={16} /></button>
           </header>
-          <div className="askb-body">
-            {chat.length === 0 && (
-              <div className="askb-empty">
-                <p>I watch the sheet and tell you when something needs you. Ask me anything about the festival.</p>
-                <div className="askb-ideas">{IDEAS.map(t => <button key={t} className="small" onClick={() => ask(t)}>{t}</button>)}</div>
-              </div>
-            )}
-            {chat.map((m, i) => m.kind === 'q' ? <p key={i} className="askb-q">{m.text}</p>
-              : m.kind === 'a' ? (
-                <div key={i} className={`askb-a${m.a.known ? '' : ' idk'}`}>
-                  {m.a.text}
-                  {m.a.known && <small>Source: {[...new Set(m.a.citations.map(c => citeLabel(a.f, c)))].join(' · ')}</small>}
-                </div>
-              ) : m.kind === 'list' ? (
-                <div key={i} className="askb-a askb-list">
-                  <b className="askb-list-h">Needs attention ({m.items.length})</b>
-                  {m.items.map(it => {
-                    const on = live(it);
-                    return (
-                      <button key={it.key} className={`askb-item${on ? '' : ' done'}`} disabled={!on} onClick={() => openItem(it)}>
-                        <span className="ic"><Icon name={on ? 'alert' : 'check'} size={15} /></span>
-                        <span className="t"><b>{it.label}</b><small>{on ? it.sub : 'Done'}</small></span>
-                      </button>
-                    );
-                  })}
-                  {m.back?.map((l, k) => <p key={k} className="askb-back">{l}</p>)}
-                  {m.items.length > 1 && <small>Tap one to start.</small>}
-                </div>
-              ) : (
-                <div key={i} className="askb-a askb-usher">
-                  {m.head && <p><b>{m.head}</b></p>}
-                  {m.lines?.map((l, k) => <p key={k}>{l}</p>)}
-                  {m.quote && <blockquote><small>What {m.quote.who} gets</small><b>{m.quote.subject}</b>{m.quote.body}</blockquote>}
-                  <p><b>{m.text}</b></p>
-                  {!m.done && !!m.choices?.length && (
-                    <div className="askb-choices">
-                      {m.choices.map(c => <button key={c} className={`small${c === 'yes' ? ' human-btn' : ''}`} onClick={() => choose(i, m, c)}>{c === 'yes' ? m.yes ?? LABEL.yes : LABEL[c]}</button>)}
-                      {go && <button className="small ghost" onClick={() => { setOpen(false); go('approvals'); }}>Open Approvals</button>}
-                    </div>
-                  )}
-                </div>
-              ))}
-            {busy && <div className="askb-a askb-typing"><i /><i /><i /></div>}
-            <div ref={end} />
-          </div>
-          <form className="askb-in" onSubmit={e => { e.preventDefault(); void ask(); }}>
-            <input ref={input} aria-label="Message Usher" placeholder={listening ? 'Listening… let go to send' : 'Ask Usher…'} value={q} onChange={e => setQ(e.target.value)} />
-            {canSpeak && (
-              <button type="button" className={`icon-only askb-mic${listening ? ' on' : ''}`} aria-label="Hold to speak" title="Hold to speak"
-                onPointerDown={e => { e.preventDefault(); startTalk(); }} onPointerUp={stopTalk} onPointerLeave={() => listening && stopTalk()}>
-                <Icon name="mic" size={16} />
-              </button>
-            )}
-            <button className="primary icon-only" disabled={busy || !q.trim()} aria-label="Send"><Icon name="send" size={16} /></button>
-          </form>
+          {body}
+          {form}
         </section>
       )}
       <button className={`askb-fab${unread && !open ? ' unread' : ''}`} aria-label={open ? 'Close Usher' : 'Open Usher'} aria-expanded={open} onClick={() => setOpen(o => !o)}>

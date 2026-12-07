@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isDeckFestival, readSetup, useAgent, writeSetup, writeWho } from '../ui/useAgent';
 import { clearFestivalLocal } from '../ui/localkeys';
-import { AskBubble } from '../ui/askbubble';
 import { Approvals, Ask, Briefs, Data, Feeds, Log, Overview, Scan } from '../ui/panels';
 import { DemoShell, backToOrganizer, demoPerson, useDemo, type Demo } from '../ui/demo';
 import { Icon } from '../ui/icons';
@@ -284,7 +283,6 @@ function AppInner({ demo }: { demo: Demo | null }) {
         </main>
       </div>
 
-      <AskBubble s={s} user={user} go={() => setPage('approvals')} />
 
       <nav className="bottom-nav" aria-label="Main">
         {BOTTOM.map(id => {

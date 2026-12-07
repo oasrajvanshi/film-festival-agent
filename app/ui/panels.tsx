@@ -20,6 +20,7 @@ import { evalRandomFestivals } from '../../src/eval/fuzz';
 import type { Recommendation } from '../../src/agent/recommend';
 import { Icon } from './icons';
 import { Mascot } from './mascot';
+import { AskBubble } from './askbubble';
 import { buildBrief } from '../../src/agent/briefs';
 import { PhotoBand } from './photos';
 
@@ -96,19 +97,11 @@ export function Overview({ s, user, go }: P) {
   const [alerts] = useAlerts();
   // The decision widget: open whenever a new problem comes in, folded when the organizer folds it.
   const openCount = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && f.dates[x.day]).length : 0;
-  const [dockOpen, setDockOpen] = useState(true);
-  // Two versions of the widget: "wide" (the page makes room for it) and "narrow" (it fits inside the sidebar).
-  // ?dock=narrow or ?dock=wide picks one and this device remembers it.
-  const [dockKind, setDockKind] = useState<'wide' | 'narrow'>('wide');
-  useEffect(() => {
-    try {
-      const q = new URLSearchParams(location.search).get('dock');
-      if (q === 'narrow' || q === 'wide') localStorage.setItem('usher-dock', q);
-      setDockKind(localStorage.getItem('usher-dock') === 'narrow' ? 'narrow' : 'wide');
-    } catch { /* private mode */ }
-  }, []);
+  const live = openCount > 0;
+  // The chat opens by itself whenever a new problem comes in; the organizer can close it.
+  const [chatOpen, setChatOpen] = useState(false);
   const lastCount = useRef(0);
-  useEffect(() => { if (openCount > lastCount.current) setDockOpen(true); lastCount.current = openCount; }, [openCount]);
+  useEffect(() => { if (openCount > lastCount.current) setChatOpen(true); lastCount.current = openCount; }, [openCount]);
   // On a laptop the day picker sits in the header beside the page title; on a phone it stays in the page.
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -138,25 +131,39 @@ export function Overview({ s, user, go }: P) {
       {hasDemoProblems(s) && <ProblemTrigger s={s} />}
       <SheetLive s={s} />
       <KeyNumbers s={s} day={calDay} go={go} />
-      {/* Nothing needs a decision: Usher sits in its armchair with a coffee, bottom left. */}
-      {openCount === 0 && a.flags.length === 0 && !a.queue.some(x => x.status === 'pending') && (
-        <div className="ov-calm" aria-label="All calm">
-          <span className="ov-calm-bubble">All calm. Coffee time.</span>
-          <Mascot pose="relax" />
-        </div>
-      )}
-      {/* What needs a decision floats in a widget at the bottom left, over the calendar; it folds away to a pill. */}
-      <aside className={`ov-dock ${dockKind}${openCount ? ' has-open' : ''}${dockOpen ? '' : ' folded'}`} aria-label="Needs you">
-        {openCount > 0 && (
-          <button className="ov-dock-toggle" aria-expanded={dockOpen} onClick={() => setDockOpen(!dockOpen)} title={dockOpen ? 'Fold away' : 'Open'}>
-            {dockOpen ? <Icon name="chev-down" size={16} /> : <><span className="ov-dock-pill">Needs you <b>{openCount}</b></span><Icon name="chev-up" size={16} /></>}
-          </button>
-        )}
-        <div className="ov-dock-body">
-          <WeatherAlerts s={s} user={user}
-            onOpen={d => { setCalDay(d); setShowOriginal(false); }}
-            onPreview={setPreview} onApplied={keepOriginal} />
-        </div>
+      {/* Usher lives in the bottom-left corner: the mascot (in its armchair when all is calm) opens a chat.
+          Problems arrive as Usher's own messages in that chat; questions and answers follow them. */}
+      <aside className={`ov-chat${chatOpen ? ' open' : ''}${live ? ' live' : ''}`} aria-label="Usher" data-lve-skip>
+        <section className="ov-chat-panel" role="dialog" aria-label="Chat with Usher" aria-hidden={!chatOpen}>
+          <header className="ov-chat-head">
+            <Mascot pose={live ? 'headsup' : 'relax'} className="ov-chat-av" />
+            <b>Usher</b>
+            <span className="askb-mode"><i className={`model-dot ${s.useModel && s.llmInfo.available ? 'on' : ''}`} />{live ? 'Needs you' : 'All calm'}</span>
+            <button className="ghost small icon-only" aria-label="Close chat" onClick={() => setChatOpen(false)}><Icon name="chev-down" size={16} /></button>
+          </header>
+          <AskBubble s={s} user={user} go={go} embed={{
+            open: chatOpen, epoch: live, onAttention: () => setChatOpen(true), onClose: () => setChatOpen(false),
+            lead: (
+              <>
+                <div className="askb-a ov-chat-hello">
+                  {live ? <><b>Heads-up!</b> {openCount === 1 ? 'Something needs you.' : `${openCount} things need you.`} Pick one and I&apos;ll show you what I&apos;d do.</>
+                    : <><b>All calm. Coffee time.</b> I&apos;m watching the sheet and I&apos;ll tell you here when something needs you. Ask me anything about the festival.</>}
+                </div>
+                <div className={`ov-dock${openCount ? ' has-open' : ''}`}>
+                  <div className="ov-dock-body">
+                    <WeatherAlerts s={s} user={user}
+                      onOpen={d => { setCalDay(d); setShowOriginal(false); }}
+                      onPreview={setPreview} onApplied={keepOriginal} />
+                  </div>
+                </div>
+              </>
+            ),
+          }} />
+        </section>
+        <button className="ov-chat-launch" aria-expanded={chatOpen} aria-label={chatOpen ? 'Close chat with Usher' : 'Chat with Usher'} onClick={() => setChatOpen(!chatOpen)}>
+          <span className="ov-calm-bubble">{live ? (openCount === 1 ? '1 thing needs you' : `${openCount} things need you`) : 'All calm. Coffee time.'}</span>
+          <Mascot pose={live ? 'headsup' : 'relax'} />
+        </button>
       </aside>
         {(() => {
           const top = (
