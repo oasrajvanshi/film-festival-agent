@@ -468,7 +468,7 @@
   .view { position: fixed; inset: 0; overflow: hidden; }
 
   /* ===== Live demo: one shared set of devices over both live slides =====
-     .solo: Michelle beside a MacBook. .duo: the MacBook has become an iPad on the left, Russell's phone beside it.
+     .solo: Michelle beside a large iPad. .duo: the iPad, smaller, on the left with Russell's phone beside it.
      The manager app is one page in one frame, so nothing reloads and every change carries over. */
   .live { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
   .live.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s cubic-bezier(.2, .8, .2, 1) .15s; }
@@ -481,7 +481,7 @@
   .live.duo .mich { left: 146px; bottom: 64px; } .live.duo .mich img { height: 290px; } .live.duo .mich .label { font-size: 17px; }
   .live .russ { left: 1428px; bottom: 65px; } .live .russ img { height: 290px; }
   .live.solo .russ { left: 1760px; opacity: 0; }
-  /* the device: a MacBook lid that becomes an iPad */
+  /* the device: one iPad, large on slide 1 and smaller on slide 2 */
   .live .dev { position: absolute; margin: 0; left: 217px; top: 193px; width: 800px; transition: left var(--t) var(--e), top var(--t) var(--e), width var(--t) var(--e), border-radius var(--t) var(--e), padding var(--t) var(--e); }
   .live .dev .bezel { transition: padding var(--t) var(--e), border-radius var(--t) var(--e); }
   .live .dev .screen { aspect-ratio: auto; height: 527px; transition: height var(--t) var(--e), border-radius var(--t) var(--e); }
@@ -494,13 +494,11 @@
   .live .dev .kb .base { position: relative; width: 100%; height: 22px; margin-top: -1px; clip-path: polygon(3.5% 0, 96.5% 0, 100% 55%, 99.4% 100%, .6% 100%, 0 55%); background: linear-gradient(180deg, #f1f2f4 0%, #c9cbd0 38%, #9fa1a7 62%, #6e7076 100%); }
   .live .dev .kb .lip { position: absolute; left: 50%; top: 0; width: 170px; height: 8px; transform: translateX(-50%); border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #7f8187, #b9bbc0); }
   .live.duo .dev .kb { opacity: 0; transform: scaleX(.86) scaleY(0); }
-  .live.solo .dev { left: 545px; top: 210px; width: 900px; border-radius: 24px 24px 8px 8px; }
-  .live.solo .dev .bezel { padding: 16px 15px 22px; border-radius: 20px 20px 5px 5px; }
-  .live.solo .dev .screen { height: 537px; border-radius: 8px 8px 2px 2px; }
-  .live.solo .dev .screen .dev-view { top: 0; }
-  .live.solo .dev .sbar, .live.solo .dev::before, .live.solo .dev::after, .live.solo .dev .bezel::before { opacity: 0; }
-  .live.solo .dev .notch { opacity: 1; }
-  /* the phone comes in from the right once the MacBook has started to move */
+  /* slide 1: the same iPad, large, beside Michelle; it shrinks and slides left as Russell's phone comes in */
+  .live.solo .dev { left: 502px; top: 182px; width: 900px; }
+  .live.solo .dev .screen { height: 597px; }
+  .live .dev .notch, .live .dev .kb { display: none; }
+  /* the phone comes in from the right once the iPad has started to move */
   /* zoom scales left/top too: these land at 1079, 187 */
   .live .phone { position: absolute; left: 1226px; top: 212.5px; zoom: .88; transition: transform var(--t) var(--e) .3s, opacity .7s var(--e) .3s; }
   .live.solo .phone { transform: translateX(560px); opacity: 0; transition-delay: 0s; }
@@ -772,7 +770,7 @@
   </section>
 
   <!-- Live demo devices, shared by both live-demo slides: one manager app (the same page on both), so every change carries over.
-       Slide 1: a MacBook. After Approve, it turns into an iPad, slides left, and Russell's phone comes in. -->
+       Slide 1: a large iPad. After Approve, it shrinks and slides left, and Russell's phone comes in. -->
   <div class="live solo" id="live" data-lve-skip>
     <div class="who-fig mich"><img src="/deck/michelle.png" alt="Michelle, the festival manager" /><span class="label"><b>Michelle</b> · festival manager</span></div>
     <div class="ipad dev"><div class="bezel"><span class="notch" aria-hidden="true"></span><div class="screen"><div class="sbar" aria-hidden="true"><span>9:41 &nbsp;Sat Jan 23</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.3l1.1 1.1a8 8 0 0 1 5.7-2.2zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zm0 3.2c.5 0 .9.2 1.2.5L7.5 10.3 6.3 9.1c.3-.3.7-.5 1.2-.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div><div class="dev-view"><iframe name="usher-space-show" data-src="/app?demoframe=1&amp;as=organizer#today" data-w="1194" title="Usher for the festival manager"></iframe></div></div></div><div class="kb" aria-hidden="true"><div class="hinge"></div><div class="base"><span class="lip"></span></div></div></div>
@@ -832,7 +830,7 @@
   addEventListener('resize', scaleFrames);
 
   // Live demo: the devices are one shared layer over both live slides (see .live). Moving between the two
-  // turns the MacBook into an iPad and brings in Russell's phone; arriving from any other slide just fades it in.
+  // shrinks the iPad to the left and brings in Russell's phone; arriving from any other slide just fades it in.
   const live = document.getElementById('live');
   const liveSlides = slides.filter(s => s.classList.contains('s-live'));
   const liveFrames = [...live.querySelectorAll('iframe[data-src]')];
@@ -848,7 +846,7 @@
     void live.offsetWidth; live.classList.remove('snap');
     const t0 = performance.now(); const loop = () => { scaleFrames(); if (performance.now() - t0 < 1700) requestAnimationFrame(loop); }; loop();
   };
-  // Once Michelle presses Approve on the MacBook, the deck moves on by itself while Usher keeps working.
+  // Once Michelle presses Approve on the iPad, the deck moves on by itself while Usher keeps working.
   let approveTimer = null;
   const hookApprove = () => { try {
     const d = liveFrames[0].contentDocument; if (!d || d.__deckApprove) return; d.__deckApprove = true;
