@@ -1163,6 +1163,7 @@
     if (!stepKey({ key: 'ArrowRight' })) show(cur + 1);
   }));
   const onKey = e => {
+    if (window.__bkOpen) return; // the backup recording is open: its own keys
     const t = e.target;
     if (t && t.closest && t.closest('[contenteditable="true"], input, textarea, select')) return;
     if (animKey(e) || stepKey(e)) { e.preventDefault(); return; }
@@ -1211,6 +1212,7 @@
   show((Number(location.hash.slice(1)) || 1) - 1);
   addEventListener('hashchange', () => { const n = Number(location.hash.slice(1)); if (n && n - 1 !== cur) show(n - 1); });
 </script>
+<script src="/deck/backup/backup.js" defer></script>
 <script src="/deck/live-editor.js" defer></script>
 </body>
 </html>

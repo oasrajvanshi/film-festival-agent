@@ -98,6 +98,8 @@ export function Overview({ s, user, go }: P) {
   // The decision widget: open whenever a new problem comes in, folded when the organizer folds it.
   const openCount = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && f.dates[x.day]).length : 0;
   const live = openCount > 0;
+  // Changes from the sheet waiting for the organizer's OK (people to tell): Usher needs them too.
+  const waiting = s.agent.queue.some(x => x.status === 'pending');
   // The problems that came in on their own (not ones the organizer reported): Usher's first message offers their fixes.
   const first = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && x.kind !== 'guest' && f.dates[x.day]) : [];
   // The chat opens by itself whenever a new problem comes in; the organizer can close it.
@@ -137,12 +139,12 @@ export function Overview({ s, user, go }: P) {
       <KeyNumbers s={s} day={calDay} go={go} />
       {/* Usher lives in the bottom-left corner: the mascot (in its armchair when all is calm) opens a chat.
           Problems arrive as Usher's own messages in that chat; questions and answers follow them. */}
-      <aside className={`ov-chat${chatOpen ? ' open' : ''}${live ? ' live' : ''}`} aria-label="Usher" data-lve-skip>
+      <aside className={`ov-chat${chatOpen ? ' open' : ''}${live || waiting ? ' live' : ''}`} aria-label="Usher" data-lve-skip>
         <section className="ov-chat-panel" role="dialog" aria-label="Chat with Usher" aria-hidden={!chatOpen}>
           <header className="ov-chat-head">
-            <Mascot pose={live ? 'headsup' : 'relax'} className="ov-chat-av" />
+            <Mascot pose={live || waiting ? 'headsup' : 'relax'} className="ov-chat-av" />
             <b>Usher</b>
-            <span className="askb-mode"><i className={`model-dot ${s.useModel && s.llmInfo.available ? 'on' : ''}`} />{live ? 'Needs you' : 'All calm'}</span>
+            <span className="askb-mode"><i className={`model-dot ${s.useModel && s.llmInfo.available ? 'on' : ''}`} />{live || waiting ? 'Needs you' : 'All calm'}</span>
             <button className="ghost small icon-only" aria-label="Close chat" onClick={() => setChatOpen(false)}><Icon name="chev-down" size={16} /></button>
           </header>
           {/* The problems stay pinned at the top of the chat, in the order they came in. */}
@@ -169,6 +171,7 @@ export function Overview({ s, user, go }: P) {
                         ))}
                       </div>
                     )}</>
+                    : waiting ? <><b>Heads-up!</b> Something changed in your sheet. Here&apos;s what needs you.</>
                     : <><b>All calm. Coffee time.</b> I&apos;m watching the sheet and I&apos;ll tell you here when something needs you. Ask me anything about the festival.</>}
                 </div>
               </>
@@ -177,8 +180,8 @@ export function Overview({ s, user, go }: P) {
           }} />
         </section>
         <button className="ov-chat-launch" aria-expanded={chatOpen} aria-label={chatOpen ? 'Close chat with Usher' : 'Chat with Usher'} onClick={() => setChatOpen(!chatOpen)}>
-          <span className="ov-calm-bubble">{live ? (openCount === 1 ? '1 thing needs you' : `${openCount} things need you`) : 'All calm. Coffee time.'}</span>
-          <Mascot pose={live ? 'headsup' : 'relax'} />
+          <span className="ov-calm-bubble">{live ? (openCount === 1 ? '1 thing needs you' : `${openCount} things need you`) : waiting ? 'Something changed' : 'All calm. Coffee time.'}</span>
+          <Mascot pose={live || waiting ? 'headsup' : 'relax'} />
         </button>
         {/* Tell Usher what happened: a mic to the right of the mascot (or of the open chat). */}
         <VoiceButton />

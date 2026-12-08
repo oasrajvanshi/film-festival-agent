@@ -126,13 +126,16 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
   // ---- Usher speaks first. One "Needs attention" card that updates in place: it moves to the
   // bottom and opens only when something new needs the organizer. Syncs that change nothing
   // (or only re-save the same messages) post nothing.
+  const fresh = useRef(false);
   useEffect(() => {
     if (s.mode === 'loading') return;
     const pending = a.queue.filter(x => x.status === 'pending' && PEOPLE_FACING.has(x.action.kind));
     const cur = buildItems(pending, a.flags);
     const keys = cur.map(sigOf);
     const events = cur.map(i => i.eventId).filter(Boolean) as string[];
-    const seen = readSeen(s.fid);
+    // The mascot chat starts fresh on a refresh, so what still waits is listed again once.
+    const seen = embed && !fresh.current ? null : readSeen(s.fid);
+    fresh.current = true;
     writeSeen(s.fid, { keys, events });
     const added = seen ? keys.filter(k => !seen.keys.includes(k)) : [];
     // Changes that went away because the sheet went back to what people were told.
