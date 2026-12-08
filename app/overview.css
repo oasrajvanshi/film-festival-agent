@@ -489,3 +489,6 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 .ov-chat .askb-in input { background: var(--panel); }
 .ov-chat .askb-a, .ov-chat .askb-a.ov-chat-rec { background: var(--panel); }
 @media (max-width: 760px) { .ov-chat.open .voice-btn { display: none; } .ov-chat .voice-btn, .shell.light .ov-chat .voice-btn { width: 44px; height: 44px; } }
+/* With the chat closed the mic sits right beside the mascot (not out past its speech bubble). */
+.ov-chat:not(.open) .voice-btn, .shell.light .ov-chat:not(.open) .voice-btn { left: 128px; bottom: 16px; }
+@media (max-width: 760px) { .ov-chat:not(.open) .voice-btn, .shell.light .ov-chat:not(.open) .voice-btn { left: 84px; bottom: 4px; } }
