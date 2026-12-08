@@ -1246,13 +1246,17 @@ try {
   if (sunPop) sunPop.addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.mac') || e.target.closest('.pop-x')) sunShow(false); });
   // The venue map is another site: as it loads it can take the keyboard, and then a clicker or the arrow
   // keys stop moving the deck. Take the keyboard back at once, unless the presenter is using the open map.
-  let overMap = false;
-  document.querySelectorAll('#sunmap iframe').forEach(f => { f.addEventListener('mouseenter', () => { overMap = true; }); f.addEventListener('mouseleave', () => { overMap = false; }); });
+  // A frame the presenter clicked into (the database sheet, the open map) keeps the keyboard, so they can type
+  // in it, until they click back on the slide or change slide.
+  let hover = null, held = null;
+  document.querySelectorAll('iframe').forEach(f => { f.addEventListener('mouseenter', () => { hover = f; }); f.addEventListener('mouseleave', () => { if (hover === f) hover = null; }); });
+  addEventListener('pointerdown', () => { held = null; }, true);
   const keepKeys = () => {
     const a = document.activeElement;
-    if (!a || a.tagName !== 'IFRAME') return;
+    if (!a || a.tagName !== 'IFRAME') { held = null; return; }
     let same = false; try { same = !!a.contentDocument; } catch {}
-    if (same || (sunPop && sunPop.classList.contains('on') && overMap)) return;
+    if (same || a === held) return;
+    if (a === hover && !a.closest('.slide:not(.on)')) { held = a; return; }
     a.blur(); window.focus();
   };
   addEventListener('blur', () => setTimeout(keepKeys, 0));
