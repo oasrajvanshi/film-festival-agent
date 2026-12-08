@@ -314,7 +314,7 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     } finally { setBusy(false); }
   };
 
-  // ---- Hold the mic to speak; let go to send. (The Voice button: tap, speak, and it sends when you stop.)
+  // ---- Hold the mic (or tap it) to speak; what you said waits in the box until you press send.
   const askRef = useRef(ask); askRef.current = ask;
   const startTalk = (tap = false) => {
     const C = speechCtor();
@@ -324,7 +324,8 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     r.lang = 'en-US'; r.interimResults = true; r.continuous = !tap;
     heard.current = '';
     r.onresult = e => { heard.current = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); setQ(heard.current); };
-    r.onend = () => { setListening(false); rec.current = null; if (heard.current) void askRef.current(heard.current); };
+    // What was heard stays in the box: the person reads it, fixes it if needed, and presses send.
+    r.onend = () => { setListening(false); rec.current = null; if (heard.current) { setQ(heard.current); requestAnimationFrame(() => input.current?.focus()); } };
     r.onerror = e => {
       setListening(false); rec.current = null;
       if (e?.error === 'not-allowed' || e?.error === 'service-not-allowed') setChat(c => [...c, { kind: 'usher', text: '', lines: ["I can't use the microphone here. Allow it in the browser, or type it instead."] }]);
@@ -407,9 +408,9 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
       <input ref={input} aria-label="Message Usher" placeholder={listening ? 'Listening…' : 'Ask Usher, or tell me what happened…'} value={q} onChange={e => setQ(e.target.value)} />
       {canSpeak && (
         embed ? (
-          // In the mascot chat: tap to talk, tap again (or just stop talking) to send, like the mic beside the mascot.
+          // In the mascot chat: tap to talk, tap again (or just stop talking) to stop; then press send.
           <button type="button" className={`icon-only askb-mic${listening ? ' on' : ''}`} aria-pressed={listening}
-            aria-label={listening ? 'Listening… tap to send' : 'Tell Usher what happened'} title={listening ? 'Listening… tap to send' : 'Tell Usher what happened'}
+            aria-label={listening ? 'Listening… tap to stop' : 'Tell Usher what happened'} title={listening ? 'Listening… tap to stop' : 'Tell Usher what happened'}
             onClick={() => (listening ? stopTalk() : startTalk(true))}>
             <Icon name="mic" size={16} />
           </button>

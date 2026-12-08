@@ -195,8 +195,8 @@ export function VoiceButton() {
     return () => window.removeEventListener(VOICE_STATE, f);
   }, []);
   return (
-    <button className={`voice-btn${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? 'Listening… tap to send' : 'Tell Usher what happened'}
-      title={on ? 'Listening… tap to send' : 'Tell Usher what happened'} onClick={() => window.dispatchEvent(new Event(VOICE_EVENT))}>
+    <button className={`voice-btn${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? 'Listening… tap to stop' : 'Tell Usher what happened'}
+      title={on ? 'Listening… tap to stop' : 'Tell Usher what happened'} onClick={() => window.dispatchEvent(new Event(VOICE_EVENT))}>
       <Icon name="mic" size={22} />
     </button>
   );
