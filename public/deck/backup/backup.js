@@ -27,8 +27,8 @@
   const FOR = { 'Live demo · Michelle': ['live', 0], 'Live demo · Michelle and Russell': ['live', 3], Evaluation: ['eval', 0] };
 
   const css = `
-  .bk-btn { position: fixed; top: 14px; right: 14px; z-index: 9000; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14);
-    background: rgba(255,255,255,.04); color: rgba(255,255,255,.35); display: none; place-items: center; cursor: pointer; opacity: .28; transition: opacity .2s, background .2s; padding: 0; }
+  .bk-btn { position: fixed; top: 14px; right: 14px; z-index: 9000; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(232,199,154,.5);
+    background: rgba(232,199,154,.08); color: #e8c79a; display: none; place-items: center; cursor: pointer; opacity: .6; transition: opacity .2s, background .2s; padding: 0; }
   .bk-btn.on { display: grid; }
   .bk-btn:hover, .bk-btn:focus-visible { opacity: 1; background: rgba(255,255,255,.12); color: #fff; }
   .bk { position: fixed; inset: 0; z-index: 9500; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -52,7 +52,7 @@
   const btn = document.createElement('button');
   btn.className = 'bk-btn'; btn.type = 'button'; btn.title = 'Backup recording'; btn.setAttribute('aria-label', 'Open the backup recording');
   btn.setAttribute('data-lve-skip', '');
-  btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2v8l7-4z" fill="currentColor"/></svg>';
+  btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2v8l7-4z" fill="currentColor"/></svg>';
   const ov = document.createElement('div');
   ov.className = 'bk'; ov.setAttribute('data-lve-skip', ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Backup recording');
   ov.innerHTML = '<div class="bk-top"><b></b><span></span><button class="bk-x" type="button" aria-label="Close">×</button></div>'
