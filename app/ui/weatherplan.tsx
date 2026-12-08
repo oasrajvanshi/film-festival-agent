@@ -40,7 +40,7 @@ const KINDS: { k: WxKind; label: string; icon: 'cloud' | 'alert' | 'clock' }[] =
 ];
 const NAME: Record<WxKind, string> = { storm: 'Thunderstorms', snow: 'Snow', heat: 'A heat wave' };
 /** How much later the agent starts events in the window, per weather. */
-const DELAY: Record<WxKind, number> = { storm: 15, snow: 20, heat: 10 };
+const DELAY: Record<WxKind, number> = { storm: 15, snow: 30, heat: 10 };
 const WHY: Record<WxKind, string> = {
   storm: 'so people caught in the rain still make the start',
   snow: 'so people on slow sidewalks and the shuttle still make the start',
