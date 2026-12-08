@@ -174,8 +174,9 @@ export function VoiceButton() {
     return () => window.removeEventListener(VOICE_STATE, f);
   }, []);
   return (
-    <button className={`voice-btn${on ? ' on' : ''}`} aria-pressed={on} title="Tell Usher what happened" onClick={() => window.dispatchEvent(new Event(VOICE_EVENT))}>
-      <Icon name="mic" size={14} /> {on ? 'Listening… tap to send' : 'Voice'}
+    <button className={`voice-btn${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? 'Listening… tap to send' : 'Tell Usher what happened'}
+      title={on ? 'Listening… tap to send' : 'Tell Usher what happened'} onClick={() => window.dispatchEvent(new Event(VOICE_EVENT))}>
+      <Icon name="mic" size={22} />
     </button>
   );
 }
@@ -215,7 +216,6 @@ export function ProblemTrigger({ s, demo = true }: { s: AgentStore; demo?: boole
           <Icon name={live ? 'check' : 'bolt'} size={14} /> {live ? 'Calm things down' : 'Bring on the problems'}
         </button>
       )}
-      <VoiceButton />
     </div>
   );
 }

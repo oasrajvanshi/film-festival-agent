@@ -4,7 +4,7 @@ import { DayCalendar } from './daycal';
 import { DayStrip, VenueMap } from './venuemap';
 import { EventDetail } from './eventdetail';
 import { boardChanged } from './localkeys';
-import { ProblemTrigger, WeatherAlerts, reportProblem, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
+import { ProblemTrigger, VoiceButton, WeatherAlerts, reportProblem, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
 import { roster } from '../../src/agent/presence';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -169,6 +169,8 @@ export function Overview({ s, user, go }: P) {
           <span className="ov-calm-bubble">{live ? (openCount === 1 ? '1 thing needs you' : `${openCount} things need you`) : 'All calm. Coffee time.'}</span>
           <Mascot pose={live ? 'headsup' : 'relax'} />
         </button>
+        {/* Tell Usher what happened: a mic to the right of the mascot (or of the open chat). */}
+        <VoiceButton />
       </aside>
         {(() => {
           const top = (
