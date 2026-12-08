@@ -523,3 +523,5 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 .frame-wait-dot { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ink, #222) 14%, transparent); border-top-color: #c8372d; animation: frame-wait-spin .8s linear infinite; }
 @keyframes frame-wait-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .frame-wait-dot { animation-duration: 2.4s; } }
+/* The red 3D megaphone, the one Usher holds. */
+.ov-chat .wx-pin .wx-pin-ic img { width: 24px; height: 24px; display: block; filter: drop-shadow(0 1px 1.5px rgba(120, 20, 10, .25)); }

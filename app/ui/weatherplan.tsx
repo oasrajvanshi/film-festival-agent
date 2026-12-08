@@ -801,7 +801,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied, slot }: {
                 {slot ? (
                   // Pinned in the chat: one compact line; tapping it opens (or closes) the recommendation below.
                   <button className="wx-pin" aria-expanded={openId === al.id} onClick={() => show(openId === al.id ? null : al.id)}>
-                    <span className="wx-pin-ic"><Icon name="megaphone" size={18} /></span><b>{rec.title}</b><span>{rec.sub}</span>
+                    <span className="wx-pin-ic"><img src="/mascot/megaphone.png" alt="" width={24} height={24} /></span><b>{rec.title}</b><span>{rec.sub}</span>
                   </button>
                 ) : (
                 <div className="wx-alert-row">
