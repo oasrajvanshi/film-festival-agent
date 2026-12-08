@@ -1088,7 +1088,8 @@
     const t = (d.body.innerText || '').trim();
     return t.length < 3 || !!d.querySelector('.frame-wait') || /Application error|client-side exception/i.test(t);
   } catch { return false; } };
-  setInterval(() => liveFrames.forEach(f => {
+  const watched = [...liveFrames, ...document.querySelectorAll('iframe[name=usher-space-eval]')];
+  setInterval(() => watched.forEach(f => {
     if (!f.getAttribute('src')) { blankSince.delete(f); return; }
     if (!frameBlank(f)) { blankSince.delete(f); return; }
     const t0 = blankSince.get(f) ?? performance.now(); blankSince.set(f, t0);

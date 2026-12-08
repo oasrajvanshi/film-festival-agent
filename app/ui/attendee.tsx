@@ -135,7 +135,7 @@ export function AttendeeApp({ s, who, onOut, viewAs }: { s: AgentStore; who: Who
     if (remove) f.bookings = f.bookings.filter(b => !(b.personId === who.id && b.eventId === remove));
     if (add && !f.bookings.some(b => b.personId === who.id && b.eventId === add)) f.bookings.push({ personId: who.id, eventId: add });
     s.commit(); setV(x => x + 1);
-    if (s.shared) s.call('booking', { add, drop: remove }).then(() => s.pull()).catch(() => undefined);
+    if (s.shared) s.call('booking', { add, drop: remove, ...(s.who?.kind === 'organizer' ? { personId: who.id } : {}) }).then(() => s.pull()).catch(() => undefined);
   };
 
   return (

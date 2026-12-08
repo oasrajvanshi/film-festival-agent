@@ -224,13 +224,17 @@ export async function POST(req: Request) {
 
   // An attendee or guest changes their own plan: save an event, or drop one (a swap does both).
   if (action === 'booking') {
-    if (s.who.kind !== 'attendee' && s.who.kind !== 'guest') return bad('Only attendees and guests keep a plan.', 403);
+    // An organizer viewing the app as someone (the deck's phone beside the organizer's screen) changes that person's plan.
+    const asOrganizer = s.who.kind === 'organizer' && typeof b.personId === 'string';
+    if (s.who.kind !== 'attendee' && s.who.kind !== 'guest' && !asOrganizer) return bad('Only attendees and guests keep a plan.', 403);
     const f = rec.state.agent.f;
+    const pid = asOrganizer ? String(b.personId) : s.who.id;
+    if (asOrganizer && !f.people.some(p => p.id === pid)) return bad('No such person.');
     const add = b.add ? String(b.add) : null;
     const drop = b.drop ? String(b.drop) : null;
     if (add && !f.events.some(e => e.id === add && e.status === 'scheduled')) return bad('That event is not on the programme.');
-    f.bookings = f.bookings.filter(x => !(x.personId === s.who.id && x.eventId === drop));
-    if (add && !f.bookings.some(x => x.personId === s.who.id && x.eventId === add)) f.bookings.push({ personId: s.who.id, eventId: add });
+    f.bookings = f.bookings.filter(x => !(x.personId === pid && x.eventId === drop));
+    if (add && !f.bookings.some(x => x.personId === pid && x.eventId === add)) f.bookings.push({ personId: pid, eventId: add });
     rec.version++;
     await saveFest(kv, rec);
     return json({ ok: true, version: rec.version });
