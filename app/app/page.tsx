@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { isDeckFestival, readSetup, useAgent, writeSetup, writeWho } from '../ui/useAgent';
 import { clearFestivalLocal } from '../ui/localkeys';
 import { Approvals, Ask, Briefs, Data, Feeds, Log, Overview, Scan } from '../ui/panels';
@@ -37,8 +37,38 @@ const BOTTOM: PageId[] = ['today', 'approvals', 'log'];
 
 export default function App() {
   const demo = useDemo();
-  if (demo.on) return <DemoShell demo={demo}><AppInner demo={demo} /></DemoShell>;
-  return <AppInner demo={demo.framed ? demo : null} />;
+  if (demo.on) return <Guard><DemoShell demo={demo}><AppInner demo={demo} /></DemoShell></Guard>;
+  return <Guard><AppInner demo={demo.framed ? demo : null} /></Guard>;
+}
+
+/** If anything in the app throws, it never leaves a blank screen: it reloads (at most three times a minute), else offers a reload. */
+class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(err: unknown) {
+    console.error('Usher crashed', err);
+    try {
+      const k = 'usher-crash-reloads';
+      const now = Date.now();
+      const recent = (JSON.parse(sessionStorage.getItem(k) || '[]') as number[]).filter(t => now - t < 60000);
+      if (recent.length < 3) { sessionStorage.setItem(k, JSON.stringify([...recent, now])); setTimeout(() => location.reload(), 300); }
+    } catch { /* show the reload button */ }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <FrameWait label="Reloading…" retry />;
+  }
+}
+
+/** A quiet placeholder while Usher starts, so a screen is never empty. */
+function FrameWait({ label = 'Loading Usher…', retry = false }: { label?: string; retry?: boolean }) {
+  return (
+    <div className="frame-wait" role="status">
+      <span className="frame-wait-dot" aria-hidden="true" />
+      <span>{label}</span>
+      {retry && <button className="small" onClick={() => location.reload()}>Reload</button>}
+    </div>
+  );
 }
 
 function AppInner({ demo }: { demo: Demo | null }) {
@@ -75,7 +105,9 @@ function AppInner({ demo }: { demo: Demo | null }) {
   useEffect(() => {
     if (!ready || who || !demo?.framed || autoIn !== 'idle') return;
     setAutoIn('trying');
-    s.demoSignIn().then(ok => { if (!ok) setAutoIn('failed'); }).catch(() => setAutoIn('failed'));
+    // The deck's frames never give up: a failed try (the iPad frame still starting, a slow network) tries again.
+    const again = () => setTimeout(() => setAutoIn('idle'), 1500);
+    s.demoSignIn().then(ok => { if (!ok) again(); }).catch(again);
   }, [ready, who, demo?.framed, autoIn]); // eslint-disable-line react-hooks/exhaustive-deps
   // Signed in: if the session is ever lost later, the frame signs in again rather than staying blank.
   useEffect(() => { if (who && autoIn === 'trying') setAutoIn('idle'); }, [who, autoIn]);
@@ -208,9 +240,9 @@ function AppInner({ demo }: { demo: Demo | null }) {
   );
 
   function signOut() { s.signOut(); setViewAs(null); setSheet(null); window.scrollTo({ top: 0 }); }
-  if (!ready) return null;
-  if (!who && demo?.framed && autoIn !== 'failed') return null; // signing in to the sample, a moment
-  if (!who && !demo?.framed && orgIn !== 'failed') return null; // going in as the organizer, a moment
+  if (!ready) return <FrameWait />;
+  if (!who && demo?.framed) return <FrameWait />; // signing in to the sample, a moment (the deck's frames keep trying)
+  if (!who && orgIn !== 'failed') return <FrameWait />; // going in as the organizer, a moment
   if (!who) return <SignIn s={s} onIn={w => { if (w.kind === 'organizer') setUser(w.name); }} />;
   if (who.kind !== 'organizer') {
     if (!framed && wide) return <PhoneFrame src="/app?inframe=1" title={`Usher for ${who.name}`} onMessage={m => { if (m.signedOut) location.reload(); }} />;

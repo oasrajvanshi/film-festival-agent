@@ -1077,6 +1077,23 @@
     }, true);
   } catch {} };
   liveFrames[0].addEventListener('load', hookApprove); setInterval(hookApprove, 1000);
+  // Never a blank device on stage. The live frames start in the background soon after the deck opens, so
+  // they are signed in and warm well before the live slides; and a frame that shows nothing (still empty,
+  // or crashed) for 12 s is loaded again.
+  const warm = () => liveFrames.forEach(f => { if (!f.getAttribute('src')) f.src = f.dataset.src; });
+  setTimeout(warm, 2500);
+  const blankSince = new Map();
+  const frameBlank = f => { try {
+    const d = f.contentDocument; if (!d || d.readyState !== 'complete' || !d.body) return true;
+    const t = (d.body.innerText || '').trim();
+    return t.length < 3 || !!d.querySelector('.frame-wait') || /Application error|client-side exception/i.test(t);
+  } catch { return false; } };
+  setInterval(() => liveFrames.forEach(f => {
+    if (!f.getAttribute('src')) { blankSince.delete(f); return; }
+    if (!frameBlank(f)) { blankSince.delete(f); return; }
+    const t0 = blankSince.get(f) ?? performance.now(); blankSince.set(f, t0);
+    if (performance.now() - t0 > 12000) { blankSince.delete(f); try { f.contentWindow.location.reload(); } catch { f.src = f.dataset.src; } }
+  }), 1000);
 
   // Animatic slide: plays /deck/animatic.mp4 when it exists; otherwise (or after pressing V) the staged frames,
   // which the presenter steps through with the same keys as the slides, so the pacing stays in the room.
@@ -1212,6 +1229,19 @@
   const sunShow = on => { if (!sunPop) return; sunPop.classList.toggle('on', on); if (on) requestAnimationFrame(scaleFrames); };
   document.querySelectorAll('[data-pop="sunmap"]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sunShow(true); }));
   if (sunPop) sunPop.addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.mac') || e.target.closest('.pop-x')) sunShow(false); });
+  // The venue map is another site: as it loads it can take the keyboard, and then a clicker or the arrow
+  // keys stop moving the deck. Take the keyboard back at once, unless the presenter is using the open map.
+  let overMap = false;
+  document.querySelectorAll('#sunmap iframe').forEach(f => { f.addEventListener('mouseenter', () => { overMap = true; }); f.addEventListener('mouseleave', () => { overMap = false; }); });
+  const keepKeys = () => {
+    const a = document.activeElement;
+    if (!a || a.tagName !== 'IFRAME') return;
+    let same = false; try { same = !!a.contentDocument; } catch {}
+    if (same || (sunPop && sunPop.classList.contains('on') && overMap)) return;
+    a.blur(); window.focus();
+  };
+  addEventListener('blur', () => setTimeout(keepKeys, 0));
+  setInterval(keepKeys, 400);
   addEventListener('keydown', e => { if (sunPop && sunPop.classList.contains('on')) { e.stopImmediatePropagation(); e.preventDefault(); if (['Escape', ' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'Backspace', 'PageUp', 'PageDown'].includes(e.key)) sunShow(false); } }, true);
   document.getElementById('prev').onclick = () => { if (!animKey({ key: 'ArrowLeft' }) && !stepKey({ key: 'ArrowLeft' })) show(cur - 1); };
   document.getElementById('next').onclick = () => { if (!animKey({ key: 'ArrowRight' }) && !stepKey({ key: 'ArrowRight' })) show(cur + 1); };
