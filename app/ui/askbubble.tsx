@@ -84,9 +84,11 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
   useEffect(() => {
     if (loaded.current || s.mode === 'loading') return;
     loaded.current = true;
+    // The mascot chat starts fresh on every refresh: nothing from the last visit comes back.
+    if (embed) { try { localStorage.removeItem(CHAT_KEY); } catch { /* private mode */ } return; }
     try { const v = JSON.parse(localStorage.getItem(CHAT_KEY) ?? 'null'); if (v?.fid === (s.fid ?? '') && Array.isArray(v.chat)) setChat(c => oneList([...v.chat, ...c])); } catch { /* ignore */ }
   }, [s.mode, s.fid]);
-  useEffect(() => { if (loaded.current) try { localStorage.setItem(CHAT_KEY, JSON.stringify({ fid: s.fid ?? '', chat: chat.slice(-30) })); } catch { /* full */ } }, [chat, s.fid]);
+  useEffect(() => { if (loaded.current && !embed) try { localStorage.setItem(CHAT_KEY, JSON.stringify({ fid: s.fid ?? '', chat: chat.slice(-30) })); } catch { /* full */ } }, [chat, s.fid]);
   const [unread, setUnread] = useState(false);
   const [listening, setListening] = useState(false);
   const rec = useRef<Rec | null>(null);
