@@ -464,3 +464,19 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 .problem-trigger .voice-btn.on, .shell.light .problem-trigger .voice-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; animation: voice-pulse 1.2s ease-in-out infinite; }
 @keyframes voice-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
 .ov-chat .askb-body > * { flex-shrink: 0; }
+
+/* The problems pinned at the top of the chat; the conversation scrolls under them. */
+.ov-chat .ov-chat-pins.has-open, .ov-chat .ov-chat-pins.has-open:not(.folded) {
+  flex: none; max-height: 46%; overflow-y: auto; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.ov-chat .ov-chat-pins[hidden] { display: none; }
+.shell .today .ov-chat .ov-chat-pins .wx-alert, .shell.light .today .ov-chat .ov-chat-pins .wx-alert,
+.shell .today .ov-chat .ov-chat-pins .wx-alert.open, .shell.light .today .ov-chat .ov-chat-pins .wx-alert.open { border-radius: 12px; }
+.shell .today .ov-chat .ov-chat-pins .wx-alert.open { border-color: var(--ink); }
+/* An opened recommendation: Usher's latest message in the conversation. */
+.ov-chat-slot { display: grid; gap: 10px; }
+.ov-chat-slot:empty { display: none; }
+.ov-chat .askb-a.ov-chat-rec { max-width: 100%; padding: 0; overflow: hidden; background: var(--bg); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; animation: chat-msg-in .3s cubic-bezier(.2, .8, .2, 1) both; }
+.ov-chat-rec > p { margin: 0; padding: 10px 14px 2px; font-size: 13.5px; line-height: 1.45; }
+.shell .today .ov-chat .ov-chat-rec .rec-inline, .shell.light .today .ov-chat .ov-chat-rec .rec-inline { border-top: 0; background: transparent; padding: 8px 14px 14px; margin: 0; }
+.ov-chat-rec .rec-well { background: var(--panel); }
+.ov-chat-rec .rec-inline-foot { background: transparent; }

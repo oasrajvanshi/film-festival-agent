@@ -62,7 +62,9 @@ const speechCtor = (): (new () => Rec) | null => {
 /** Inside another window (Overview's mascot chat): no button of its own; `lead` (Usher's own
  *  messages, the problems) comes first, then the conversation and the box to type in. */
 export interface ChatEmbed {
-  open: boolean; lead?: ReactNode; onAttention?: () => void; onClose?: () => void; epoch?: unknown;
+  open: boolean; lead?: ReactNode;
+  /** After the conversation: where an opened recommendation shows up as Usher's latest message. */
+  tail?: ReactNode; onAttention?: () => void; onClose?: () => void; epoch?: unknown;
   /** The organizer tells Usher what happened: a reply means Usher took it as news (not a question). */
   onSay?: (text: string) => string | null;
 }
@@ -377,6 +379,7 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
           </div>
         ))}
       {busy && <div className="askb-a askb-typing"><i /><i /><i /></div>}
+      {embed?.tail}
       <div ref={end} />
     </div>
   );

@@ -18,7 +18,8 @@
 // messages. Approving runs the schedule change through the agent's grid
 // edit, so the right people get their new times.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { remoteLlm, type AgentStore } from './useAgent';
 import { steer, type SteerProblem } from '../../src/agent/steer';
 import { assessWeather, planWeather, scenarioHours, type WeatherRisk } from '../../src/agent/weather';
@@ -504,8 +505,11 @@ function recFor(s: AgentStore, al: WxAlert): Rec | null {
  * steps: first the ways to handle it, said plainly (the agent's suggestion marked); then, for the
  * way picked, the checklist of what will happen, nothing ticked until a person ticks it.
  */
-export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
+export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied, slot }: {
   s: AgentStore; user: string;
+  /** Inside the mascot chat: the problems stay pinned at the top and the recommendation opens
+   *  here instead, as Usher's latest message in the conversation. */
+  slot?: HTMLElement | null;
   /** An alert's recommendation opened (the calendar should show its day). */
   onOpen: (day: DayNumber) => void;
   onPreview: (p: Preview | null) => void;
@@ -533,7 +537,8 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
   void listOpen; void phone;
   const shown = alerts.filter(x => x.status === 'open' && s.agent.f.dates[x.day])
     .map(al => ({ al, options: optionsFor(s, al) })).filter(x => x.options.length > 0)
-    .sort((x, y) => x.al.day - y.al.day || (x.al.kind === 'guest' ? -1 : 1));
+    // In the order they came in: a problem the organizer reports joins the list below the ones already there.
+    ;
   const SHORT: Record<AlertKind, string> = { guest: 'Guest', storm: 'Storm', snow: 'Snow', heat: 'Heat' };
   // "Fix them all" works through every open problem at once: a way for each, one checklist.
   const problems = openId === 'all' ? shown : shown.filter(x => x.al.id === openId);
@@ -572,6 +577,8 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     if (first) onOpen(first.al.day);
     onPreview(null);
     // On a phone the recommendation sits in the page above the calendar: bring both into view.
+    // In the chat the recommendation opens as the latest message: scroll the conversation to it.
+    if (id && slot) setTimeout(() => slot.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     if (first && matchMedia('(max-width: 760px)').matches) setTimeout(() => document.querySelector('.rec-float')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
   const pickedFor = (ch: Record<string, string>) => problems.map(p => ({ ...p, opt: p.options.find(o => o.key === ch[p.al.id]) }));
@@ -627,8 +634,10 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
         <span>{done.changes} {done.changes === 1 ? 'change' : 'changes'} approved · {done.sent.toLocaleString('en-US')} messages sent</span></div>
     </aside>
   );
+  // In the chat, the recommendation and "All set" are messages in the conversation, not part of the pinned list.
+  const inChat = (n: ReactNode) => (slot ? createPortal(n, slot) : n);
   // Usher never acts on its own here: every step, team briefs included, waits for a person's approval.
-  if (!problemsBroughtOn() || !shown.length) return doneNote || null;
+  if (!problemsBroughtOn() || !shown.length) return doneNote ? <>{inChat(doneNote)}</> : null;
 
   const approve = async () => {
     if (!allPicked || !count) return;
@@ -733,9 +742,17 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
     </div>
   );
 
+  const openTitle = openId === 'all' ? null : shown.find(x => x.al.id === openId)?.options[0].rec.title;
+  const chatRec = slot && openId && panel && (
+    <div className="askb-a ov-chat-rec" key={openId}>
+      <p>{openTitle ? <>Here&apos;s what I&apos;d do about <b>{openTitle}</b>.</> : <>Here&apos;s what I&apos;d do about all {shown.length} problems.</>}</p>
+      {panel}
+    </div>
+  );
   return (
     <>
-      {doneNote}
+      {doneNote && inChat(doneNote)}
+      {chatRec && inChat(chatRec)}
       {shown.length > 0 && (
         <div className={`wx-alerts${openId === 'all' ? ' all-open' : ''}`}>
           <div className="wx-group-row">
@@ -758,11 +775,11 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied }: {
                     {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Usher recommends</span><span className="lbl-short">Fix it</span></>}
                   </button>
                 </div>
-                {openId === al.id && panel}
+                {openId === al.id && !slot && panel}
               </div>
             );
           })}
-          {openId === 'all' && <div className="wx-alert open wx-all-panel">{panel}</div>}
+          {openId === 'all' && !slot && <div className="wx-alert open wx-all-panel">{panel}</div>}
         </div>
       )}
     </>

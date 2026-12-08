@@ -100,6 +100,8 @@ export function Overview({ s, user, go }: P) {
   const live = openCount > 0;
   // The chat opens by itself whenever a new problem comes in; the organizer can close it.
   const [chatOpen, setChatOpen] = useState(false);
+  // Where an opened recommendation shows up in the chat (the problems themselves stay pinned on top).
+  const [recSlot, setRecSlot] = useState<HTMLDivElement | null>(null);
   const lastCount = useRef(0);
   useEffect(() => { if (openCount > lastCount.current) setChatOpen(true); lastCount.current = openCount; }, [openCount]);
   // On a laptop the day picker sits in the header beside the page title; on a phone it stays in the page.
@@ -141,6 +143,14 @@ export function Overview({ s, user, go }: P) {
             <span className="askb-mode"><i className={`model-dot ${s.useModel && s.llmInfo.available ? 'on' : ''}`} />{live ? 'Needs you' : 'All calm'}</span>
             <button className="ghost small icon-only" aria-label="Close chat" onClick={() => setChatOpen(false)}><Icon name="chev-down" size={16} /></button>
           </header>
+          {/* The problems stay pinned at the top of the chat, in the order they came in. */}
+          <div className={`ov-chat-pins ov-dock${openCount ? ' has-open' : ''}`} hidden={!openCount}>
+            <div className="ov-dock-body">
+              <WeatherAlerts s={s} user={user} slot={recSlot}
+                onOpen={d => { setCalDay(d); setShowOriginal(false); }}
+                onPreview={setPreview} onApplied={keepOriginal} />
+            </div>
+          </div>
           <AskBubble s={s} user={user} go={go} embed={{
             open: chatOpen, epoch: live, onAttention: () => setChatOpen(true), onClose: () => setChatOpen(false),
             onSay: text => { const r = reportProblem(s, text); if (r) s.commit(); return r; },
@@ -150,15 +160,9 @@ export function Overview({ s, user, go }: P) {
                   {live ? <><b>Heads-up!</b> {openCount === 1 ? 'Something needs you.' : `${openCount} things need you.`} Pick one and I&apos;ll show you what I&apos;d do.</>
                     : <><b>All calm. Coffee time.</b> I&apos;m watching the sheet and I&apos;ll tell you here when something needs you. Ask me anything about the festival.</>}
                 </div>
-                <div className={`ov-dock${openCount ? ' has-open' : ''}`}>
-                  <div className="ov-dock-body">
-                    <WeatherAlerts s={s} user={user}
-                      onOpen={d => { setCalDay(d); setShowOriginal(false); }}
-                      onPreview={setPreview} onApplied={keepOriginal} />
-                  </div>
-                </div>
               </>
             ),
+            tail: <div ref={setRecSlot} className="ov-chat-slot" />,
           }} />
         </section>
         <button className="ov-chat-launch" aria-expanded={chatOpen} aria-label={chatOpen ? 'Close chat with Usher' : 'Chat with Usher'} onClick={() => setChatOpen(!chatOpen)}>
