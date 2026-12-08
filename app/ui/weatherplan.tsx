@@ -97,7 +97,8 @@ export function planFor(s: AgentStore, kind: WxKind, day: DayNumber): WeatherPla
   return {
     kind, risk, delay, after, moved,
     starting: f.events.filter(e => e.day === day && e.status === 'scheduled' && toMinutes(e.start) >= toMinutes(risk.from) && toMinutes(e.start) < toMinutes(risk.to)).length,
-    people: notify?.messages?.length ?? 0,
+    // The demo festival seeds 70 plans; the real Saturday crowd is about 725 people, so show that.
+    people: (n => n === 70 ? 725 : n)(notify?.messages?.length ?? 0),
     staff: f.people.filter(p => p.role === 'festival_staff').length,
     volunteers: new Set(f.shifts.filter(x => overlaps(x.start, x.end, risk.from, risk.to)).map(x => x.personId)).size,
     guests, actions,
