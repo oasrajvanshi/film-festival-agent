@@ -387,10 +387,19 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     <form className="askb-in" onSubmit={e => { e.preventDefault(); void ask(); }}>
       <input ref={input} aria-label="Message Usher" placeholder={listening ? 'Listening…' : 'Ask Usher, or tell me what happened…'} value={q} onChange={e => setQ(e.target.value)} />
       {canSpeak && (
+        embed ? (
+          // In the mascot chat: tap to talk, tap again (or just stop talking) to send, like the mic beside the mascot.
+          <button type="button" className={`icon-only askb-mic${listening ? ' on' : ''}`} aria-pressed={listening}
+            aria-label={listening ? 'Listening… tap to send' : 'Tell Usher what happened'} title={listening ? 'Listening… tap to send' : 'Tell Usher what happened'}
+            onClick={() => (listening ? stopTalk() : startTalk(true))}>
+            <Icon name="mic" size={16} />
+          </button>
+        ) : (
         <button type="button" className={`icon-only askb-mic${listening ? ' on' : ''}`} aria-label="Hold to speak" title="Hold to speak"
           onPointerDown={e => { e.preventDefault(); startTalk(); }} onPointerUp={stopTalk} onPointerLeave={() => listening && stopTalk()}>
           <Icon name="mic" size={16} />
         </button>
+        )
       )}
       <button className="primary icon-only" disabled={busy || !q.trim()} aria-label="Send"><Icon name="send" size={16} /></button>
     </form>

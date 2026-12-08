@@ -446,7 +446,7 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 /* The calendar and the numbers make room while the chat is open; the header stays put. */
 @media (min-width: 761px) {
   .shell .today.ov-grid { transition: margin-left .35s cubic-bezier(.2, .8, .2, 1); }
-  .shell:has(.ov-chat.open) .today.ov-grid { margin-left: calc(min(392px, 100vw - 120px) + 12px + 16px - 276px + 62px); }
+  .shell:has(.ov-chat.open) .today.ov-grid { margin-left: calc(min(392px, 100vw - 120px) + 12px + 16px - 276px); }
 }
 @media (max-width: 760px) {
   .ov-chat { left: 8px; bottom: calc(124px + env(safe-area-inset-bottom)); }
@@ -492,3 +492,6 @@ li.mark-add { animation: rec-flash 1.2s ease; }
 /* With the chat closed the mic sits right beside the mascot (not out past its speech bubble). */
 .ov-chat:not(.open) .voice-btn, .shell.light .ov-chat:not(.open) .voice-btn { left: 128px; bottom: 16px; }
 @media (max-width: 760px) { .ov-chat:not(.open) .voice-btn, .shell.light .ov-chat:not(.open) .voice-btn { left: 84px; bottom: 4px; } }
+/* The chat has its own mic in the input row: the round one shows only while the chat is folded away. */
+.ov-chat.open .voice-btn, .shell.light .ov-chat.open .voice-btn { display: none; }
+.ov-chat .askb-mic.on { background: var(--accent); border-color: var(--accent); color: #fff; animation: voice-pulse 1.2s ease-in-out infinite; }
