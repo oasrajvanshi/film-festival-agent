@@ -30,7 +30,7 @@
   .bk-btn { position: fixed; top: 14px; right: 14px; z-index: 9000; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(232,199,154,.5);
     background: rgba(232,199,154,.08); color: #e8c79a; display: none; place-items: center; cursor: pointer; opacity: .6; transition: opacity .2s, background .2s; padding: 0; }
   .bk-btn.on { display: grid; }
-  .stage > .bk-btn { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; z-index: 50; }
+  .stage > .bk-btn { position: absolute; top: auto; right: auto; left: 24px; bottom: 24px; width: 52px; height: 52px; z-index: 50; opacity: .9; border: 2px solid #e8c79a; background: rgba(232,199,154,.18); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
   .bk-btn:hover, .bk-btn:focus-visible { opacity: 1; background: rgba(255,255,255,.12); color: #fff; }
   .bk { position: fixed; inset: 0; z-index: 9500; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     background: rgba(8,5,4,.96); color: #f3e9dc; font: 500 15px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; }
@@ -53,13 +53,13 @@
   const btn = document.createElement('button');
   btn.className = 'bk-btn'; btn.type = 'button'; btn.title = 'Backup recording'; btn.setAttribute('aria-label', 'Open the backup recording');
   btn.setAttribute('data-lve-skip', '');
-  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2v8l7-4z" fill="currentColor"/></svg>';
+  btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2v8l7-4z" fill="currentColor"/></svg>';
   const ov = document.createElement('div');
   ov.className = 'bk'; ov.setAttribute('data-lve-skip', ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Backup recording');
   ov.innerHTML = '<div class="bk-top"><b></b><span></span><button class="bk-x" type="button" aria-label="Close">×</button></div>'
     + '<video playsinline muted preload="auto"></video><div class="bk-steps"></div>'
     + '<p class="bk-hint">→ or click: next step · ← back · Esc close</p>';
-  // The button sits on the slide itself (top-right of the stage), so it is always in the picture.
+  // The button sits on the slide itself (bottom-left corner of the stage), so it is always in the picture.
   (document.getElementById('stage') || document.body).appendChild(btn); document.body.appendChild(ov);
   const video = ov.querySelector('video'), stepsEl = ov.querySelector('.bk-steps');
 
