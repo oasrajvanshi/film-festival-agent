@@ -15,7 +15,7 @@ import { citeLabel, type Answer } from '../../src/agent/answer';
 import type { QueueItem } from '../../src/agent/approvals';
 import { Icon } from './icons';
 import { clock, dayLabel } from '../../src/core/time';
-import { VOICE_EVENT, VOICE_STATE } from './weatherplan';
+import { FIX_ALL_EVENT, RECOMMEND_EVENT, VOICE_EVENT, VOICE_STATE, type Reported } from './weatherplan';
 
 type Choice = 'yes' | 'later';
 /** One line in Usher's "needs attention" list: a changed event (with its flags) or a lone flag. */
@@ -24,7 +24,7 @@ type Turn =
   | { kind: 'q'; text: string }
   | { kind: 'a'; a: Answer }
   | { kind: 'list'; items: Item[]; back?: string[] }
-  | { kind: 'usher'; head?: string; text: string; lines?: string[]; quote?: { who: string; subject: string; body: string }; ids?: string[]; flagIds?: string[]; choices?: Choice[]; yes?: string; done?: boolean };
+  | { kind: 'usher'; head?: string; text: string; lines?: string[]; quote?: { who: string; subject: string; body: string }; ids?: string[]; flagIds?: string[]; choices?: Choice[]; yes?: string; done?: boolean; fixAll?: boolean; recommend?: string };
 
 const eventOf = (x: QueueItem) => (x.action.payload as { eventId?: string } | undefined)?.eventId;
 
@@ -66,7 +66,7 @@ export interface ChatEmbed {
   /** After the conversation: where an opened recommendation shows up as Usher's latest message. */
   tail?: ReactNode; onAttention?: () => void; onClose?: () => void; epoch?: unknown;
   /** The organizer tells Usher what happened: a reply means Usher took it as news (not a question). */
-  onSay?: (text: string) => string | null;
+  onSay?: (text: string) => Reported | null;
 }
 
 export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore; user?: string; go?: (page: 'approvals') => void; embed?: ChatEmbed }) {
@@ -290,7 +290,15 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
     if (!question || busy) return;
     setQ(''); setChat(c => [...c, { kind: 'q', text: question }]);
     const news = embed?.onSay?.(question);
-    if (news) { setChat(c => [...c, { kind: 'usher', text: '', lines: [news] }]); return; }
+    if (news) {
+      // Usher takes a moment with it, answers, and only then pins the new problem at the top.
+      setBusy(true);
+      await new Promise(r => setTimeout(r, 1800));
+      setBusy(false);
+      setChat(c => [...c, { kind: 'usher', text: '', lines: [news.reply], fixAll: news.fixAll, recommend: news.recommend }]);
+      if (news.apply) { await new Promise(r => setTimeout(r, 700)); news.apply(); }
+      return;
+    }
     const own = fromState(question);
     if (own) { setChat(c => [...c, own]); return; }
     setBusy(true);
@@ -370,6 +378,12 @@ export function AskBubble({ s, user = 'Organizer', go, embed }: { s: AgentStore;
             {m.lines?.map((l, k) => <p key={k}>{l}</p>)}
             {m.quote && <blockquote><small>What {m.quote.who} gets</small><b>{m.quote.subject}</b>{m.quote.body}</blockquote>}
             {m.text && <p><b>{m.text}</b></p>}
+            {(m.recommend || m.fixAll) && (
+              <div className="askb-recs">
+                {m.recommend && <button className="small askb-rec" onClick={() => window.dispatchEvent(new CustomEvent(RECOMMEND_EVENT, { detail: m.recommend }))}><Icon name="sparkle" size={14} /> Usher recommends</button>}
+                {m.fixAll && <button className="small askb-fixall" onClick={() => window.dispatchEvent(new Event(FIX_ALL_EVENT))}><Icon name="sparkle" size={14} /> Fix them all</button>}
+              </div>
+            )}
             {!m.done && !!m.choices?.length && (
               <div className="askb-choices">
                 {m.choices.map(c => <button key={c} className={`small${c === 'yes' ? ' human-btn' : ''}`} onClick={() => choose(i, m, c)}>{c === 'yes' ? m.yes ?? LABEL.yes : LABEL[c]}</button>)}

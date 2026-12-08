@@ -152,16 +152,37 @@ export const saysProducerOut = (text: string) => {
  * The organizer tells Usher what happened: if it is the producer who can't come, her problem joins the list
  * (next to the snow) with Usher's recommendation, and Usher answers in the chat. Null: not about her.
  */
-export function reportProblem(s: AgentStore, text: string): string | null {
+export interface Reported {
+  /** Usher's answer in the chat. */
+  reply: string;
+  /** Pins the new problem at the top of the chat (run after Usher has answered). */
+  apply?: () => void;
+  /** More than one problem will be open: offer to fix them all at once. */
+  fixAll?: boolean;
+  /** The problem this answer is about (its "Usher recommends" button). */
+  recommend?: string;
+}
+export function reportProblem(s: AgentStore, text: string): Reported | null {
   if (!hasDemoProblems(s) || !saysProducerOut(text)) return null;
   const al = DEMO_ALERTS.find(a => a.kind === 'guest')!;
   const name = SCENARIOS.producer.name;
-  if (readAlerts().some(a => a.id === al.id && a.status === 'open')) return `I already have it: ${name} can't make it. Tap "Usher recommends" on it to see what I'd do.`;
-  broughtOn = true;
-  writeAlerts([...readAlerts().filter(a => a.id !== al.id), { ...al }]);
-  logProblems(s, [al], text);
-  return `Got it. ${name} can't make it on Day ${al.day}. I checked who is in town and what she is on, and put it next to the snow with my recommendation. Tap "Usher recommends" to see it.`;
+  if (readAlerts().some(a => a.id === al.id && a.status === 'open')) return { reply: `I already have it: ${name} can't make it. Tap "Usher recommends" on it to see what I'd do.` };
+  const others = readAlerts().filter(a => a.status === 'open' && a.id !== al.id).length;
+  return {
+    reply: `Got it. ${name} can't make it on Day ${al.day}. I checked who is in town and what she is on, and pinned it at the top${others ? ' next to the snow' : ''} with my recommendation.`,
+    apply: () => {
+      broughtOn = true;
+      writeAlerts([...readAlerts().filter(a => a.id !== al.id), { ...al }]);
+      logProblems(s, [al], text);
+    },
+    fixAll: others > 0,
+    recommend: al.id,
+  };
 }
+/** "Fix them all" from a chat message: open one recommendation for every open problem. */
+export const FIX_ALL_EVENT = 'usher-fix-all';
+/** "Usher recommends" from a chat message: open that problem's recommendation (detail: the alert id). */
+export const RECOMMEND_EVENT = 'usher-recommend';
 
 /** The Voice button: Usher's chat listens (the chat opens if it is closed). */
 export const VOICE_EVENT = 'usher-voice';
@@ -571,6 +592,14 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied, slot }: {
     return moved.size ? { events: [...merged.values()], moved: [...moved], notes, marks } : null;
   };
 
+  const showRef = useRef<(id: string | null) => void>(() => {});
+  useEffect(() => {
+    const f = () => showRef.current('all');
+    const one = (e: Event) => showRef.current((e as CustomEvent<string>).detail);
+    window.addEventListener(FIX_ALL_EVENT, f);
+    window.addEventListener(RECOMMEND_EVENT, one);
+    return () => { window.removeEventListener(FIX_ALL_EVENT, f); window.removeEventListener(RECOMMEND_EVENT, one); };
+  }, []);
   const show = (id: string | null) => {
     setOpenId(id); setChoice({}); setOn(new Set()); setListOpen(false); setMarks({}); setReply(null); setAsk('');
     const first = id === 'all' ? shown[0] : shown.find(x => x.al.id === id);
@@ -626,6 +655,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied, slot }: {
     plan(r.choice, after); setMarks(m); setReply(r.reply); setThinking(false);
     if (r.understood) setAsk('');
   };
+  showRef.current = show;
   const all = items.length > 0 && count === items.length;
   const doneNote = done && (
     <aside className="rec-done" role="status">
@@ -768,6 +798,12 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied, slot }: {
             const rec = options[0].rec;
             return (
               <div key={al.id} className={`wx-alert k-${al.kind}${isOpen ? ' open' : ''}`}>
+                {slot ? (
+                  // Pinned in the chat: one compact line; tapping it opens (or closes) the recommendation below.
+                  <button className="wx-pin" aria-expanded={openId === al.id} onClick={() => show(openId === al.id ? null : al.id)}>
+                    <b>{rec.title}</b><span>{rec.sub}</span>
+                  </button>
+                ) : (
                 <div className="wx-alert-row">
                   <span className="wx-alert-ic"><Icon name={al.kind === 'guest' ? 'clock' : 'alert'} size={18} /></span>
                   <div className="wx-alert-text"><b>{rec.title}</b><span>{rec.sub}</span></div>
@@ -775,6 +811,7 @@ export function WeatherAlerts({ s, user, onOpen, onPreview, onApplied, slot }: {
                     {openId === al.id ? 'Close' : <><Icon name="sparkle" size={15} /> <span className="lbl-long">Usher recommends</span><span className="lbl-short">Fix it</span></>}
                   </button>
                 </div>
+                )}
                 {openId === al.id && !slot && panel}
               </div>
             );

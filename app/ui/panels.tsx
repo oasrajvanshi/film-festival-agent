@@ -4,7 +4,7 @@ import { DayCalendar } from './daycal';
 import { DayStrip, VenueMap } from './venuemap';
 import { EventDetail } from './eventdetail';
 import { boardChanged } from './localkeys';
-import { ProblemTrigger, VoiceButton, WeatherAlerts, reportProblem, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
+import { ProblemTrigger, RECOMMEND_EVENT, VoiceButton, WeatherAlerts, reportProblem, hasDemoProblems, problemsBroughtOn, resetAlerts, useAlerts, useLateGuests, type Preview } from './weatherplan';
 import { roster } from '../../src/agent/presence';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,6 +98,8 @@ export function Overview({ s, user, go }: P) {
   // The decision widget: open whenever a new problem comes in, folded when the organizer folds it.
   const openCount = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && f.dates[x.day]).length : 0;
   const live = openCount > 0;
+  // The problems that came in on their own (not ones the organizer reported): Usher's first message offers their fixes.
+  const first = problemsBroughtOn() ? alerts.filter(x => x.status === 'open' && x.kind !== 'guest' && f.dates[x.day]) : [];
   // The chat opens by itself whenever a new problem comes in; the organizer can close it.
   const [chatOpen, setChatOpen] = useState(false);
   // Where an opened recommendation shows up in the chat (the problems themselves stay pinned on top).
@@ -153,11 +155,20 @@ export function Overview({ s, user, go }: P) {
           </div>
           <AskBubble s={s} user={user} go={go} embed={{
             open: chatOpen, epoch: live, onAttention: () => setChatOpen(true), onClose: () => setChatOpen(false),
-            onSay: text => { const r = reportProblem(s, text); if (r) s.commit(); return r; },
+            onSay: text => reportProblem(s, text),
             lead: (
               <>
                 <div className="askb-a ov-chat-hello">
-                  {live ? <><b>Heads-up!</b> {openCount === 1 ? 'Something needs you.' : `${openCount} things need you.`} Pick one and I&apos;ll show you what I&apos;d do.</>
+                  {live ? <><b>Heads-up!</b> {first.length <= 1 ? 'Something needs you.' : `${first.length} things need you.`} I pinned {first.length <= 1 ? 'it' : 'them'} at the top.
+                    {first.length > 0 && (
+                      <div className="askb-recs">
+                        {first.map(al => (
+                          <button key={al.id} className="small askb-rec" onClick={() => window.dispatchEvent(new CustomEvent(RECOMMEND_EVENT, { detail: al.id }))}>
+                            <Icon name="sparkle" size={14} /> {first.length > 1 ? `Usher recommends: ${al.kind}` : 'Usher recommends'}
+                          </button>
+                        ))}
+                      </div>
+                    )}</>
                     : <><b>All calm. Coffee time.</b> I&apos;m watching the sheet and I&apos;ll tell you here when something needs you. Ask me anything about the festival.</>}
                 </div>
               </>
