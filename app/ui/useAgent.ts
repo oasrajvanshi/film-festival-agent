@@ -37,6 +37,15 @@ const SAMPLE_VERSION = 'sundance-2027-v5';
 /** Every Usher screen open in this browser (the organizer, a phone frame, another tab) hears each saved change at once. */
 const LIVE = 'usher-live';
 const liveChannel = () => { try { return typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(LIVE) : null; } catch { return null; } };
+/**
+ * Which browser tab this screen is in (shared by the deck's frames through the top window). The deck's demo
+ * frames listen only to screens in their own tab: a second deck tab left open must not undo the presenter's clicks.
+ */
+const liveTab = () => {
+  try { const t = window.top as (Window & { __usherTab?: string }) | null; if (t) return (t.__usherTab ??= Math.random().toString(36).slice(2)); } catch { /* another site on top */ }
+  return 'own';
+};
+const inDemoFrame = () => typeof location !== 'undefined' && /[?&]demoframe=1/.test(location.search);
 
 /** What the festival chose during onboarding. */
 export interface Setup { festivalName: string; city: string; approver: string; channels: string[]; onboardedAt: string; sheetUrl?: string; sheetMapping?: SheetMapping }
@@ -264,7 +273,7 @@ export function useAgent() {
       }
       setNotice('');
       serverVersion.current = r.body.version;
-      live.current?.postMessage({ kind: 'pull' });
+      live.current?.postMessage({ kind: 'pull', fid: fidRef.current, tab: liveTab() });
       if (r.body.merged && r.body.state && !dirty.current) {
         hydrate({ version: r.body.version, state: r.body.state });
         setNotice('Merged with changes made on another device.');
@@ -278,14 +287,14 @@ export function useAgent() {
       bump();
       if (whoRef.current?.kind !== 'organizer') return;
       // Phones open in this browser (the presenting view) get the new plan now, before the server round-trip.
-      try { live.current?.postMessage({ kind: 'snapshot', state: { agent: agentRef.current!.snapshot(), clock: clockRef.current, board: readBoard() } }); } catch { /* too large or closed */ }
+      try { live.current?.postMessage({ kind: 'snapshot', fid: fidRef.current, tab: liveTab(), state: { agent: agentRef.current!.snapshot(), clock: clockRef.current, board: readBoard() } }); } catch { /* too large or closed */ }
       dirty.current = true;
       if (!saving.current) saving.current = pushState().finally(() => { saving.current = null; });
       return;
     }
     try { localStorage.setItem(KEY, JSON.stringify({ agent: agentRef.current!.snapshot(), clock: clockRef.current, sheet: sheetRef.current, sampleVersion: SAMPLE_VERSION })); } catch { /* ignore */ }
     bump();
-    live.current?.postMessage({ kind: 'state' });
+    live.current?.postMessage({ kind: 'state', fid: fidRef.current, tab: liveTab() });
   }, [pushState]);
 
   // Live: another screen in this browser saved a change (the organizer approved a plan, an
@@ -307,6 +316,9 @@ export function useAgent() {
       } catch { /* keep what we have */ }
     };
     if (ch) ch.onmessage = e => {
+      // Only this festival's news; and in the deck's frames, only from this tab.
+      if (e.data?.fid && fidRef.current && e.data.fid !== fidRef.current) return;
+      if (inDemoFrame() && e.data?.tab !== liveTab()) return;
       if (e.data?.kind === 'snapshot' && e.data.state) {
         // Another screen in this browser just changed the plan: show it now; the server copy follows.
         try {

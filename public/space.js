@@ -6,7 +6,10 @@
   try {
     var sp = '';
     var m = /^usher-space-([a-z0-9-]+)$/.exec(window.name || '');
-    if (m) sp = m[1];
+    // Each deck tab has its own spaces (the deck sets __usherTabSpace), so a second deck tab left open never
+    // shares sign-ins, alerts or live sync with the one being presented.
+    var tab = ''; try { tab = (window.top && window.top.__usherTabSpace) || ''; } catch (e) { /* other origin */ }
+    if (m) sp = m[1] + (tab ? '~' + tab : '');
     else { try { if (window.parent !== window && window.parent.__usherSpace) sp = window.parent.__usherSpace; } catch (e) { /* other origin */ } }
     if (!sp) return;
     window.__usherSpace = sp;

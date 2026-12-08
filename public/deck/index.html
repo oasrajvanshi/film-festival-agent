@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<script>
+/* One storage space per deck tab (kept across reloads of that tab); spaces of tabs unseen for 3 days are cleared. */
+try {
+  var t = sessionStorage.getItem('usher-tab');
+  if (!t) { t = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('usher-tab', t); }
+  window.__usherTabSpace = t;
+  var now = Date.now(), L = localStorage;
+  L.setItem('usher-tab-seen:' + t, String(now));
+  var alive = {}; Object.keys(L).forEach(function (k) { var m = /^usher-tab-seen:(\w+)$/.exec(k); if (!m) return; if (now - Number(L.getItem(k)) > 3 * 864e5) L.removeItem(k); else alive[m[1]] = 1; });
+  Object.keys(L).forEach(function (k) { var m = /^[a-z0-9-]+~(\w+):/.exec(k); if (m && !alive[m[1]]) L.removeItem(k); });
+} catch (e) {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Usher · Presentation</title>
 <link rel="preload" as="image" href="/deck/hand-32@2x.png" />
@@ -1012,11 +1024,13 @@
   let cur = 0;
   // Embedded pages load when their slide is first shown, scaled to fill their frame.
   // Slide 6 (onboarding showcase) starts empty every time the deck opens (and the old slide-7 space is cleared); slide 7 keeps its own space.
-  try { Object.keys(localStorage).filter(k => k.startsWith('onboard:') || k.startsWith('live:')).forEach(k => localStorage.removeItem(k)); } catch {}
+  // This tab's storage prefix for a deck frame's space (see space.js).
+  const SP = n => n + (window.__usherTabSpace ? '~' + window.__usherTabSpace : '') + ':';
+  try { Object.keys(localStorage).filter(k => k.startsWith(SP('onboard')) || k.startsWith(SP('live'))).forEach(k => localStorage.removeItem(k)); } catch {}
   // The status bar follows the phone app's light / dark theme.
-  const phoneTheme = () => { let t = 'light'; try { t = localStorage.getItem('show:usher-theme-v2') || 'light'; } catch {} document.querySelectorAll('.phone .screen, .ipad .screen').forEach(s => s.classList.toggle('light', t === 'light')); };
+  const phoneTheme = () => { let t = 'light'; try { t = localStorage.getItem(SP('show') + 'usher-theme-v2') || 'light'; } catch {} document.querySelectorAll('.phone .screen, .ipad .screen').forEach(s => s.classList.toggle('light', t === 'light')); };
   phoneTheme();
-  window.addEventListener('storage', e => { if (e.key === 'show:usher-theme-v2') phoneTheme(); });
+  window.addEventListener('storage', e => { if (e.key === SP('show') + 'usher-theme-v2') phoneTheme(); });
   setInterval(phoneTheme, 1000);
   const scaleFrames = () => document.querySelectorAll('.mac iframe[data-src], .dev-view iframe[data-src]').forEach(f => {
     const box = f.parentElement; const w = Number(f.dataset.w);
@@ -1137,8 +1151,8 @@
     const r = await fetch('/api/usher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'signin-verify', f: EVAL_FID, kind: 'organizer', code: 'DECK' }) });
     const b = await r.json();
     if (!b.ok || !b.token) return;
-    const L = localStorage, put = (k, v) => L.setItem('eval:' + k, JSON.stringify(v));
-    Object.keys(L).filter(k => k.startsWith('eval:')).forEach(k => L.removeItem(k));
+    const L = localStorage, put = (k, v) => L.setItem(SP('eval') + k, JSON.stringify(v));
+    Object.keys(L).filter(k => k.startsWith(SP('eval'))).forEach(k => L.removeItem(k));
     put('ffa-fid-v1', EVAL_FID); put('ffa-token-v1', b.token); put('ffa-who-v1', b.who);
     put('ffa-setup-v1', { festivalName: 'Sundance Film Festival 2027', city: 'Boulder', approver: 'Operations lead', channels: ['push', 'email'], onboardedAt: '2026-12-06T22:07:37.581Z', sheetUrl: EVAL_SHEET });
   } catch {} })());
