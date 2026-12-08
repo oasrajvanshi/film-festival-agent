@@ -7,11 +7,11 @@
     live: {
       title: 'Live demo',
       steps: [
-        { src: '/deck/backup/live-1.mp4', label: 'Bring on the problems' },
-        { src: '/deck/backup/live-2.mp4', label: 'Tell Usher by voice: Dana can’t make it' },
-        { src: '/deck/backup/live-3.mp4', label: 'Snow: Usher recommends, decide, Approve' },
-        { src: '/deck/backup/live-4.mp4', label: 'Both screens: Russell gets the update' },
-        { src: '/deck/backup/live-5.mp4', label: 'Russell adds the pick that fits' },
+        { src: '/deck/backup/live-1.mp4?v=5', label: 'Bring on the problems' },
+        { src: '/deck/backup/live-2.mp4?v=5', label: 'Tell Usher by voice: Dana can’t make it' },
+        { src: '/deck/backup/live-3.mp4?v=5', label: 'Snow: Usher recommends, decide, Approve' },
+        { src: '/deck/backup/live-4.mp4?v=5', label: 'Both screens: Russell gets the update' },
+        { src: '/deck/backup/live-5.mp4?v=5', label: 'Russell adds the pick that fits' },
       ],
     },
     eval: {
