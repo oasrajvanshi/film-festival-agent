@@ -457,6 +457,13 @@
   .mate em { margin-top: 10px; font-style: normal; font-family: var(--f-mono); font-size: 17px; color: var(--amber-2); }
   .mate ul { list-style: none; margin: 24px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; width: 100%; }
   .mate li { font-size: 20px; line-height: 1.4; color: var(--text); text-wrap: balance; }
+  /* Shorter cards; each line a small bullet, left aligned (Dec 7). */
+  .mate { padding: 24px 26px 22px; }
+  .mate .av { width: 150px; height: 150px; }
+  .mate b { margin-top: 18px; }
+  .mate ul { margin-top: 16px; padding-top: 16px; gap: 8px; text-align: left; }
+  .mate li { position: relative; padding-left: 18px; font-size: 17px; line-height: 1.38; text-wrap: pretty; }
+  .mate li::before { content: ""; position: absolute; left: 2px; top: .58em; width: 6px; height: 6px; border-radius: 50%; background: var(--amber-2); }
   .s-end .in { margin-top: -110px; }
 
   .dbbtn { padding: 0; gap: 0; overflow: hidden; }
@@ -583,6 +590,16 @@
   .live.solo .dev .screen .dev-view { top: 24px; }
   .live.solo .dev .sbar, .live.solo .dev::before, .live.solo .dev::after, .live.solo .dev .bezel::before { opacity: 1; }
   .live.solo .dev .notch { opacity: 0; }
+  /* No heading on the live slides: the devices take the room (Dec 7). */
+  .live .dev { left: 210px; top: 128px; width: 880px; }
+  .live .dev .screen { height: 583px; }
+  .live .phone { left: 1106px; top: 117px; zoom: 1; }
+  .live .russ { left: 1512px; }
+  .live.solo .russ { left: 1800px; }
+  .live .mich { left: 270px; }
+  .live.duo .mich { left: 128px; }
+  .live.solo .dev { left: 470px; top: 66px; width: 1080px; }
+  .live.solo .dev .screen { height: 722px; }
 
   /* 12 · evaluation: the live change, step by step, then the proposal's tests */
   .s-eval { padding: 60px 100px 46px; }
@@ -814,18 +831,8 @@
   </section>
 
   <!-- 7 · Live demo · Oas -->
-  <section class="slide s-live" data-title="Live demo · Michelle">
-    <div class="row">
-      <h2 class="rise" style="font-size:52px">Live demo</h2>
-      <span class="live-dot rise" style="--d:1">Michelle, the festival manager, sees what changed</span>
-    </div>
-  </section>
-  <section class="slide s-live" data-title="Live demo · Michelle and Russell">
-    <div class="row">
-      <h2 class="rise" style="font-size:52px">Live demo</h2>
-      <span class="live-dot rise" style="--d:1">Michelle approves, Russell's phone updates</span>
-    </div>
-  </section>
+  <section class="slide s-live" data-title="Live demo · Michelle"></section>
+  <section class="slide s-live" data-title="Live demo · Michelle and Russell"></section>
 
   <!-- 10 · Video 2 (Oas, Dec 7): right after the live demo -->
   <section class="slide s-vid" data-title="Video 2">
@@ -943,7 +950,6 @@
   <!-- 13 · The team: put a square photo at public/deck/team/<name>.jpg and it fills the circle -->
   <section class="slide s-team" data-title="The team">
     <p class="kicker rise">The team</p>
-    <h2 class="rise" style="--d:1">Who built Usher.</h2>
     <div class="mates">
       <div class="mate rise" style="--d:2">
         <div class="av"><span>S</span><img src="/deck/team/sienna.jpg" alt="Sienna" onerror="this.remove()" /></div>
