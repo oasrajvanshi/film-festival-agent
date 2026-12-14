@@ -6,13 +6,13 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { FestivalAgent } from '../agent/agent';
 import { PROFILES, accessCode, directory, type ProfileKind, type Who } from '../access/profiles';
 import type { Festival, Person } from '../core/types';
-import type { Kv } from './kv';
+import { isFullError, type Kv } from './kv';
 import { buildSundance } from '../data/sundance';
 import { FESTIVAL_NAME, SCENARIOS } from '../data/sundance2027';
 
 export type Snapshot = ReturnType<FestivalAgent['snapshot']>;
 export interface SheetStatus { source: string; sheet?: string; loadedAt?: string; errors: string[]; warnings: string[]; message?: string }
-export interface Setup { festivalName: string; city: string; approver: string; channels: string[]; onboardedAt: string; sheetUrl?: string; sheetMapping?: unknown }
+export interface Setup { festivalName: string; city: string; approver: string; channels: string[]; onboardedAt: string; sheetUrl?: string; sheetMapping?: unknown; deck?: boolean }
 export interface SharedState { agent: Snapshot; clock: string; sheet: SheetStatus; board?: { alerts: unknown[]; original: unknown[] | null; notes: Record<string, string> } }
 
 export interface FestRecord {
@@ -87,7 +87,80 @@ export function freshSample(): FestRecord {
 export async function saveFest(kv: Kv, rec: FestRecord) {
   rec.updatedAt = new Date().toISOString();
   rec.state.agent = trimSnapshot(rec.state.agent);
-  await kv.set(FKEY(rec.id), rec);
+  await kv.set(FKEY(rec.id), rec, festTtl(rec));
+}
+
+// ---------------------------------------------------------------- keeping storage from filling up
+// Each festival is about 1 MB in storage. The deck makes its own throwaway copy of the Sundance demo
+// in every new browser, and these used to be kept forever, until the database was full and every
+// save and sign-in failed (Dec 14: the deck's live demo stuck on "Loading Usher…").
+
+/** Deck copies go after 2 days unused; festivals people set up after 90 days unused; the sample stays. */
+export function festTtl(rec: Pick<FestRecord, 'sample' | 'setup'>): number | undefined {
+  if (rec.sample) return undefined;
+  return isDeckCopy(rec.setup) ? 2 * 86400 : 90 * 86400;
+}
+
+/** Festivals that must never be cleared, whatever they look like (the deck's sheet-linked Sundance festival). */
+const KEEP = new Set([SAMPLE_FID, 'bgckzlmu']);
+
+/** The deck's own copy of the built-in demo: marked `deck`, or (made before the mark) the
+ *  built-in Sundance demo with the demo's approver and no Google Sheet. */
+function isDeckCopy(setup: Partial<Setup> | undefined) {
+  if (!setup) return false;
+  if (setup.deck) return true;
+  return setup.festivalName === FESTIVAL_NAME && setup.approver === SCENARIOS.organizer && !setup.sheetUrl && !setup.sheetMapping;
+}
+
+/** The record's header (id, sample, updatedAt, setup) from its first characters, or null if it doesn't fit. */
+function readHeader(raw: string): { id: string; sample: boolean; updatedAt: string; setup: Partial<Setup> } | null {
+  const at = raw.indexOf('"setup":{');
+  if (at < 0) return null;
+  // Walk to the end of the setup object, minding strings.
+  let depth = 0, inStr = false, end = -1;
+  for (let i = at + 8; i < raw.length; i++) {
+    const c = raw[i];
+    if (inStr) { if (c === '\\') i++; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) { end = i; break; }
+  }
+  if (end < 0) return null;
+  try { return JSON.parse(raw.slice(0, end + 1) + '}'); } catch { return null; }
+}
+
+let lastClear = 0;
+/** Delete deck copies nobody has used for `idleHours`. Returns how many went. */
+export async function clearOldDeckCopies(kv: Kv, idleHours = 6): Promise<number> {
+  const keys = await kv.keys(FKEY('*'));
+  const cutoff = Date.now() - idleHours * 3600_000;
+  let gone = 0;
+  for (let i = 0; i < keys.length; i += 25) {
+    await Promise.all(keys.slice(i, i + 25).map(async k => {
+      const raw = await kv.head(k, 3000).catch(() => null);
+      const h = raw ? readHeader(raw) : null;
+      if (!h || h.sample || KEEP.has(h.id) || k !== FKEY(h.id) || !isDeckCopy(h.setup)) return;
+      if (Date.parse(h.updatedAt) > cutoff) return;
+      await kv.del(k);
+      gone++;
+    }));
+  }
+  return gone;
+}
+
+/** Storage that, when the database is full, clears old deck copies once and tries the write again. */
+export function withRoom(kv: Kv): Kv {
+  const retry = async <T>(fn: () => Promise<T>): Promise<T> => {
+    try { return await fn(); } catch (e) {
+      if (!isFullError(e) || Date.now() - lastClear < 60_000) throw e;
+      lastClear = Date.now();
+      const gone = await clearOldDeckCopies(kv).catch(() => 0);
+      console.warn(`Storage full: cleared ${gone} old deck copies.`);
+      if (!gone) throw e;
+      return fn();
+    }
+  };
+  return { ...kv, set: (k, v, t) => retry(() => kv.set(k, v, t)), push: (k, v, m) => retry(() => kv.push(k, v, m)) };
 }
 
 /** Everyone who can sign in, with the codes this festival gave them. */
