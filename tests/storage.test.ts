@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getKv, type Kv } from '../src/server/kv';
-import { clearOldDeckCopies, festTtl, freshSample, newRecord, saveFest, withRoom, type FestRecord } from '../src/server/festivals';
+import { clearOldFestivals, festTtl, freshSample, newRecord, saveFest, withRoom, type FestRecord } from '../src/server/festivals';
 import { FESTIVAL_NAME, SCENARIOS } from '../src/data/sundance2027';
 
 process.env.USHER_MEMORY_STORE = '1';
@@ -24,7 +24,7 @@ describe('storage does not fill up with deck copies', () => {
     expect(festTtl({ sample: false, setup: deckSetup({ sheetUrl: 'https://docs.google.com/x' }) })).toBe(90 * 86400);
   });
 
-  it('clears only old deck copies', async () => {
+  it('clears old deck copies, and other festivals idle for days', async () => {
     await kv.set('usher:f:sample', sample);
     await kv.set('usher:f:olddeck', copy('olddeck', deckSetup({ deck: true }), 48));
     await kv.set('usher:f:legacy', copy('legacy', deckSetup(), 48));
@@ -32,8 +32,9 @@ describe('storage does not fill up with deck copies', () => {
     await kv.set('usher:f:sheet', copy('sheet', deckSetup({ sheetUrl: 'https://docs.google.com/x', approver: 'Operations lead' }), 500));
     await kv.set('usher:f:bgckzlmu', copy('bgckzlmu', deckSetup({ deck: true }), 500));
     await kv.set('usher:f:other', copy('other', { ...deckSetup(), festivalName: 'Tribeca' }, 500));
-    expect(await clearOldDeckCopies(kv)).toBe(2);
-    expect((await kv.keys('usher:f:*')).sort()).toEqual(['usher:f:bgckzlmu', 'usher:f:freshdeck', 'usher:f:other', 'usher:f:sample', 'usher:f:sheet']);
+    await kv.set('usher:f:recent', copy('recent', { ...deckSetup(), festivalName: 'Tribeca' }, 30));
+    expect(await clearOldFestivals(kv)).toBe(4);
+    expect((await kv.keys('usher:f:*')).sort()).toEqual(['usher:f:bgckzlmu', 'usher:f:freshdeck', 'usher:f:recent', 'usher:f:sample']);
   });
 
   it('when storage is full, clears room and saves', async () => {
