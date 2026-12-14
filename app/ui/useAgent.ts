@@ -48,7 +48,7 @@ const liveTab = () => {
 const inDemoFrame = () => typeof location !== 'undefined' && /[?&]demoframe=1/.test(location.search);
 
 /** What the festival chose during onboarding. */
-export interface Setup { festivalName: string; city: string; approver: string; channels: string[]; onboardedAt: string; sheetUrl?: string; sheetMapping?: SheetMapping }
+export interface Setup { festivalName: string; city: string; approver: string; channels: string[]; onboardedAt: string; sheetUrl?: string; sheetMapping?: SheetMapping; deck?: boolean }
 const ls = {
   get<T>(k: string): T | null { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) as T : null; } catch { return null; } },
   set(k: string, v: unknown) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
@@ -495,7 +495,8 @@ export function useAgent() {
       }
       return false;
     }
-    const setup: Setup = { festivalName: FESTIVAL_NAME, city: 'Boulder', approver: SCENARIOS.organizer, channels: ['push', 'email'], onboardedAt: new Date().toISOString() };
+    // Marked as the deck's copy, so the server lets it go once nobody uses it (it is ~1 MB).
+    const setup: Setup = { festivalName: FESTIVAL_NAME, city: 'Boulder', approver: SCENARIOS.organizer, channels: ['push', 'email'], onboardedAt: new Date().toISOString(), deck: true };
     const a = new FestivalAgent(buildSundance(), null, () => SAMPLE_CLOCK);
     a.sweepClashes();
     const r = await api<{ fid: string; token: string; who: Who }>('POST', { action: 'create', snapshot: a.snapshot(), clock: SAMPLE_CLOCK, sheet: { source: 'built-in', errors: [], warnings: [] }, setup });

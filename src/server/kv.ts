@@ -11,7 +11,14 @@ export interface Kv {
   /** Append to a list, keeping at most `max` newest items. */
   push(key: string, value: unknown, max?: number): Promise<void>;
   list<T>(key: string, max?: number): Promise<T[]>;
+  /** Every key that matches a pattern such as `usher:f:*`. */
+  keys(match: string): Promise<string[]>;
+  /** The first `n` characters of a stored value, raw (to read a record's header cheaply). */
+  head(key: string, n: number): Promise<string | null>;
 }
+
+/** Upstash refuses writes once the database is full (plan size limit). */
+export const isFullError = (e: unknown) => /plan limits|capacity|max.*(size|storage)|OOM/i.test(String((e as Error)?.message ?? e));
 
 function upstash(url: string, token: string): Kv {
   const call = async (cmd: (string | number)[]) => {
@@ -26,6 +33,17 @@ function upstash(url: string, token: string): Kv {
     async del(key) { await call(['DEL', key]); },
     async push(key, value, max = 500) { await call(['LPUSH', key, JSON.stringify(value)]); await call(['LTRIM', key, 0, max - 1]); },
     async list<T>(key: string, max = 500) { const v = await call(['LRANGE', key, 0, max - 1]) as string[]; return (v ?? []).map(x => JSON.parse(x) as T); },
+    async keys(match) {
+      const out: string[] = [];
+      let cursor = '0';
+      do {
+        const [next, batch] = await call(['SCAN', cursor, 'MATCH', match, 'COUNT', 500]) as [string, string[]];
+        out.push(...(batch ?? []));
+        cursor = String(next);
+      } while (cursor !== '0');
+      return out;
+    },
+    async head(key, n) { const v = await call(['GETRANGE', key, 0, n - 1]) as string | null; return v || null; },
   };
 }
 
@@ -40,6 +58,8 @@ function memory(): Kv {
     async del(key) { m.delete(key); },
     async push(key, value, max = 500) { const cur = JSON.parse(live(key)?.v ?? '[]') as unknown[]; m.set(key, { v: JSON.stringify([value, ...cur].slice(0, max)) }); },
     async list<T>(key: string, max = 500) { return (JSON.parse(live(key)?.v ?? '[]') as T[]).slice(0, max); },
+    async keys(match) { const re = new RegExp(`^${match.split('*').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`); return [...m.keys()].filter(k => re.test(k) && live(k)); },
+    async head(key, n) { return live(key)?.v.slice(0, n) ?? null; },
   };
 }
 

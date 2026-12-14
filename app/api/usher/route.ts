@@ -6,7 +6,7 @@ import { after } from 'next/server';
 import { getKv, type Kv } from '../../../src/server/kv';
 import {
   FEEDBACK_KEY, PUSH_KEY, SAMPLE_FID, agentFor, cleanCode, codeKey, deliveryKey, ensureCodes, loadFest, mergeSnapshots, newId, newRecord,
-  newSession, people, readSession, saveFest, sliceFor, type FestRecord, type Session, type SharedState, type Snapshot,
+  newSession, people, readSession, saveFest, sliceFor, withRoom, type FestRecord, type Session, type SharedState, type Snapshot,
 } from '../../../src/server/festivals';
 import { channels, codeHtml, digestHtml, sendEmail, sendPush, sendSms, vapid, type OutMsg } from '../../../src/server/deliver';
 import { DEMO_PEOPLE, PROFILES, directory, lookupForCode, type ProfileKind } from '../../../src/access/profiles';
@@ -89,7 +89,7 @@ function deliverNew(kv: Kv, rec: FestRecord, origin: string) {
 }
 
 export async function GET(req: Request) {
-  const kv = getKv();
+  const raw = getKv(); const kv = raw && withRoom(raw);
   const u = new URL(req.url);
   const action = u.searchParams.get('action') ?? 'status';
   if (action === 'status') return json({ shared: !!kv, channels: channels() });
@@ -116,7 +116,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const kv = getKv();
+  const raw = getKv(); const kv = raw && withRoom(raw);
   if (!kv) return bad('Shared storage is not connected.', 503);
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return bad('Bad request.'); }
