@@ -130,22 +130,31 @@ function readHeader(raw: string): { id: string; sample: boolean; updatedAt: stri
 }
 
 let lastClear = 0;
-/** Delete deck copies nobody has used for `idleHours`. Returns how many went. */
-export async function clearOldDeckCopies(kv: Kv, idleHours = 6): Promise<number> {
-  const keys = await kv.keys(FKEY('*'));
-  const cutoff = Date.now() - idleHours * 3600_000;
-  let gone = 0;
+/** Delete festivals nobody has used for a while: deck copies after `deckIdleHours`, any other
+ *  festival after `idleDays` (never the shared sample or the deck's sheet-linked festival).
+ *  Logs what storage holds, by kind, so a full database can be explained from the logs. */
+export async function clearOldFestivals(kv: Kv, deckIdleHours = 6, idleDays = 3): Promise<number> {
+  const all = await kv.keys('*');
+  const byKind: Record<string, number> = {};
+  for (const k of all) { const kind = k.split(':').slice(0, 2).join(':'); byKind[kind] = (byKind[kind] ?? 0) + 1; }
+  const keys = all.filter(k => k.startsWith(FKEY('')));
+  const now = Date.now();
+  const tally = { deck: 0, idle: 0, kept: 0, unreadable: 0 };
   for (let i = 0; i < keys.length; i += 25) {
     await Promise.all(keys.slice(i, i + 25).map(async k => {
-      const raw = await kv.head(k, 3000).catch(() => null);
+      const raw = await kv.head(k, 20000).catch(() => null);
       const h = raw ? readHeader(raw) : null;
-      if (!h || h.sample || KEEP.has(h.id) || k !== FKEY(h.id) || !isDeckCopy(h.setup)) return;
-      if (Date.parse(h.updatedAt) > cutoff) return;
+      if (!h) { tally.unreadable++; return; }
+      if (h.sample || KEEP.has(h.id) || k !== FKEY(h.id)) { tally.kept++; return; }
+      const idleH = (now - (Date.parse(h.updatedAt) || 0)) / 3600_000;
+      const deck = isDeckCopy(h.setup);
+      if (deck ? idleH < deckIdleHours : idleH < idleDays * 24) { tally.kept++; return; }
       await kv.del(k);
-      gone++;
+      tally[deck ? 'deck' : 'idle']++;
     }));
   }
-  return gone;
+  console.warn(`Storage: ${all.length} keys ${JSON.stringify(byKind)}; festivals deleted ${tally.deck} deck copies + ${tally.idle} idle, kept ${tally.kept}, unreadable ${tally.unreadable}.`);
+  return tally.deck + tally.idle;
 }
 
 /** Storage that, when the database is full, clears old deck copies once and tries the write again. */
@@ -154,8 +163,7 @@ export function withRoom(kv: Kv): Kv {
     try { return await fn(); } catch (e) {
       if (!isFullError(e) || Date.now() - lastClear < 60_000) throw e;
       lastClear = Date.now();
-      const gone = await clearOldDeckCopies(kv).catch(() => 0);
-      console.warn(`Storage full: cleared ${gone} old deck copies.`);
+      const gone = await clearOldFestivals(kv).catch(e => { console.warn('Storage clean-up failed:', e); return 0; });
       if (!gone) throw e;
       return fn();
     }
